@@ -1,0 +1,4 @@
+# Images are published once under docs/images with search-friendly names.
+/*.png
+Thumbs.db
+Desktop.ini
