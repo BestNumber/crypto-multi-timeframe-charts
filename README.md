@@ -98,6 +98,24 @@
 - **用途**：这是行情可视化与技术分析工具，不提供下单或资产管理功能。指标计算和公共接口数据可能存在延迟或误差，请在重要决策前核对原始数据。
 - **页眉 Star 数**：通过 GitHub 公共 API 获取并缓存约 30 分钟；接口不可用时会显示已有缓存或初始值，不影响图表主体。
 
+## 打赏与联系 / Donations & Contact
+
+如果这个项目对你有帮助，欢迎自愿打赏支持；也可以通过 Telegram 交流使用问题或改进建议：
+
+- **Telegram 联系方式**：[@BestNumber999](https://t.me/BestNumber999)
+- **打赏网络**：Tron（TRC20）
+- **打赏地址**：
+
+```text
+TCwXmKRjkPfefmaxqzhVeHTVP64JaB4r7L
+```
+
+![Tron TRC20 打赏二维码](docs/images/donation-tron-trc20.png)
+
+> 打赏完全自愿。转账前请确认使用 **Tron（TRC20）** 网络并核对地址；加密资产转账通常不可逆，请勿通过其他网络向该地址转账。
+>
+> Optional donations via Tron (TRC20). Contact the author on Telegram: [@BestNumber999](https://t.me/BestNumber999).
+
 ## 推广关系披露 / Affiliate Disclosure
 
 页面包含易币（EasyCoin）邀请链接。**如果访问者通过该链接注册并产生符合平台规则的交易，项目作者可能获得返佣。** 是否注册或交易完全由访问者自行决定；具体资格、费率和返佣规则以平台最新说明为准。推广链接不会改变图表工具的功能。
