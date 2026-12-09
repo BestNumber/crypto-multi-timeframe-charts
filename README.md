@@ -149,4 +149,4 @@ For research and education only; not financial advice. See the affiliate disclos
 
 ---
 
-如果这个项目对你有帮助，欢迎点一个 **[GitHub Star](https://github.com/BestNumber/crypto-multi-timeframe-charts/stargazers)**，或把在线地址分享给需要多周期图表的人。
+如果这个项目对你有帮助，欢迎点一个 **[GitHub Star](https://github.com/BestNumber/crypto-multi-timeframe-charts/)**，或把在线地址分享给需要多周期图表的人。
