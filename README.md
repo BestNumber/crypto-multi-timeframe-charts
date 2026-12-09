@@ -118,7 +118,7 @@ TCwXmKRjkPfefmaxqzhVeHTVP64JaB4r7L
 
 ## 推广关系披露 / Affiliate Disclosure
 
-页面包含易币（EasyCoin）邀请链接。**如果访问者通过该链接注册并产生符合平台规则的交易，项目作者可能获得返佣。** 是否注册或交易完全由访问者自行决定；具体资格、费率和返佣规则以平台最新说明为准。推广链接不会改变图表工具的功能。
+页面包含易币（EasyCoin）邀请链接。**如果访问者通过该链接注册并产生符合平台规则的交易，项目作者可能获得推广返佣。** 是否注册或交易完全由访问者自行决定；具体资格、费率和返佣规则以平台最新说明为准。推广链接不会改变图表工具的功能。
 
 The page contains an EasyCoin referral link. The project author may earn a commission if visitors register through that link and generate qualifying trades. Registration and trading are entirely optional; refer to the platform's current terms for eligibility and commission rules.
 
