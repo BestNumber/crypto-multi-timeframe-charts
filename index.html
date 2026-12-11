@@ -1428,25 +1428,64 @@
             position: relative;
         }
 
-        .merit-badge {
+        .merit-text-logo {
             display: inline-flex;
             align-items: center;
-            gap: 3px;
-            padding: 0 5px;
-            border: 1px solid rgba(232, 169, 79, 0.45);
-            border-radius: 4px;
-            background: rgba(232, 169, 79, 0.12);
-            color: #e8a94f;
-            font-size: 13px;
+            gap: 2px;
+            height: 20px;
+            padding: 0 2px;
+            color: #f34f7f;
+            font-family: "STXingkai", "STKaiti", "KaiTi", "楷体", serif;
             font-weight: 700;
-            line-height: 20px;
+            line-height: 1;
+            white-space: nowrap;
             cursor: default;
+            flex-shrink: 0;
+            filter: drop-shadow(0 1px 1px rgba(239, 60, 116, 0.22));
         }
 
-        .merit-badge svg {
-            width: 18px;
-            height: 18px;
-            flex-shrink: 0;
+        .merit-text-logo .merit-chinese,
+        .merit-text-logo .merit-plus-one span {
+            background: linear-gradient(180deg, #ff8fb3 0%, #f34f7f 48%, #e83d70 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .merit-text-logo .merit-chinese {
+            align-self: flex-end;
+            font-size: 17px;
+            font-weight: 400;
+            letter-spacing: -1px;
+            transform: translateX(-1px) rotate(-3deg);
+        }
+
+        .merit-text-logo .merit-plus-one {
+            display: inline-flex;
+            flex-direction: row;
+            align-items: baseline;
+            align-self: flex-start;
+            justify-content: center;
+            gap: 0;
+            margin-left: -1px;
+            font-family: Arial, "Microsoft YaHei", sans-serif;
+            font-weight: 400;
+            letter-spacing: -1px;
+            transform: translateY(-1px);
+        }
+
+        .merit-text-logo .merit-plus-one span {
+            display: block;
+        }
+
+        .merit-text-logo .merit-plus-one span:first-child {
+            font-size: 11px;
+            line-height: 9px;
+        }
+
+        .merit-text-logo .merit-plus-one span:last-child {
+            font-size: 12px;
+            line-height: 10px;
         }
 
         .comprehensive-advice-content {
@@ -9770,7 +9809,7 @@
                     <span class="badge live">Binance</span>
                 </div>
                 <div class="comprehensive-advice" id="comprehensiveAdvice">
-                    <span class="comprehensive-advice-label">注册<span class="merit-badge" role="img" aria-label="功德加1" title="功德+1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 14.5c0-4.3 3.2-7.5 7.5-7.5s7.5 3.2 7.5 7.5c0 1.6-.9 2.5-2.4 2.5H6.9c-1.5 0-2.4-.9-2.4-2.5Z"/><path d="M8 13.5c.8-2.1 2.2-3.4 4.3-4.1"/><path d="m16.5 3.5 4 4M18.8 2l3.2 3.2"/></svg><span aria-hidden="true">功德+1</span></span>:</span>
+                    <span class="comprehensive-advice-label">注册<span class="merit-text-logo" role="img" aria-label="功德加1" title="功德+1"><span class="merit-chinese" aria-hidden="true">功德</span><span class="merit-plus-one" aria-hidden="true"><span>+</span><span>1</span></span></span>:</span>
                     <div class="comprehensive-advice-content">
                         <a class="comprehensive-advice-text" id="invitationLinkText"
                            href="https://urlecg.com/1355" target="_blank" rel="noopener noreferrer"
