@@ -19569,7 +19569,7 @@
 
                 const chartArea = meridianChart.chartArea;
                 canvas._panStartX = e.clientX;
-                canvas._canPanY = e.clientX < chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -23852,7 +23852,7 @@
 
                 const chartArea = haikinashiChart.chartArea;
                 canvas._panStartX = e.clientX;
-                canvas._canPanY = e.clientX < chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -24021,7 +24021,7 @@
 
                 const chartArea = haikinashiChart.chartArea;
                 canvas._touchPanStartX = touch.clientX;
-                canvas._canTouchPanY = touch.clientX < chartArea.right;
+                canvas._canTouchPanY = (touch.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 e.preventDefault();
             };
@@ -26018,7 +26018,7 @@
 
                 const chartArea = pivotChart.chartArea;
                 canvas._panStartX = e.clientX;
-                canvas._canPanY = e.clientX < chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -28569,7 +28569,7 @@
 
                 const chartArea = vrsiChart.chartArea;
                 canvas._panStartX = e.clientX;
-                canvas._canPanY = e.clientX < chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -31057,7 +31057,7 @@
 
                 const chartArea = bbChart.chartArea;
                 canvas._bbPanStartX = e.clientX;
-                canvas._bbCanPanY = e.clientX < chartArea.right;
+                canvas._bbCanPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -33500,7 +33500,7 @@
 
                 const chartArea = dcChart.chartArea;
                 canvas._panStartX = e.clientX;
-                canvas._canPanY = e.clientX < chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -35942,7 +35942,7 @@
                 const chartArea = volprofileChart.chartArea;
                 canvas._panStartX = e.clientX;
                 canvas._panStartY = e.clientY;
-                canvas._canPanY = e.clientX >= chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) >= chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -38210,7 +38210,7 @@
                 startYMax = supplydemandChart.scales.y.max;
                 const chartArea = supplydemandChart.chartArea;
                 canvas._panStartX = e.clientX;
-                canvas._canPanY = e.clientX < chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
             };
@@ -39957,7 +39957,7 @@
 
                 const chartArea = fibonacciChart.chartArea;
                 canvas._panStartX = e.clientX;
-                canvas._canPanY = e.clientX < chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -43790,7 +43790,7 @@
 
                 const chartArea = keylevelsChart.chartArea;
                 canvas._panStartX = e.clientX;
-                canvas._canPanY = e.clientX < chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -45799,7 +45799,7 @@
 
                 const chartArea = ibautoChart.chartArea;
                 canvas._panStartX = e.clientX;
-                canvas._canPanY = e.clientX < chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -45955,7 +45955,7 @@
 
                 const chartArea = ibautoChart.chartArea;
                 canvas._touchPanStartX = touch.clientX;
-                canvas._canTouchPanY = touch.clientX < chartArea.right;
+                canvas._canTouchPanY = (touch.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 e.preventDefault();
             };
@@ -59015,7 +59015,7 @@
 
                 const chartArea = guppywidthChart.chartArea;
                 canvas._panStartX = e.clientX;
-                canvas._canPanY = e.clientX < chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -59534,7 +59534,7 @@
                 // 记录鼠标起始位置是否在K线区域（左侧）
                 const chartArea = guppyChart.chartArea;
                 canvas._panStartX = e.clientX;
-                canvas._canPanY = e.clientX < chartArea.right;
+                canvas._canPanY = (e.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 canvas.style.cursor = 'grabbing';
                 e.preventDefault();
@@ -59732,7 +59732,7 @@
 
                 const chartArea = guppyChart.chartArea;
                 canvas._touchPanStartX = touch.clientX;
-                canvas._canTouchPanY = touch.clientX < chartArea.right;
+                canvas._canTouchPanY = (touch.clientX - canvas.getBoundingClientRect().left) < chartArea.right;
 
                 e.preventDefault();
             };
