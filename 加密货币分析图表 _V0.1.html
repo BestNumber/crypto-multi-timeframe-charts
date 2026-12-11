@@ -1417,12 +1417,36 @@
         }
 
         .comprehensive-advice-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
             font-size: 13px;
             font-weight: 600;
             color: var(--accent-primary);
             white-space: nowrap;
             flex-shrink: 0;
             position: relative;
+        }
+
+        .merit-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 0 5px;
+            border: 1px solid rgba(232, 169, 79, 0.45);
+            border-radius: 4px;
+            background: rgba(232, 169, 79, 0.12);
+            color: #e8a94f;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 20px;
+            cursor: default;
+        }
+
+        .merit-badge svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
         }
 
         .comprehensive-advice-content {
@@ -2491,6 +2515,106 @@
             font-size: 13px;
             color: var(--text-secondary);
             margin-bottom: 5px;
+        }
+
+        .info-item-title.indicator-help,
+        .stat-label.indicator-help {
+            position: relative;
+            width: fit-content;
+            max-width: 100%;
+            cursor: help;
+        }
+
+        .indicator-help:focus-visible {
+            outline: 2px solid var(--accent-primary);
+            outline-offset: 3px;
+            border-radius: 3px;
+        }
+
+        .indicator-tooltip {
+            position: absolute;
+            bottom: calc(100% + 10px);
+            left: 0;
+            width: 330px;
+            max-width: calc(100vw - 40px);
+            padding: 12px 14px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.65;
+            white-space: normal;
+            overflow-wrap: break-word;
+            cursor: default;
+            z-index: 1100;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(5px);
+            transition: all 0.2s ease;
+        }
+
+        .stat-label.indicator-help .indicator-tooltip {
+            top: calc(100% + 10px);
+            bottom: auto;
+            text-align: left;
+            text-transform: none;
+        }
+
+        .stat-label.indicator-help .indicator-tooltip.adjust-left {
+            left: 0;
+            right: auto;
+        }
+
+        .stat-label.indicator-help .indicator-tooltip.adjust-right {
+            left: auto;
+            right: 0;
+        }
+
+        .indicator-help:hover .indicator-tooltip,
+        .indicator-help:focus-within .indicator-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .indicator-tooltip-title {
+            margin-bottom: 7px;
+            color: var(--accent-primary);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .indicator-tooltip-row {
+            margin: 4px 0;
+        }
+
+        .indicator-tooltip-source {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .info-item:last-child .indicator-tooltip {
+            left: auto;
+            right: 0;
+        }
+
+        @media (max-width: 900px) {
+            .info-item:nth-child(even) .indicator-tooltip {
+                left: auto;
+                right: 0;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .indicator-tooltip {
+                width: 300px;
+            }
         }
 
         .info-item-value {
@@ -9236,7 +9360,7 @@
         </div>
         <div class="header-contact-links">
             <a class="header-invitation" href="https://urlecg.com/1355" target="_blank" rel="noopener noreferrer" draggable="false"
-               title="获得返佣(手续费返70%)" aria-label="易币返佣推广邀请链接：https://urlecg.com/1355（新标签页打开）">
+               title="获取返佣（手续费返70%）" aria-label="易币返佣推广邀请链接：https://urlecg.com/1355（新标签页打开）">
                 <img class="header-invitation-icon" src="https://www.easycoin.io/favicon.ico"
                      width="28" height="28" alt="易币官方图标">
                 <span class="header-invitation-label">易币 EasyCoin（返佣邀请）</span>
@@ -9471,19 +9595,54 @@
                 </span>
             </div>
             <div class="stat-item">
-                <span class="stat-label">3K趋势(已完成)</span>
+                <div class="stat-label indicator-help" tabindex="0" aria-describedby="topThreeKCompletedTooltip">3K趋势(已完成)
+                    <div class="indicator-tooltip" id="topThreeKCompletedTooltip" role="tooltip">
+                        <div class="indicator-tooltip-title">3K趋势（已完成）计算依据</div>
+                        <div class="indicator-tooltip-row">取样：倒数第4至倒数第2根，共3根已完成K线，跳过最新可能尚未收盘的K线。</div>
+                        <div class="indicator-tooltip-row">中点价＝（开盘价＋收盘价）÷2。3根K线必须同为阳线或同为阴线，否则显示“多空矛盾”。</div>
+                        <div class="indicator-tooltip-row">同向时，以时间序号0、1、2和中点价进行最小二乘直线拟合；总涨跌幅＝（第3根中点价−第1根中点价）÷第1根中点价×100%。</div>
+                        <div class="indicator-tooltip-row">角度＝atan（总涨跌幅×5）×180÷π，限制在−89°至89°；按±10°、±30°、±60°划分趋势，R²表示拟合优度。</div>
+                        <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                    </div>
+                </div>
                 <span class="stat-value" id="threeKlineTrendCompleted">--</span>
             </div>
             <div class="stat-item">
-                <span class="stat-label">3K趋势(当前)</span>
+                <div class="stat-label indicator-help" tabindex="0" aria-describedby="topThreeKCurrentTooltip">3K趋势(当前)
+                    <div class="indicator-tooltip" id="topThreeKCurrentTooltip" role="tooltip">
+                        <div class="indicator-tooltip-title">3K趋势（当前）计算依据</div>
+                        <div class="indicator-tooltip-row">取样：最新3根K线，包含当前可能尚未收盘的K线，因此结果会随实时行情变化。</div>
+                        <div class="indicator-tooltip-row">中点价＝（开盘价＋收盘价）÷2。3根K线必须同为阳线或同为阴线，否则显示“多空矛盾”。</div>
+                        <div class="indicator-tooltip-row">同向时，以时间序号0、1、2和中点价进行最小二乘直线拟合；总涨跌幅＝（第3根中点价−第1根中点价）÷第1根中点价×100%。</div>
+                        <div class="indicator-tooltip-row">角度＝atan（总涨跌幅×5）×180÷π，限制在−89°至89°；按±10°、±30°、±60°划分趋势，R²表示拟合优度。</div>
+                        <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                    </div>
+                </div>
                 <span class="stat-value" id="threeKlineTrendCurrent">--</span>
             </div>
             <div class="stat-item">
-                <span class="stat-label">趋势强度(Supertrend)</span>
+                <div class="stat-label indicator-help" tabindex="0" aria-describedby="topSupertrendStrengthTooltip">趋势强度(Supertrend)
+                    <div class="indicator-tooltip" id="topSupertrendStrengthTooltip" role="tooltip">
+                        <div class="indicator-tooltip-title">Supertrend 趋势强度计算依据</div>
+                        <div class="indicator-tooltip-row">当前参数：<span data-supertrend-params>--</span>；使用最新一根K线的收盘价、ATR及Supertrend上下轨。</div>
+                        <div class="indicator-tooltip-row">多头：强度＝（最新收盘价−下轨）÷ATR；空头：强度＝（上轨−最新收盘价）÷ATR。</div>
+                        <div class="indicator-tooltip-row">结果限制在0至20，数值越大，表示价格距离对应趋势轨道的ATR倍数越大。</div>
+                        <div class="indicator-tooltip-row">颜色分级：≥2为强势，1至&lt;2为中等，0.5至&lt;1为弱势，&lt;0.5为盘整。</div>
+                        <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                    </div>
+                </div>
                 <span class="stat-value" id="topTrendStrengthValue">--</span>
             </div>
             <div class="stat-item">
-                <span class="stat-label">ATR(Supertrend)</span>
+                <div class="stat-label indicator-help" tabindex="0" aria-describedby="topSupertrendAtrTooltip">ATR(Supertrend)
+                    <div class="indicator-tooltip" id="topSupertrendAtrTooltip" role="tooltip">
+                        <div class="indicator-tooltip-title">Supertrend ATR 计算依据</div>
+                        <div class="indicator-tooltip-row">TR＝max（最高价−最低价，|最高价−前收盘价|，|最低价−前收盘价|）；ATR采用Wilder平滑。</div>
+                        <div class="indicator-tooltip-row">当前参数：<span data-supertrend-params>--</span>。</div>
+                        <div class="indicator-tooltip-row">显示值＝最新有效ATR÷当根收盘价×100%，保留4位小数，用于跨币种比较波动水平。</div>
+                        <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                    </div>
+                </div>
                 <span class="stat-value" id="topAtrValue">--</span>
             </div>
             <div class="stat-item">
@@ -9537,7 +9696,16 @@
                 </span>
             </div>
             <div class="stat-item">
-                <span class="stat-label">SQZMOM动量</span>
+                <div class="stat-label indicator-help" tabindex="0" aria-describedby="topSqzmomMomentumTooltip">SQZMOM动量
+                    <div class="indicator-tooltip" id="topSqzmomMomentumTooltip" role="tooltip">
+                        <div class="indicator-tooltip-title">SQZMOM 动量计算依据</div>
+                        <div class="indicator-tooltip-row">固定参数：BB/KC周期均为20，KC倍数为1.5，使用真实波幅TR；动量状态不采用Squeeze开关状态。</div>
+                        <div class="indicator-tooltip-row">基础锚点＝[（20周期最高价＋20周期最低价）÷2 与20周期收盘价SMA]的平均值。</div>
+                        <div class="indicator-tooltip-row">基础序列＝（收盘价−基础锚点）÷该SMA×100%；再对基础序列进行20周期线性回归，取最新有效值。</div>
+                        <div class="indicator-tooltip-row">值&gt;0且较上一根上升为多头增强，不上升为多头减弱；值≤0且较上一根下降为空头增强，不下降为空头减弱。</div>
+                        <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                    </div>
+                </div>
                 <span class="stat-value" id="topSqzmomMomentum">--</span>
             </div>
             <div class="stat-item">
@@ -9581,7 +9749,16 @@
                 </span>
             </div>
             <div class="stat-item">
-                <span class="stat-label">AO动量</span>
+                <div class="stat-label indicator-help" tabindex="0" aria-describedby="topAoMomentumTooltip">AO动量
+                    <div class="indicator-tooltip" id="topAoMomentumTooltip" role="tooltip">
+                        <div class="indicator-tooltip-title">AO 动量计算依据</div>
+                        <div class="indicator-tooltip-row">HL2＝（最高价＋最低价）÷2；原始AO＝SMA5(HL2)−SMA34(HL2)，固定使用5和34周期。</div>
+                        <div class="indicator-tooltip-row">顶部AO显示值＝原始AO÷SMA34(HL2)×100%，采用最新有效值。</div>
+                        <div class="indicator-tooltip-row">动量差diff＝当根原始AO−上一根原始AO；diff&gt;0显示AO上升，diff&lt;0显示AO下降，diff＝0显示无变化。</div>
+                        <div class="indicator-tooltip-row">如果缺少有效前值则显示无信号；AO动量描述的是AO增减方向，不等同于价格必然上涨或下跌。</div>
+                        <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                    </div>
+                </div>
                 <span class="stat-value" id="topAoMomentum">--</span>
             </div>
         </div>
@@ -9593,7 +9770,7 @@
                     <span class="badge live">Binance</span>
                 </div>
                 <div class="comprehensive-advice" id="comprehensiveAdvice">
-                    <span class="comprehensive-advice-label">易币注册:</span>
+                    <span class="comprehensive-advice-label">注册<span class="merit-badge" role="img" aria-label="功德加1" title="功德+1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 14.5c0-4.3 3.2-7.5 7.5-7.5s7.5 3.2 7.5 7.5c0 1.6-.9 2.5-2.4 2.5H6.9c-1.5 0-2.4-.9-2.4-2.5Z"/><path d="M8 13.5c.8-2.1 2.2-3.4 4.3-4.1"/><path d="m16.5 3.5 4 4M18.8 2l3.2 3.2"/></svg><span aria-hidden="true">功德+1</span></span>:</span>
                     <div class="comprehensive-advice-content">
                         <a class="comprehensive-advice-text" id="invitationLinkText"
                            href="https://urlecg.com/1355" target="_blank" rel="noopener noreferrer"
@@ -15830,31 +16007,86 @@
             <div class="info-title">📊 技术指标说明</div>
             <div class="info-grid">
                 <div class="info-item">
-                    <div class="info-item-title">MA5 (5周期均线)</div>
+                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="ma5InfoTooltip">MA5 (5周期均线)
+                        <div class="indicator-tooltip" id="ma5InfoTooltip" role="tooltip">
+                            <div class="indicator-tooltip-title">MA5 计算依据</div>
+                            <div class="indicator-tooltip-row">公式：最近5根K线的收盘价之和 ÷ 5。</div>
+                            <div class="indicator-tooltip-row">类型：简单移动平均线（SMA），显示最新一根K线对应的数值。</div>
+                            <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                        </div>
+                    </div>
                     <div class="info-item-value" id="ma5Value">--</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-item-title">MA20 (20周期均线)</div>
+                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="ma20InfoTooltip">MA20 (20周期均线)
+                        <div class="indicator-tooltip" id="ma20InfoTooltip" role="tooltip">
+                            <div class="indicator-tooltip-title">MA20 计算依据</div>
+                            <div class="indicator-tooltip-row">公式：最近20根K线的收盘价之和 ÷ 20。</div>
+                            <div class="indicator-tooltip-row">类型：简单移动平均线（SMA），显示最新一根K线对应的数值。</div>
+                            <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                        </div>
+                    </div>
                     <div class="info-item-value" id="ma20Value">--</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-item-title">价格波动率</div>
+                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="volatilityInfoTooltip">价格波动率
+                        <div class="indicator-tooltip" id="volatilityInfoTooltip" role="tooltip">
+                            <div class="indicator-tooltip-title">价格波动率计算依据</div>
+                            <div class="indicator-tooltip-row">统计范围：当前已加载的全部主K线。</div>
+                            <div class="indicator-tooltip-row">取值方式：使用每根K线的最高价和最低价，包含上下影线。</div>
+                            <div class="indicator-tooltip-row">公式：（区间最高价 − 区间最低价）÷ 区间最低价 × 100%。</div>
+                            <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                        </div>
+                    </div>
                     <div class="info-item-value" id="volatilityValue">--</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-item-title">Supertrend趋势</div>
+                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="supertrendInfoTooltip">Supertrend趋势
+                        <div class="indicator-tooltip" id="supertrendInfoTooltip" role="tooltip">
+                            <div class="indicator-tooltip-title">Supertrend 判断依据</div>
+                            <div class="indicator-tooltip-row">基础价格：HL2 =（最高价 + 最低价）÷ 2；上下轨为 HL2 ± ATR × 乘数，ATR采用Wilder平滑。</div>
+                            <div class="indicator-tooltip-row">当前参数：<span data-supertrend-params>--</span>。</div>
+                            <div class="indicator-tooltip-row">原空头时收盘价突破上轨转为牛势；原多头时收盘价跌破下轨转为熊势；其余情况延续原趋势。</div>
+                            <div class="indicator-tooltip-row">显示值：最新一根K线的趋势状态。</div>
+                            <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                        </div>
+                    </div>
                     <div class="info-item-value" id="supertrendValue" style="font-weight: bold;">--</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-item-title">买入信号 (BULL)</div>
+                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="bullInfoTooltip">买入信号 (BULL)
+                        <div class="indicator-tooltip" id="bullInfoTooltip" role="tooltip">
+                            <div class="indicator-tooltip-title">BULL 信号依据</div>
+                            <div class="indicator-tooltip-row">触发条件：前一根K线为空头（-1），当前K线转为多头（+1），即收盘价向上突破Supertrend上轨。</div>
+                            <div class="indicator-tooltip-row">标记位置：触发K线的最低价；次数为当前加载范围内的累计信号数。</div>
+                            <div class="indicator-tooltip-row">当前参数：<span data-supertrend-params>--</span>。</div>
+                            <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                        </div>
+                    </div>
                     <div class="info-item-value" id="smaMadBuySignals" style="color: #FF3562;">--</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-item-title">卖出信号 (BEAR)</div>
+                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="bearInfoTooltip">卖出信号 (BEAR)
+                        <div class="indicator-tooltip" id="bearInfoTooltip" role="tooltip">
+                            <div class="indicator-tooltip-title">BEAR 信号依据</div>
+                            <div class="indicator-tooltip-row">触发条件：前一根K线为多头（+1），当前K线转为空头（-1），即收盘价向下跌破Supertrend下轨。</div>
+                            <div class="indicator-tooltip-row">标记位置：触发K线的最高价；次数为当前加载范围内的累计信号数。</div>
+                            <div class="indicator-tooltip-row">当前参数：<span data-supertrend-params>--</span>。</div>
+                            <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                        </div>
+                    </div>
                     <div class="info-item-value" id="smaMadSellSignals" style="color: #00C389;">--</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-item-title">MA趋势方向</div>
+                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="maTrendInfoTooltip">MA趋势方向
+                        <div class="indicator-tooltip" id="maTrendInfoTooltip" role="tooltip">
+                            <div class="indicator-tooltip-title">MA趋势方向判断依据</div>
+                            <div class="indicator-tooltip-row">使用同一主K线数据计算MA5与MA20，并比较最新一根和上一根K线的均线关系。</div>
+                            <div class="indicator-tooltip-row">金叉：上一根 MA5 ≤ MA20，最新 MA5 &gt; MA20；死叉：上一根 MA5 ≥ MA20，最新 MA5 &lt; MA20。</div>
+                            <div class="indicator-tooltip-row">最新 MA5 在MA20上方为多头趋势，下方为空头趋势，相等则为震荡整理。</div>
+                            <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
+                        </div>
+                    </div>
                     <div class="info-item-value trend-wrapper">
                         <span id="trendValue">--</span>
                         <div class="trend-tooltip">
@@ -18142,7 +18374,7 @@
 
                         ctx.font = 'bold 12px Arial';
                         const priceText = `当前: ${formatPrice(currentPrice)}`;
-                        const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${priceChangePercent.toFixed(2)}%)`;
+                        const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
                         const priceWidth = ctx.measureText(priceText).width;
                         const changeWidth = ctx.measureText(changeText).width;
                         const maxWidth = Math.max(priceWidth, changeWidth);
@@ -23086,7 +23318,7 @@
                             // 绘制价格标签
                             ctx.font = '12px Arial';
                             const priceText = `当前 ${formatPrice(currentPrice)}`;
-                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${priceChangePercent.toFixed(2)}%)`;
+                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
                             const maxWidth = Math.max(priceWidth, changeWidth);
@@ -25370,7 +25602,7 @@
 
                             ctx.font = 'bold 12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
-                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${priceChangePercent.toFixed(2)}%)`;
+                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
                             const maxWidth = Math.max(priceWidth, changeWidth);
@@ -27900,7 +28132,7 @@
 
                             ctx.font = 'bold 12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
-                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${priceChangePercent.toFixed(2)}%)`;
+                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
                             const maxWidth = Math.max(priceWidth, changeWidth);
@@ -30320,7 +30552,7 @@
 
                             ctx.font = 'bold 12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
-                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${priceChangePercent.toFixed(2)}%)`;
+                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
                             const maxWidth = Math.max(priceWidth, changeWidth);
@@ -32746,7 +32978,7 @@
 
                             ctx.font = 'bold 12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
-                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${priceChangePercent.toFixed(2)}%)`;
+                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
                             const maxWidth = Math.max(priceWidth, changeWidth);
@@ -34896,7 +35128,7 @@
 
                             ctx.font = '12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
-                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${priceChangePercent.toFixed(2)}%)`;
+                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
                             const maxWidth = Math.max(priceWidth, changeWidth);
@@ -37520,7 +37752,7 @@
 
                         ctx.font = 'bold 12px Arial';
                         const priceText = `当前: ${formatPrice(currentPrice)}`;
-                        const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${priceChangePercent.toFixed(2)}%)`;
+                        const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
                         const priceWidth = ctx.measureText(priceText).width;
                         const changeWidth = ctx.measureText(changeText).width;
                         const maxWidth = Math.max(priceWidth, changeWidth);
@@ -39015,7 +39247,7 @@
 
                             ctx.font = '12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
-                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${priceChangePercent.toFixed(2)}%)`;
+                            const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
                             const maxWidth = Math.max(priceWidth, changeWidth);
@@ -43029,7 +43261,7 @@
                         // 绘制价格标签
                         ctx.font = '12px Arial';
                         const priceText = `当前: ${formatPrice(currentPrice)}`;
-                        const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${priceChangePercent.toFixed(2)}%)`;
+                        const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
                         const priceWidth = ctx.measureText(priceText).width;
                         const changeWidth = ctx.measureText(changeText).width;
                         const maxWidth = Math.max(priceWidth, changeWidth);
@@ -44740,7 +44972,7 @@
                         // 绘制价格标签
                         ctx.font = '12px Arial';
                         const priceText = `当前: ${formatPrice(currentPrice)}`;
-                        const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${priceChangePercent.toFixed(2)}%)`;
+                        const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
                         const priceWidth = ctx.measureText(priceText).width;
                         const changeWidth = ctx.measureText(changeText).width;
                         const maxWidth = Math.max(priceWidth, changeWidth);
@@ -47356,27 +47588,27 @@
         function calculateVolatility(data) {
             if (!data || data.length === 0) return 0;
 
-            // 计算最高和最低价格（使用实体价格，即开盘和收盘中的较高/较低者）
-            let highestBody = 0;
-            let lowestBody = Infinity;
+            // 计算最高和最低价格（使用K线最高价和最低价，包含上下影线）
+            let highestPrice = 0;
+            let lowestPrice = Infinity;
 
             for (let i = 0; i < data.length; i++) {
-                const bodyHigh = Math.max(data[i].open, data[i].close);
-                const bodyLow = Math.min(data[i].open, data[i].close);
+                const high = data[i].high;
+                const low = data[i].low;
 
-                if (bodyHigh > highestBody) {
-                    highestBody = bodyHigh;
+                if (high > highestPrice) {
+                    highestPrice = high;
                 }
-                if (bodyLow < lowestBody) {
-                    lowestBody = bodyLow;
+                if (low < lowestPrice) {
+                    lowestPrice = low;
                 }
             }
 
             // 波动率 = (最高价 - 最低价) / 最低价 * 100%
             // 这表示当前所选时间周期内的价格波动范围百分比
-            if (lowestBody === 0 || lowestBody === Infinity) return 0;
+            if (lowestPrice === 0 || lowestPrice === Infinity) return 0;
 
-            return ((highestBody - lowestBody) / lowestBody) * 100;
+            return ((highestPrice - lowestPrice) / lowestPrice) * 100;
         }
 
         // 判断趋势
@@ -53773,6 +54005,29 @@
         // 用于存储K线形态分析的timeout ID，用于防抖
         let patternAnalysisTimeout = null;
 
+        // 更新顶部及底部指标提示中的主图数据范围与Supertrend参数
+        function updateIndicatorTooltipContext(data, atrPeriod, multiplier) {
+            const getSelectedText = (id, fallback) => {
+                const select = document.getElementById(id);
+                if (!select) return fallback;
+                const option = select.options[select.selectedIndex];
+                return option ? option.textContent.trim() : (select.value || fallback);
+            };
+
+            const intervalText = getSelectedText('klineInterval', '--');
+            const rangeText = getSelectedText('klineRange', '--');
+            const sampleCount = Array.isArray(data) ? data.length : 0;
+            const sourceText = `数据源：${currentSymbol || '--'} 主K线图｜K线周期：${intervalText}｜时间范围：${rangeText}｜计算样本：${sampleCount}根`;
+            document.querySelectorAll('[data-indicator-source]').forEach(element => {
+                element.textContent = sourceText;
+            });
+
+            const paramsText = `ATR周期：${atrPeriod}根K线｜乘数：${multiplier}`;
+            document.querySelectorAll('[data-supertrend-params]').forEach(element => {
+                element.textContent = paramsText;
+            });
+        }
+
         // 更新技术指标
         function updateIndicators(data) {
             const ma5 = calculateMA(data, 5);
@@ -53786,6 +54041,7 @@
             // 计算并更新 Supertrend 指标
             const supertrendAtrPeriod = parseInt(document.getElementById('supertrendAtrPeriod')?.value) || 3;
             const supertrendMultiplier = parseFloat(document.getElementById('supertrendMultiplier')?.value) || 0.8;
+            updateIndicatorTooltipContext(data, supertrendAtrPeriod, supertrendMultiplier);
             const supertrend = calculateSupertrend(data, {
                 atrPeriod: supertrendAtrPeriod,
                 multiplier: supertrendMultiplier
@@ -56059,7 +56315,7 @@
                 const priceChange = currentPrice - prevPrice;
                 const priceChangePercent = prevPrice !== 0 ? (priceChange / prevPrice * 100) : 0;
                 const changeSymbol = priceChange >= 0 ? '+' : '-';
-                const changeText = changeSymbol + formatPrice(Math.abs(priceChange)) + ' (' + changeSymbol + priceChangePercent.toFixed(2) + '%)';
+                const changeText = changeSymbol + formatPrice(Math.abs(priceChange)) + ' (' + changeSymbol + Math.abs(priceChangePercent).toFixed(2) + '%)';
                 const changeColor = priceChange >= 0 ? 'rgb(180, 60, 60)' : 'rgb(76, 175, 80)';
 
                 const currentTheme = document.body.getAttribute('data-theme') || 'dark';
@@ -57295,7 +57551,7 @@
                 const priceChange = currentPrice - prevPrice;
                 const priceChangePercent = prevPrice !== 0 ? (priceChange / prevPrice * 100) : 0;
                 const changeSymbol = priceChange >= 0 ? '+' : '-';
-                const changeText = changeSymbol + formatPrice(Math.abs(priceChange)) + ' (' + changeSymbol + priceChangePercent.toFixed(2) + '%)';
+                const changeText = changeSymbol + formatPrice(Math.abs(priceChange)) + ' (' + changeSymbol + Math.abs(priceChangePercent).toFixed(2) + '%)';
                 const changeColor = priceChange >= 0 ? 'rgb(180, 60, 60)' : 'rgb(76, 175, 80)';
 
                 const currentTheme = document.body.getAttribute('data-theme') || 'dark';
@@ -63099,15 +63355,14 @@
                 function setupTooltip(wrapper, tooltip) {
                     if (!tooltip) return;
 
-                    wrapper.addEventListener('mouseenter', () => {
+                    const adjustPosition = () => {
+                        // 清除所有位置调整class，再按当前布局检测
+                        tooltip.classList.remove('adjust-left', 'adjust-right');
                         tooltip.style.visibility = 'visible';
                         tooltip.style.opacity = '1';
 
                         const rect = tooltip.getBoundingClientRect();
                         const windowWidth = window.innerWidth;
-
-                        // 清除所有位置调整class
-                        tooltip.classList.remove('adjust-left', 'adjust-right');
 
                         // 检测左侧溢出
                         if (rect.left < 0) {
@@ -63120,12 +63375,22 @@
 
                         tooltip.style.visibility = '';
                         tooltip.style.opacity = '';
-                    });
+                    };
 
-                    wrapper.addEventListener('mouseleave', () => {
+                    const resetPosition = () => {
                         tooltip.classList.remove('adjust-left', 'adjust-right');
-                    });
+                    };
+
+                    wrapper.addEventListener('mouseenter', adjustPosition);
+                    wrapper.addEventListener('focusin', adjustPosition);
+                    wrapper.addEventListener('mouseleave', resetPosition);
+                    wrapper.addEventListener('focusout', resetPosition);
                 }
+
+                // 处理顶部指标说明弹窗
+                document.querySelectorAll('.stat-label.indicator-help').forEach(wrapper => {
+                    setupTooltip(wrapper, wrapper.querySelector('.indicator-tooltip'));
+                });
 
                 // 处理AO弹窗
                 document.querySelectorAll('.ao-wrapper').forEach(wrapper => {
