@@ -63340,7 +63340,8 @@
                     }
                 }
                 if (target === null && sections.length > 0) {
-                    target = sections[0].getBoundingClientRect().top + scrollY - 20;
+                    // 已位于主图表时，再次向上滚动到页面顶部
+                    target = 0;
                 }
                 if (target !== null) {
                     window.scrollTo({ top: target, behavior: 'smooth' });
@@ -63359,8 +63360,8 @@
                     }
                 }
                 if (target === null && sections.length > 0) {
-                    const last = sections[sections.length - 1];
-                    target = last.getBoundingClientRect().top + scrollY - 20;
+                    // 已位于最后一个图表时，再次向下滚动到页面底部
+                    target = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
                 }
                 if (target !== null) {
                     window.scrollTo({ top: target, behavior: 'smooth' });
