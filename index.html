@@ -496,6 +496,13 @@
             letter-spacing: 0.5px;
         }
 
+        /* 主图表比例缩放按钮激活态 */
+        #mainPercentScaleBtn.active {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            border-color: var(--accent-primary);
+        }
+
         .inner-control-group select {
             background: var(--bg-primary);
             border: 1px solid var(--border-color);
@@ -8579,215 +8586,6 @@
             font-size: 12px;
         }
 
-        /* 3x SuperTrend 样式 */
-        .supertrend3x-inline-params {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .supertrend3x-btn {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            padding: 4px 10px;
-            background: var(--bg-tertiary, #e0e0e0);
-            border: 1px solid var(--border-color, #ccc);
-            border-radius: 6px;
-            color: var(--text-primary, #333);
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .supertrend3x-btn:hover {
-            background: var(--accent-primary, #2196F3);
-            color: white;
-            border-color: var(--accent-primary, #2196F3);
-        }
-
-        .supertrend3x-btn.active {
-            background: var(--accent-primary, #2196F3);
-            color: white;
-            border-color: var(--accent-primary, #2196F3);
-        }
-
-        /* 3x SuperTrend 弹窗样式 */
-        .supertrend3x-modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(4px);
-            z-index: 1000;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .supertrend3x-modal {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            width: 100%;
-            max-width: 450px;
-            max-height: 85vh;
-            overflow: hidden;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-        }
-
-        .supertrend3x-modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--border-color);
-            background: var(--bg-tertiary);
-        }
-
-        .supertrend3x-modal-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: var(--accent-primary);
-        }
-
-        .supertrend3x-modal-close {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 24px;
-            cursor: pointer;
-            padding: 0;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 6px;
-            transition: all 0.2s;
-        }
-
-        .supertrend3x-modal-close:hover {
-            background: var(--bg-primary);
-            color: var(--accent-primary);
-        }
-
-        .supertrend3x-modal-body {
-            padding: 20px;
-            overflow-y: auto;
-            max-height: calc(85vh - 120px);
-        }
-
-        .supertrend3x-line-section {
-            margin-bottom: 20px;
-            padding: 15px;
-            background: var(--bg-tertiary);
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-        }
-
-        .supertrend3x-line-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-        }
-
-        .supertrend3x-line-title {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .supertrend3x-line-color {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-        }
-
-        .supertrend3x-line-color.line1 { background: #00ff88; }
-        .supertrend3x-line-color.line2 { background: #00cc66; }
-        .supertrend3x-line-color.line3 { background: #009944; }
-
-        .supertrend3x-input-group {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-        }
-
-        .supertrend3x-input-item {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .supertrend3x-input-item label {
-            font-size: 11px;
-            color: var(--text-secondary);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .supertrend3x-input-item input[type="number"] {
-            padding: 8px 10px;
-            background: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            color: var(--text-primary);
-            font-size: 13px;
-            width: 100%;
-        }
-
-        .supertrend3x-input-item input[type="number"]:focus {
-            outline: none;
-            border-color: var(--accent-primary);
-        }
-
-        .supertrend3x-modal-footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            padding: 16px 20px;
-            border-top: 1px solid var(--border-color);
-            background: var(--bg-tertiary);
-        }
-
-        .supertrend3x-btn-cancel {
-            padding: 8px 16px;
-            background: var(--bg-primary);
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            color: var(--text-primary);
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .supertrend3x-btn-cancel:hover {
-            background: var(--bg-secondary);
-        }
-
-        .supertrend3x-btn-apply {
-            padding: 8px 16px;
-            background: var(--accent-primary);
-            border: none;
-            border-radius: 6px;
-            color: var(--bg-primary);
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .supertrend3x-btn-apply:hover {
-            opacity: 0.9;
-        }
-
         /* ========== MACD 指标样式 ========== */
         .macd-btn {
             display: flex;
@@ -9907,26 +9705,6 @@
                         点击查询
                     </button>
                 </div>
-                <div class="inner-control-group" id="supertrend3xControl">
-                    <label>3x SuperTrend</label>
-                    <div class="supertrend3x-inline-params">
-                        <button class="supertrend3x-btn" id="supertrend3xToggleBtn" onclick="toggleSupertrend3xSettings()" title="配置3x SuperTrend参数">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/>
-                                <path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
-                                <path d="M12 2v2"/>
-                                <path d="M12 20v2"/>
-                                <path d="M4.93 4.93l1.41 1.41"/>
-                                <path d="M17.66 17.66l1.41 1.41"/>
-                                <path d="M2 12h2"/>
-                                <path d="M20 12h2"/>
-                                <path d="M6.34 17.66l-1.41 1.41"/>
-                                <path d="M19.07 4.93l-1.41 1.41"/>
-                            </svg>
-                            设置
-                        </button>
-                    </div>
-                </div>
                 <div class="inner-control-group" id="macdControl">
                     <label>MACD</label>
                     <div class="macd-inline-params">
@@ -9969,13 +9747,23 @@
                 </div>
                 <div class="inner-control-group">
                     <label>缩放控制</label>
-                    <button class="btn btn-secondary btn-small" id="resetZoomBtnInner" onclick="resetChartZoom()" title="重置缩放">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
-                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-                            <path d="M3 3v5h5"/>
-                        </svg>
-                        重置缩放
-                    </button>
+                    <div style="display: flex; gap: 6px;">
+                        <button class="btn btn-secondary btn-small" id="mainPercentScaleBtn" onclick="toggleMainPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                                <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
+                                <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
+                                <line x1="2" y1="12" x2="22" y2="12" stroke-dasharray="2 2"/>
+                            </svg>
+                            比例
+                        </button>
+                        <button class="btn btn-secondary btn-small" id="resetZoomBtnInner" onclick="resetChartZoom()" title="重置缩放">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
+                                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                                <path d="M3 3v5h5"/>
+                            </svg>
+                            重置缩放
+                        </button>
+                    </div>
                 </div>
                 <div class="inner-control-group" style="margin-left: auto;">
                     <button class="btn btn-secondary btn-small" onclick="toggleFullscreen()" title="全屏">
@@ -15898,93 +15686,6 @@
             </div>
         </div>
 
-        <!-- 3x SuperTrend 参数设置弹窗 -->
-        <div class="supertrend3x-modal-overlay" id="supertrend3xModalOverlay" onclick="closeSupertrend3xSettings()">
-            <div class="supertrend3x-modal" onclick="event.stopPropagation()">
-                <div class="supertrend3x-modal-header">
-                    <span class="supertrend3x-modal-title">⚙️ 3x SuperTrend 参数设置</span>
-                    <button class="supertrend3x-modal-close" onclick="closeSupertrend3xSettings()">×</button>
-                </div>
-                <div class="supertrend3x-modal-body">
-                    <!-- Line 1 -->
-                    <div class="supertrend3x-line-section">
-                        <div class="supertrend3x-line-header">
-                            <span class="supertrend3x-line-title">
-                                <span class="supertrend3x-line-color line1"></span>
-                                Line 1 (快线)
-                            </span>
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="supertrend3xLine1Enabled" checked>
-                                <span>启用</span>
-                            </label>
-                        </div>
-                        <div class="supertrend3x-input-group">
-                            <div class="supertrend3x-input-item">
-                                <label>ATR 周期</label>
-                                <input type="number" id="supertrend3xLine1Atr" value="10" min="1" max="100">
-                            </div>
-                            <div class="supertrend3x-input-item">
-                                <label>ATR 乘数</label>
-                                <input type="number" id="supertrend3xLine1Multiplier" value="1" min="0.1" max="20" step="0.1">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Line 2 -->
-                    <div class="supertrend3x-line-section">
-                        <div class="supertrend3x-line-header">
-                            <span class="supertrend3x-line-title">
-                                <span class="supertrend3x-line-color line2"></span>
-                                Line 2 (中线)
-                            </span>
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="supertrend3xLine2Enabled" checked>
-                                <span>启用</span>
-                            </label>
-                        </div>
-                        <div class="supertrend3x-input-group">
-                            <div class="supertrend3x-input-item">
-                                <label>ATR 周期</label>
-                                <input type="number" id="supertrend3xLine2Atr" value="11" min="1" max="100">
-                            </div>
-                            <div class="supertrend3x-input-item">
-                                <label>ATR 乘数</label>
-                                <input type="number" id="supertrend3xLine2Multiplier" value="2" min="0.1" max="20" step="0.1">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Line 3 -->
-                    <div class="supertrend3x-line-section">
-                        <div class="supertrend3x-line-header">
-                            <span class="supertrend3x-line-title">
-                                <span class="supertrend3x-line-color line3"></span>
-                                Line 3 (慢线)
-                            </span>
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="supertrend3xLine3Enabled" checked>
-                                <span>启用</span>
-                            </label>
-                        </div>
-                        <div class="supertrend3x-input-group">
-                            <div class="supertrend3x-input-item">
-                                <label>ATR 周期</label>
-                                <input type="number" id="supertrend3xLine3Atr" value="12" min="1" max="100">
-                            </div>
-                            <div class="supertrend3x-input-item">
-                                <label>ATR 乘数</label>
-                                <input type="number" id="supertrend3xLine3Multiplier" value="3" min="0.1" max="20" step="0.1">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="supertrend3x-modal-footer">
-                    <button class="supertrend3x-btn-cancel" onclick="closeSupertrend3xSettings()">取消</button>
-                    <button class="supertrend3x-btn-apply" onclick="applySupertrend3xSettings()">应用设置</button>
-                </div>
-            </div>
-        </div>
-
         <!-- MACD 指标设置弹窗 -->
         <div class="macd-modal-overlay" id="macdModalOverlay" onclick="closeMacdSettings()">
             <div class="macd-modal" onclick="event.stopPropagation()">
@@ -16206,6 +15907,7 @@
         }
         let klineData = [];
         let mainEmaEnabled = true;
+        let mainPercentScaleMode = false;  // 主图表比例缩放模式（固定Y轴范围为7.5%）
 
         // External Tooltip Handler - 自定义HTML tooltip，支持"平均"行深海蓝高亮
         const getOrCreateTooltip = (chart) => {
@@ -16546,123 +16248,6 @@
         let isSupertrendQueryMode = false;
         let selectedSupertrendKlineIndex = -1;
 
-        // 3x SuperTrend 状态
-        let supertrend3xEnabled = true;
-        let supertrend3xMasterEnabled = false;  // 主图例开关状态
-        let supertrend3xSettings = {
-            line1: { enabled: true, atrPeriod: 10, multiplier: 1 },
-            line2: { enabled: true, atrPeriod: 11, multiplier: 2 },
-            line3: { enabled: true, atrPeriod: 12, multiplier: 3 }
-        };
-        let supertrend3xData = null;
-
-        // 3x SuperTrend 设置弹窗控制
-        function toggleSupertrend3xSettings() {
-            const overlay = document.getElementById('supertrend3xModalOverlay');
-            if (overlay.style.display === 'none' || overlay.style.display === '') {
-                // 根据当前设置同步复选框状态，确保与图表显示一致
-                document.getElementById('supertrend3xLine1Enabled').checked = supertrend3xSettings.line1.enabled;
-                document.getElementById('supertrend3xLine1Atr').value = supertrend3xSettings.line1.atrPeriod;
-                document.getElementById('supertrend3xLine1Multiplier').value = supertrend3xSettings.line1.multiplier;
-                document.getElementById('supertrend3xLine2Enabled').checked = supertrend3xSettings.line2.enabled;
-                document.getElementById('supertrend3xLine2Atr').value = supertrend3xSettings.line2.atrPeriod;
-                document.getElementById('supertrend3xLine2Multiplier').value = supertrend3xSettings.line2.multiplier;
-                document.getElementById('supertrend3xLine3Enabled').checked = supertrend3xSettings.line3.enabled;
-                document.getElementById('supertrend3xLine3Atr').value = supertrend3xSettings.line3.atrPeriod;
-                document.getElementById('supertrend3xLine3Multiplier').value = supertrend3xSettings.line3.multiplier;
-                overlay.style.display = 'flex';
-            } else {
-                overlay.style.display = 'none';
-            }
-        }
-
-        function closeSupertrend3xSettings() {
-            document.getElementById('supertrend3xModalOverlay').style.display = 'none';
-        }
-
-        function applySupertrend3xSettings() {
-            supertrend3xSettings.line1.enabled = document.getElementById('supertrend3xLine1Enabled').checked;
-            supertrend3xSettings.line1.atrPeriod = parseInt(document.getElementById('supertrend3xLine1Atr').value) || 10;
-            supertrend3xSettings.line1.multiplier = parseFloat(document.getElementById('supertrend3xLine1Multiplier').value) || 1;
-            supertrend3xSettings.line2.enabled = document.getElementById('supertrend3xLine2Enabled').checked;
-            supertrend3xSettings.line2.atrPeriod = parseInt(document.getElementById('supertrend3xLine2Atr').value) || 11;
-            supertrend3xSettings.line2.multiplier = parseFloat(document.getElementById('supertrend3xLine2Multiplier').value) || 2;
-            supertrend3xSettings.line3.enabled = document.getElementById('supertrend3xLine3Enabled').checked;
-            supertrend3xSettings.line3.atrPeriod = parseInt(document.getElementById('supertrend3xLine3Atr').value) || 12;
-            supertrend3xSettings.line3.multiplier = parseFloat(document.getElementById('supertrend3xLine3Multiplier').value) || 3;
-
-            const hasEnabled = supertrend3xSettings.line1.enabled || supertrend3xSettings.line2.enabled || supertrend3xSettings.line3.enabled;
-
-            // 如果有勾选任何线，自动开启主开关并显示按钮active状态
-            if (hasEnabled) {
-                supertrend3xMasterEnabled = true;
-                document.getElementById('supertrend3xToggleBtn').classList.add('active');
-            } else {
-                // 如果没有勾选任何线，关闭主开关
-                supertrend3xMasterEnabled = false;
-                document.getElementById('supertrend3xToggleBtn').classList.remove('active');
-            }
-
-            closeSupertrend3xSettings();
-
-            if (klineData && klineData.length > 0) {
-                supertrend3xData = calculateSupertrend3x(klineData, supertrend3xSettings);
-                updateChartSupertrend3x();
-            }
-        }
-
-        function updateChartSupertrend3x() {
-            if (!chart || !supertrend3xData) return;
-
-            const datasets = chart.data.datasets;
-            const indices = {
-                line1Up: datasets.findIndex(d => d.label === 'ST3x-L1-UP'),
-                line1Down: datasets.findIndex(d => d.label === 'ST3x-L1-DOWN'),
-                line2Up: datasets.findIndex(d => d.label === 'ST3x-L2-UP'),
-                line2Down: datasets.findIndex(d => d.label === 'ST3x-L2-DOWN'),
-                line3Up: datasets.findIndex(d => d.label === 'ST3x-L3-UP'),
-                line3Down: datasets.findIndex(d => d.label === 'ST3x-L3-DOWN')
-            };
-
-            // 更新数据
-            if (indices.line1Up >= 0 && supertrend3xData.line1) {
-                datasets[indices.line1Up].data = supertrend3xData.line1.upBand;
-            }
-            if (indices.line1Down >= 0 && supertrend3xData.line1) {
-                datasets[indices.line1Down].data = supertrend3xData.line1.downBand;
-            }
-            if (indices.line2Up >= 0 && supertrend3xData.line2) {
-                datasets[indices.line2Up].data = supertrend3xData.line2.upBand;
-            }
-            if (indices.line2Down >= 0 && supertrend3xData.line2) {
-                datasets[indices.line2Down].data = supertrend3xData.line2.downBand;
-            }
-            if (indices.line3Up >= 0 && supertrend3xData.line3) {
-                datasets[indices.line3Up].data = supertrend3xData.line3.upBand;
-            }
-            if (indices.line3Down >= 0 && supertrend3xData.line3) {
-                datasets[indices.line3Down].data = supertrend3xData.line3.downBand;
-            }
-
-            // 使用 setDatasetVisibility 设置显示/隐藏状态（与图例点击保持一致）
-            const visibility = [
-                { idx: indices.line1Up, enabled: supertrend3xSettings.line1.enabled },
-                { idx: indices.line1Down, enabled: supertrend3xSettings.line1.enabled },
-                { idx: indices.line2Up, enabled: supertrend3xSettings.line2.enabled },
-                { idx: indices.line2Down, enabled: supertrend3xSettings.line2.enabled },
-                { idx: indices.line3Up, enabled: supertrend3xSettings.line3.enabled },
-                { idx: indices.line3Down, enabled: supertrend3xSettings.line3.enabled }
-            ];
-
-            visibility.forEach(item => {
-                if (item.idx >= 0) {
-                    chart.setDatasetVisibility(item.idx, supertrend3xMasterEnabled && item.enabled);
-                }
-            });
-
-            chart.update();
-        }
-
         // ========== MACD 指标设置和控制 ==========
         let macdSettings = {
             enabled: false,
@@ -16723,7 +16308,7 @@
 
                 // 应用设置后自动重置缩放，让MACD显示在正常范围内
                 setTimeout(() => {
-                    resetChartZoom();
+                    resetChartZoom(true);
                 }, 100);
             }
         }
@@ -47004,118 +46589,6 @@
             };
         }
 
-        // ========== 3x SuperTrend 指标计算函数 ==========
-        // 基于 TradingView Pine Script: 3x SuperTrend Indicator
-        // 参数:
-        // - line1: { atrPeriod: 10, multiplier: 1, enabled: true }
-        // - line2: { atrPeriod: 11, multiplier: 2, enabled: true }
-        // - line3: { atrPeriod: 12, multiplier: 3, enabled: true }
-
-        function calculateSupertrend3x(data, options = {}) {
-            const {
-                line1 = { atrPeriod: 10, multiplier: 1, enabled: true },
-                line2 = { atrPeriod: 11, multiplier: 2, enabled: true },
-                line3 = { atrPeriod: 12, multiplier: 3, enabled: true }
-            } = options;
-
-            if (!data || data.length === 0) return null;
-
-            // 计算单个SuperTrend线的辅助函数
-            function calcSingleLine(atrPeriod, multiplier, enabled) {
-                // 始终计算数据，不依赖enabled参数
-                // enabled参数仅用于控制是否显示
-
-                const n = data.length;
-                const closePrices = data.map(d => d.close);
-                const highPrices = data.map(d => d.high);
-                const lowPrices = data.map(d => d.low);
-
-                // 计算 True Range
-                function calcTR(i) {
-                    if (i === 0) return highPrices[i] - lowPrices[i];
-                    const h = highPrices[i];
-                    const l = lowPrices[i];
-                    const c = closePrices[i - 1];
-                    return Math.max(h - l, Math.abs(h - c), Math.abs(l - c));
-                }
-
-                // 计算 ATR (Wilders平滑)
-                function calcATR(i, period) {
-                    if (i < period) return null;
-                    let sum = 0;
-                    for (let j = 0; j < period; j++) {
-                        sum += calcTR(i - j);
-                    }
-                    let atr = sum / period;
-                    for (let j = period; j <= i; j++) {
-                        atr = (atr * (period - 1) + calcTR(j)) / period;
-                    }
-                    return atr;
-                }
-
-                const upBand = [];
-                const downBand = [];
-                const trendState = [];
-
-                let up = null;
-                let dn = null;
-                let up1 = null;
-                let dn1 = null;
-                let trend = 1;
-
-                for (let i = 0; i < n; i++) {
-                    const atr = calcATR(i, atrPeriod);
-                    const source = (highPrices[i] + lowPrices[i]) / 2;
-
-                    if (atr === null) {
-                        upBand.push({ x: data[i].timestamp, y: null });
-                        downBand.push({ x: data[i].timestamp, y: null });
-                        trendState.push(0);
-                        continue;
-                    }
-
-                    const rawUp = source - (multiplier * atr);
-                    const rawDn = source + (multiplier * atr);
-
-                    if (i === 0) {
-                        up = rawUp;
-                        dn = rawDn;
-                    } else {
-                        up = (closePrices[i - 1] > up1) ? Math.max(rawUp, up1) : rawUp;
-                        dn = (closePrices[i - 1] < dn1) ? Math.min(rawDn, dn1) : rawDn;
-                    }
-
-                    up1 = up;
-                    dn1 = dn;
-
-                    if (i > 0) {
-                        if (closePrices[i] > dn1) {
-                            trend = 1;
-                        } else if (closePrices[i] < up1) {
-                            trend = -1;
-                        }
-                    }
-
-                    trendState.push(trend);
-                    upBand.push({ x: data[i].timestamp, y: trend === 1 ? up : null });
-                    downBand.push({ x: data[i].timestamp, y: trend === -1 ? dn : null });
-                }
-
-                return { upBand, downBand, trendState };
-            }
-
-            // 计算三条线
-            const result1 = calcSingleLine(line1.atrPeriod, line1.multiplier, line1.enabled);
-            const result2 = calcSingleLine(line2.atrPeriod, line2.multiplier, line2.enabled);
-            const result3 = calcSingleLine(line3.atrPeriod, line3.multiplier, line3.enabled);
-
-            return {
-                line1: result1,
-                line2: result2,
-                line3: result3
-            };
-        }
-
         // ========== MACD Indicator ==========
         // 参数说明：
         // - fastLength: 快速EMA周期（默认12）
@@ -49804,10 +49277,6 @@
                 c: d.close
             }));
 
-            // 计算移动平均线
-            const ma5 = calculateMA(data, 5);
-            const ma20 = calculateMA(data, 20);
-
             // 计算指数移动平均线
             const ema5 = calculateEMA(data, 5);
             const ema20 = calculateEMA(data, 20);
@@ -49836,9 +49305,6 @@
 
             // 保存到全局变量，供 afterDatasetsDraw 钩子使用
             window.supertrendData = supertrend;
-
-            // 计算 3x SuperTrend 指标
-            supertrend3xData = calculateSupertrend3x(data, supertrend3xSettings);
 
             // 计算 Squeeze Momentum 指标 [LazyBear]
             const squeezeMomentum = calculateSqueezeMomentum(data, {
@@ -49973,32 +49439,6 @@
                                 borderWidth: 1,
                                 hidden: hideKLine  // 均线图模式下隐藏K线
                             },
-                            // MA5 - 5周期移动平均线（橙色）
-                            {
-                                type: 'line',
-                                label: 'MA5',
-                                data: ma5,
-                                borderColor: '#FFA500',
-                                borderWidth: 1,
-                                pointRadius: 0,
-                                tension: 0.1,
-                                fill: false,
-                                order: 10,
-                                hidden: true
-                            },
-                            // MA20 - 20周期移动平均线（紫色）
-                            {
-                                type: 'line',
-                                label: 'MA20',
-                                data: ma20,
-                                borderColor: '#8888FF',
-                                borderWidth: 1,
-                                pointRadius: 0,
-                                tension: 0.1,
-                                fill: false,
-                                order: 10,
-                                hidden: true
-                            },
                             // EMA5 - 5周期指数移动平均线
                             {
                                 type: 'line',
@@ -50074,20 +49514,6 @@
                                 borderWidth: 2,
                                 pointRadius: 8,
                                 hidden: hideSupertrendSignals  // 均线图模式下隐藏
-                            },
-                            // 价格曲线（均线图模式下默认隐藏，可通过图例手动开启）
-                            {
-                                type: 'line',
-                                label: '价格',
-                                data: hideKLine ? data.map(d => ({ x: d.timestamp, y: d.close })) : [],
-                                borderColor: theme === 'dark' ? '#00ffaa' : getComputedStyle(document.body).getPropertyValue('--text-primary').trim(),
-                                borderWidth: 1,
-                                borderDash: [5, 5],  // 虚线
-                                pointRadius: 0,
-                                tension: 0.1,
-                                fill: false,
-                                order: 3,
-                                hidden: true  // 默认隐藏，可通过图例手动开启
                             },
                             // Supertrend - Buy线（多头趋势时显示下轨，绿色）
                             {
@@ -50165,107 +49591,6 @@
                                         }
                                     }
                                 }
-                            },
-                            // ========== 3x SuperTrend 数据集 ==========
-                            // 统一图例：一个图例控制所有3x SuperTrend显示/隐藏
-                            {
-                                type: 'line',
-                                label: '3x SuperTrend',
-                                data: [],
-                                borderColor: 'transparent',
-                                backgroundColor: 'transparent',
-                                pointRadius: 0,
-                                fill: false,
-                                order: 6,
-                                hidden: true  // 默认隐藏，点击图例后显示
-                            },
-                            // ========== 3x SuperTrend 买区（下轨区域）==========
-                            // 买区：从上到下是 L1(最靠近价格) -> L2 -> L3(最远)
-                            {
-                                type: 'line',
-                                label: 'ST3x-L1-UP',
-                                data: (supertrend3xData && supertrend3xData.line1 && supertrend3xData.line1.upBand) || [],
-                                borderColor: '#00ff88',
-                                backgroundColor: 'rgba(0, 255, 136, 0.1)',
-                                borderWidth: 1,
-                                pointRadius: 0,
-                                fill: '+1',
-                                tension: 0,
-                                order: 7,
-                                hidden: true,  // 默认隐藏，与主图例保持一致
-                                _meta: { group: '3xSupertrend', zone: 'buy' }
-                            },
-                            {
-                                type: 'line',
-                                label: 'ST3x-L2-UP',
-                                data: (supertrend3xData && supertrend3xData.line2 && supertrend3xData.line2.upBand) || [],
-                                borderColor: '#39ff14',
-                                backgroundColor: 'rgba(57, 255, 20, 0.15)',
-                                borderWidth: 2,
-                                pointRadius: 0,
-                                fill: '+1',
-                                tension: 0,
-                                order: 6,
-                                hidden: true,
-                                _meta: { group: '3xSupertrend', zone: 'buy', highlight: true }
-                            },
-                            {
-                                type: 'line',
-                                label: 'ST3x-L3-UP',
-                                data: (supertrend3xData && supertrend3xData.line3 && supertrend3xData.line3.upBand) || [],
-                                borderColor: '#009944',
-                                backgroundColor: 'rgba(0, 153, 68, 0.1)',
-                                borderWidth: 1,
-                                pointRadius: 0,
-                                fill: false,
-                                tension: 0,
-                                order: 7,
-                                hidden: true,  // 默认隐藏，与主图例保持一致
-                                _meta: { group: '3xSupertrend', zone: 'buy' }
-                            },
-                            // ========== 3x SuperTrend 卖区（上轨区域）==========
-                            // 卖区：从下到上是 L1(最靠近价格) -> L2 -> L3(最远)
-                            {
-                                type: 'line',
-                                label: 'ST3x-L1-DOWN',
-                                data: (supertrend3xData && supertrend3xData.line1 && supertrend3xData.line1.downBand) || [],
-                                borderColor: '#ff6b6b',
-                                backgroundColor: 'rgba(255, 107, 107, 0.1)',
-                                borderWidth: 1,
-                                pointRadius: 0,
-                                fill: '+1',
-                                tension: 0,
-                                order: 7,
-                                hidden: true,  // 默认隐藏，与主图例保持一致
-                                _meta: { group: '3xSupertrend', zone: 'sell' }
-                            },
-                            {
-                                type: 'line',
-                                label: 'ST3x-L2-DOWN',
-                                data: (supertrend3xData && supertrend3xData.line2 && supertrend3xData.line2.downBand) || [],
-                                borderColor: '#ff2a6d',
-                                backgroundColor: 'rgba(255, 42, 109, 0.15)',
-                                borderWidth: 2,
-                                pointRadius: 0,
-                                fill: '+1',
-                                tension: 0,
-                                order: 6,
-                                hidden: true,
-                                _meta: { group: '3xSupertrend', zone: 'sell', highlight: true }
-                            },
-                            {
-                                type: 'line',
-                                label: 'ST3x-L3-DOWN',
-                                data: (supertrend3xData && supertrend3xData.line3 && supertrend3xData.line3.downBand) || [],
-                                borderColor: '#ee5a24',
-                                backgroundColor: 'rgba(238, 90, 36, 0.1)',
-                                borderWidth: 1,
-                                pointRadius: 0,
-                                fill: false,
-                                tension: 0,
-                                order: 7,
-                                hidden: true,  // 默认隐藏，与主图例保持一致
-                                _meta: { group: '3xSupertrend', zone: 'sell' }
                             },
                             // ========== Squeeze Momentum [LazyBear] 数据集 ==========
                             // 动量柱状图
@@ -50522,7 +49847,7 @@
                                     pointStyle: 'circle',
                                     filter: function(item) {
                                         // 过滤掉内部线条，只显示主图例
-                                        const hiddenLabels = ['K线', 'EMA5', 'EMA20', 'ST3x-L1-UP', 'ST3x-L2-UP', 'ST3x-L3-UP', 'ST3x-L1-DOWN', 'ST3x-L2-DOWN', 'ST3x-L3-DOWN', 'SQZ Zero', 'Signal', 'MACD Histogram', 'MACD Zero'];
+                                        const hiddenLabels = ['K线', 'EMA5', 'EMA20', 'SQZ Zero', 'Signal', 'MACD Histogram', 'MACD Zero'];
                                         // 均线图模式下隐藏横盘菱形图例
                                         if (hideKLine && item.text === '横盘菱形') {
                                             return false;
@@ -50535,33 +49860,7 @@
                                     const ci = legend.chart;
                                     const label = ci.data.datasets[index].label;
 
-                                    // 如果是3x SuperTrend主图例，切换总开关
-                                    if (label === '3x SuperTrend') {
-                                        // 切换主开关状态
-                                        supertrend3xMasterEnabled = !supertrend3xMasterEnabled;
-
-                                        // 根据主开关和各线启用状态决定显示/隐藏
-                                        ci.data.datasets.forEach((dataset, i) => {
-                                            if (dataset._meta && dataset._meta.group === '3xSupertrend') {
-                                                const lineNum = dataset.label.includes('L1') ? 1 :
-                                                                dataset.label.includes('L2') ? 2 : 3;
-                                                const lineEnabled = supertrend3xSettings[`line${lineNum}`].enabled;
-                                                // 只有主开关开启且该线启用时才显示
-                                                ci.setDatasetVisibility(i, supertrend3xMasterEnabled && lineEnabled);
-                                            }
-                                        });
-
-                                        // 切换主图例的显示状态（视觉上）
-                                        ci.setDatasetVisibility(index, supertrend3xMasterEnabled);
-
-                                        const btn = document.getElementById('supertrend3xToggleBtn');
-                                        if (supertrend3xMasterEnabled) {
-                                            btn.classList.add('active');
-                                        } else {
-                                            btn.classList.remove('active');
-                                        }
-                                        ci.update();
-                                    } else if (label === 'SQZ Momentum') {
+                                    if (label === 'SQZ Momentum') {
                                         // SQZ Momentum 图例点击 - 同时控制零线的显示/隐藏
                                         const isVisible = ci.isDatasetVisible(index);
                                         // 查找 SQZ Zero 数据集索引
@@ -51106,37 +50405,12 @@
                             });
                             } // 结束 if (showBear)
                         }
-                    },
-                    // L2趋势线发光效果插件
-                    {
-                        id: 'glowEffect',
-                        beforeDatasetDraw: (chart, args) => {
-                            const ctx = chart.ctx;
-                            const dataset = chart.data.datasets[args.index];
-                            // 只为标记为highlight的数据集添加发光效果
-                            if (dataset._meta && dataset._meta.highlight) {
-                                const glowColor = dataset._meta.zone === 'buy'
-                                    ? 'rgba(57, 255, 20, 0.8)'   // 买区绿色发光
-                                    : 'rgba(255, 42, 109, 0.8)'; // 卖区红色发光
-                                ctx.save();
-                                ctx.shadowColor = glowColor;
-                                ctx.shadowBlur = 15;
-                                ctx.shadowOffsetX = 0;
-                                ctx.shadowOffsetY = 0;
-                            }
-                        },
-                        afterDatasetDraw: (chart, args) => {
-                            const dataset = chart.data.datasets[args.index];
-                            if (dataset._meta && dataset._meta.highlight) {
-                                chart.ctx.restore();
-                            }
-                        }
                     }]
                 });
 
                 // 设置初始缩放为只显示最后96根K线
                 setTimeout(() => {
-                    resetChartZoom();
+                    resetChartZoom(true);
                 }, 0);
 
                 // 初始化自定义平移功能
@@ -51726,10 +51000,56 @@
         }
 
         // 重置图表缩放
-        function resetChartZoom() {
+        // 主图表比例缩放：按当前可见K线的收盘价均值，固定Y轴范围为7.5%
+        function getMainPercentScaleRange() {
+            if (!chart || !chart.scales || !chart.scales.x) return null;
+            const xScale = chart.scales.x;
+            let data = klineData;
+            if (xScale.min !== undefined && xScale.max !== undefined) {
+                const filtered = data.filter(k => k.timestamp >= xScale.min && k.timestamp <= xScale.max);
+                if (filtered.length > 0) data = filtered;
+            }
+            if (data.length === 0) data = klineData.slice(-96);
+            const closes = data.map(k => k.close).filter(c => c !== undefined && c !== null && !isNaN(c) && c > 0);
+            if (closes.length === 0) return null;
+            const centerPrice = closes.reduce((a, b) => a + b, 0) / closes.length;
+            const halfRange = centerPrice * 0.0375;
+            return { min: centerPrice - halfRange, max: centerPrice + halfRange };
+        }
+
+        function applyMainPercentScale() {
+            if (!chart || !chart.scales || !chart.scales.y) return;
+            const yScale = chart.scales.y;
+            const range = getMainPercentScaleRange();
+            if (!range) return;
+            yScale.options.min = range.min;
+            yScale.options.max = range.max;
+            chart.update('none');
+        }
+
+        function toggleMainPercentScale() {
+            mainPercentScaleMode = !mainPercentScaleMode;
+            const btn = document.getElementById('mainPercentScaleBtn');
+            if (btn) btn.classList.toggle('active', mainPercentScaleMode);
+            if (mainPercentScaleMode) {
+                applyMainPercentScale();
+            } else {
+                resetChartZoom();
+            }
+        }
+
+        // keepPercentScale: 自动重置缩放时保留比例缩放模式（用户点击“重置缩放”时退出该模式）
+        function resetChartZoom(keepPercentScale = false) {
             if (!chart || !chart.scales) {
                 console.warn('Chart or scales not available for reset');
                 return;
+            }
+
+            // 重置缩放时退出比例缩放模式（仅主K线图）
+            if (mainPercentScaleMode && !keepPercentScale && chart.config.type === 'candlestick') {
+                mainPercentScaleMode = false;
+                const btn = document.getElementById('mainPercentScaleBtn');
+                if (btn) btn.classList.remove('active');
             }
 
             const xScale = chart.scales.x;
@@ -51917,6 +51237,10 @@
                     setTimeout(() => {
                         chart.update('none');
                     }, 0);
+                    // 自动重置后，如果仍处于比例缩放模式则重新固定Y轴范围
+                    if (keepPercentScale && mainPercentScaleMode) {
+                        applyMainPercentScale();
+                    }
                     console.log('Chart zoom reset to full data range');
                 } else {
                     console.warn('No chart data available for reset');
@@ -53698,11 +53022,6 @@
             const supertrendQueryControl = document.getElementById('supertrendQueryControl');
             if (supertrendQueryControl) {
                 supertrendQueryControl.style.display = type === 'line' ? 'none' : '';
-            }
-            // 在折线图中隐藏3x SuperTrend设置按钮
-            const supertrend3xControl = document.getElementById('supertrend3xControl');
-            if (supertrend3xControl) {
-                supertrend3xControl.style.display = type === 'line' ? 'none' : '';
             }
             // 在折线图中隐藏MACD设置按钮
             const macdControl = document.getElementById('macdControl');
@@ -59901,15 +59220,6 @@
                             c: d.close
                         }));
 
-                        // 蜡烛图：更新MA5和MA20数据
-                        const ma5 = calculateMA(klines, 5);
-                        const ma20 = calculateMA(klines, 20);
-                        if (chart.data.datasets.length >= 2) {
-                            chart.data.datasets[1].data = ma5;
-                        }
-                        if (chart.data.datasets.length >= 3) {
-                            chart.data.datasets[2].data = ma20;
-                        }
                         // 更新 EMA5 和 EMA20
                         const ema5 = calculateEMA(klines, 5);
                         const ema20 = calculateEMA(klines, 20);
@@ -59925,13 +59235,15 @@
                                 mainEmaTrendColors.push(e5 >= e20 ? __mainEmaUpColor : __mainEmaDownColor);
                             }
                         }
-                        if (chart.data.datasets.length >= 4) {
-                            chart.data.datasets[3].data = ema5;
-                            chart.data.datasets[3]._trendColors = mainEmaTrendColors;
+                        const ema5Dataset = chart.data.datasets.find(ds => ds.label === 'EMA5');
+                        const ema20Dataset = chart.data.datasets.find(ds => ds.label === 'EMA20');
+                        if (ema5Dataset) {
+                            ema5Dataset.data = ema5;
+                            ema5Dataset._trendColors = mainEmaTrendColors;
                         }
-                        if (chart.data.datasets.length >= 5) {
-                            chart.data.datasets[4].data = ema20;
-                            chart.data.datasets[4]._trendColors = mainEmaTrendColors;
+                        if (ema20Dataset) {
+                            ema20Dataset.data = ema20;
+                            ema20Dataset._trendColors = mainEmaTrendColors;
                         }
                     } else if (isLine) {
                         // 折线图：更新价格数据 {x, y}
@@ -59994,20 +59306,28 @@
                     const currentPrice = klines[klines.length - 1].close;
 
                     // 更新价格标记（最高价、最低价、当前价）- 仅蜡烛图有此标记
-                    // 注意：添加MA5、MA20、EMA5、EMA20后，标记从datasets[5]开始
-                    if (isCandlestick && chart.data.datasets.length >= 8) {
-                        chart.data.datasets[5].data = [{
-                            x: klines[highestIndex].timestamp,
-                            y: highestPrice
-                        }];
-                        chart.data.datasets[6].data = [{
-                            x: klines[lowestIndex].timestamp,
-                            y: lowestPrice
-                        }];
-                        chart.data.datasets[7].data = [{
-                            x: klines[klines.length - 1].timestamp,
-                            y: currentPrice
-                        }];
+                    if (isCandlestick) {
+                        const highestDataset = chart.data.datasets.find(ds => ds.label === '最高价');
+                        const lowestDataset = chart.data.datasets.find(ds => ds.label === '最低价');
+                        const currentDataset = chart.data.datasets.find(ds => ds.label === '当前价');
+                        if (highestDataset) {
+                            highestDataset.data = [{
+                                x: klines[highestIndex].timestamp,
+                                y: highestPrice
+                            }];
+                        }
+                        if (lowestDataset) {
+                            lowestDataset.data = [{
+                                x: klines[lowestIndex].timestamp,
+                                y: lowestPrice
+                            }];
+                        }
+                        if (currentDataset) {
+                            currentDataset.data = [{
+                                x: klines[klines.length - 1].timestamp,
+                                y: currentPrice
+                            }];
+                        }
                     }
 
                     // 计算当前价格的涨跌额和涨跌幅（相对于前一根K线）
@@ -60041,9 +59361,6 @@
 
                     // 更新全局变量，供 afterDatasetsDraw 钩子使用
                     window.supertrendData = supertrend;
-
-                    // 重新计算 3x SuperTrend 指标
-                    supertrend3xData = calculateSupertrend3x(klines, supertrend3xSettings);
 
                     // 重新计算 Squeeze Momentum 指标
                     const squeezeMomentum = calculateSqueezeMomentum(klines, {
@@ -60113,35 +59430,6 @@
                         // 更新 BEAR 卖出信号
                         if (bearDatasetIndex !== -1) {
                             chart.data.datasets[bearDatasetIndex].data = supertrend.sellSignals;
-                        }
-                    }
-
-                    // 更新 3x SuperTrend 数据集
-                    if (supertrend3xData) {
-                        const line1UpIndex = chart.data.datasets.findIndex(ds => ds.label === 'ST3x-L1-UP');
-                        const line1DownIndex = chart.data.datasets.findIndex(ds => ds.label === 'ST3x-L1-DOWN');
-                        const line2UpIndex = chart.data.datasets.findIndex(ds => ds.label === 'ST3x-L2-UP');
-                        const line2DownIndex = chart.data.datasets.findIndex(ds => ds.label === 'ST3x-L2-DOWN');
-                        const line3UpIndex = chart.data.datasets.findIndex(ds => ds.label === 'ST3x-L3-UP');
-                        const line3DownIndex = chart.data.datasets.findIndex(ds => ds.label === 'ST3x-L3-DOWN');
-
-                        if (line1UpIndex !== -1 && supertrend3xData.line1) {
-                            chart.data.datasets[line1UpIndex].data = supertrend3xData.line1.upBand;
-                        }
-                        if (line1DownIndex !== -1 && supertrend3xData.line1) {
-                            chart.data.datasets[line1DownIndex].data = supertrend3xData.line1.downBand;
-                        }
-                        if (line2UpIndex !== -1 && supertrend3xData.line2) {
-                            chart.data.datasets[line2UpIndex].data = supertrend3xData.line2.upBand;
-                        }
-                        if (line2DownIndex !== -1 && supertrend3xData.line2) {
-                            chart.data.datasets[line2DownIndex].data = supertrend3xData.line2.downBand;
-                        }
-                        if (line3UpIndex !== -1 && supertrend3xData.line3) {
-                            chart.data.datasets[line3UpIndex].data = supertrend3xData.line3.upBand;
-                        }
-                        if (line3DownIndex !== -1 && supertrend3xData.line3) {
-                            chart.data.datasets[line3DownIndex].data = supertrend3xData.line3.downBand;
                         }
                     }
 
