@@ -503,6 +503,101 @@
             border-color: var(--accent-primary);
         }
 
+        .chart-inner-controls .shared-mouse-price-btn.active {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .chart-inner-controls .shared-mouse-price-btn svg {
+            vertical-align: middle;
+            margin-right: 4px;
+        }
+
+        /* 主K线控制栏参考IB Auto：标签与控件同行，减少控制栏高度 */
+        #klineControls {
+            gap: 6px 10px;
+            padding: 6px 10px;
+            align-items: center;
+        }
+
+        #klineControls .inner-control-group {
+            flex: 0 0 auto;
+            flex-direction: row;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            margin-left: 0 !important;
+        }
+
+        #klineControls .inner-control-group label {
+            font-size: 12px;
+            line-height: 1.2;
+            text-transform: none;
+            letter-spacing: 0;
+            white-space: nowrap;
+        }
+
+        #klineControls .inner-control-group select {
+            min-width: 78px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: var(--bg-tertiary);
+            font-size: 12px;
+        }
+
+        #klineControls button {
+            min-height: 28px;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.2;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        #klineControls button svg {
+            width: 13px;
+            height: 13px;
+            margin-right: 0 !important;
+            flex-shrink: 0;
+        }
+
+        #klineControls .supertrend-inline-params input[type="number"] {
+            width: 38px;
+            padding: 3px 2px;
+        }
+
+        @media (max-width: 768px) {
+            #klineControls {
+                gap: 6px;
+                padding: 6px;
+            }
+
+            #klineControls .inner-control-group {
+                gap: 4px;
+            }
+
+            #klineControls .inner-control-group label,
+            #klineControls .inner-control-group select,
+            #klineControls button {
+                font-size: 11px;
+            }
+
+            #klineControls .inner-control-group select {
+                min-width: 70px;
+            }
+
+            #klineControls button {
+                min-height: 26px;
+                padding: 3px 6px;
+            }
+        }
+
         .inner-control-group select {
             background: var(--bg-primary);
             border: 1px solid var(--border-color);
@@ -9664,7 +9759,7 @@
                     </select>
                 </div>
                 <div class="inner-control-group" id="supertrendParamsControl">
-                    <label>Supertrend</label>
+                    <label>ST参数</label>
                     <div class="supertrend-inline-params">
                         <input type="number" id="supertrendAtrPeriod" value="2" min="1" max="100" title="ATR周期" onblur="updateSupertrendParams()">
                         <span>×</span>
@@ -9676,33 +9771,33 @@
                     <button class="btn btn-small active" id="mainEmaBtn" onclick="toggleMainEMA()" title="显示/隐藏EMA5/EMA20">EMA</button>
                 </div>
                 <div class="inner-control-group" id="trend2KQueryControl">
-                    <label>2K趋势查询</label>
+                    <label>2K趋势</label>
                     <button class="btn btn-secondary btn-small" id="trend2KQueryBtnInner" onclick="toggle2KTrendQueryMode()" title="点击查询2K趋势">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
                             <path d="M3 3v18h18"/>
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
                         </svg>
-                        点击查询
+                        查询
                     </button>
                 </div>
                 <div class="inner-control-group" id="trendQueryControl">
-                    <label>3K趋势查询</label>
+                    <label>3K趋势</label>
                     <button class="btn btn-secondary btn-small" id="trendQueryBtnInner" onclick="toggleTrendQueryMode()" title="点击查询3K趋势">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
                             <path d="M3 3v18h18"/>
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
                         </svg>
-                        点击查询
+                        查询
                     </button>
                 </div>
                 <div class="inner-control-group" id="supertrendQueryControl">
-                    <label>Supertrend</label>
+                    <label>ST查询</label>
                     <button class="btn btn-secondary btn-small" id="supertrendQueryBtnInner" onclick="toggleSupertrendQueryMode()" title="点击查询Supertrend">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
                             <path d="M3 3v18h18"/>
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
                         </svg>
-                        点击查询
+                        查询
                     </button>
                 </div>
                 <div class="inner-control-group" id="macdControl">
@@ -9746,7 +9841,7 @@
                     </div>
                 </div>
                 <div class="inner-control-group">
-                    <label>缩放控制</label>
+                    <label>缩放</label>
                     <div style="display: flex; gap: 6px;">
                         <button class="btn btn-secondary btn-small" id="mainPercentScaleBtn" onclick="toggleMainPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
@@ -9761,7 +9856,7 @@
                                 <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
                                 <path d="M3 3v5h5"/>
                             </svg>
-                            重置缩放
+                            重置
                         </button>
                     </div>
                 </div>
@@ -10677,6 +10772,16 @@
                             <line x1="2" y1="12" x2="22" y2="12" stroke-dasharray="2 2"/>
                         </svg>
                         比例
+                    </button>
+                    <button class="keylevels-settings-btn active" id="keylevelsMousePriceBtn" onclick="toggleKeyLevelsMousePrice()" title="开启/关闭：鼠标移动时在Y轴显示价格和涨跌幅">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="7"/>
+                            <line x1="12" y1="2" x2="12" y2="6"/>
+                            <line x1="12" y1="18" x2="12" y2="22"/>
+                            <line x1="2" y1="12" x2="6" y2="12"/>
+                            <line x1="18" y1="12" x2="22" y2="12"/>
+                        </svg>
+                        鼠标价格
                     </button>
                     <button class="keylevels-reset-zoom-btn" onclick="resetKeyLevelsChartZoom()" title="重置缩放">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -15884,6 +15989,304 @@
     </div>
 
     <script>
+        // 所有含价格轴的 Chart.js 图表共用：价格轴固定在右侧，其余原右侧指标轴移到左侧。
+        // 在图表初始化时处理，可同时覆盖主图切换、K线/折线模式以及副图的降级重建路径。
+        const priceAxisLayoutPlugin = {
+            id: 'priceAxisLayout',
+            beforeInit(chart) {
+                const scales = chart.config?.options?.scales;
+                const datasets = chart.config?.data?.datasets || [];
+                if (!scales) return;
+
+                const priceAxisIds = new Set();
+                datasets.forEach(dataset => {
+                    const isPriceDataset = dataset.type === 'candlestick' ||
+                        dataset.label === 'K线' || dataset.label === '平均K线' || dataset.label === '价格';
+                    if (isPriceDataset) priceAxisIds.add(dataset.yAxisID || 'y');
+                });
+
+                Object.entries(scales).forEach(([axisId, scale]) => {
+                    if (!/^y(?:\d+)?$/.test(axisId) || !scale) return;
+                    if (scale.title?.text === '价格') priceAxisIds.add(axisId);
+                });
+                if (priceAxisIds.size === 0) return;
+
+                Object.entries(scales).forEach(([axisId, scale]) => {
+                    if (!/^y(?:\d+)?$/.test(axisId) || !scale) return;
+                    if (priceAxisIds.has(axisId)) {
+                        scale.position = 'right';
+                    } else if (scale.position === 'right') {
+                        scale.position = 'left';
+                    }
+                });
+            }
+        };
+
+        // Key Levels 已有自己的鼠标价格插件；其余价格图共用这一套实现，避免重复绘制。
+        const sharedMousePriceStates = new WeakMap();
+        const sharedMousePriceEnabled = new Map();
+
+        function isSharedMousePriceEnabled(canvasId) {
+            return sharedMousePriceEnabled.get(canvasId) !== false;
+        }
+
+        function getSharedMousePriceDataset(chart) {
+            const datasets = chart.data?.datasets || [];
+            return datasets.find(dataset => dataset.type === 'candlestick' ||
+                dataset.label === 'K线' || dataset.label === '平均K线') ||
+                datasets.find(dataset => dataset.label === '价格');
+        }
+
+        function getSharedMousePriceCurrentPrice(dataset) {
+            const data = dataset?.data;
+            if (!Array.isArray(data)) return null;
+
+            for (let i = data.length - 1; i >= 0; i--) {
+                const point = data[i];
+                if (point === null || point === undefined) continue;
+                // 平均K线等图表保留origC作为真实收盘价，优先使用它计算涨跌幅。
+                const rawValue = typeof point === 'number' ? point :
+                    (point.origC ?? point.c ?? point.close ?? point.y);
+                const value = Number(rawValue);
+                if (Number.isFinite(value) && value !== 0) return value;
+            }
+            return null;
+        }
+
+        // 重置缩放后仅平移X轴：最后一根K线位于绘图区宽度的70%，时间跨度和K线宽度不变。
+        function alignLastCandleAfterReset(chartInstance) {
+            const priceDataset = getSharedMousePriceDataset(chartInstance);
+            if (!chartInstance?.scales?.x || !chartInstance.chartArea || !Array.isArray(priceDataset?.data)) return;
+
+            let lastTime = null;
+            for (let i = priceDataset.data.length - 1; i >= 0; i--) {
+                const point = priceDataset.data[i];
+                if (!point || typeof point !== 'object') continue;
+                const rawTime = point.x ?? point.t ?? point.time ?? point.timestamp;
+                const timestamp = rawTime instanceof Date ? rawTime.getTime() : Number(rawTime);
+                if (Number.isFinite(timestamp)) {
+                    lastTime = timestamp;
+                    break;
+                }
+            }
+            if (lastTime === null) return;
+
+            // 时间刻度宽度可能让绘图区边界轻微变化，布局更新后再校正，最多四次。
+            for (let attempt = 0; attempt < 4; attempt++) {
+                const xScale = chartInstance.scales.x;
+                const chartArea = chartInstance.chartArea;
+                const min = Number(xScale.min);
+                const max = Number(xScale.max);
+                const timeRange = max - min;
+                const areaWidth = chartArea.right - chartArea.left;
+                if (areaWidth <= 0 || !Number.isFinite(timeRange) || timeRange <= 0) return;
+
+                const lastPixel = xScale.getPixelForValue(lastTime);
+                const targetPixel = chartArea.left + areaWidth * 0.7;
+                if (!Number.isFinite(lastPixel)) return;
+                if (Math.abs(lastPixel - targetPixel) < 0.25) return;
+
+                // K线时间轴首尾各留半根K线，须用min/max实际像素间距换算，而非整个绘图区宽度。
+                const minPixel = xScale.getPixelForValue(min);
+                const maxPixel = xScale.getPixelForValue(max);
+                const scalePixelRange = maxPixel - minPixel;
+                if (!Number.isFinite(scalePixelRange) || scalePixelRange <= 0) return;
+
+                // 最小值和最大值增加相同的时间量，只平移视口，不扩大或缩小可见时间范围。
+                const timeShift = (lastPixel - targetPixel) * timeRange / scalePixelRange;
+                if (!Number.isFinite(timeShift)) return;
+                xScale.options.min = min + timeShift;
+                xScale.options.max = max + timeShift;
+                chartInstance.update('none');
+            }
+        }
+
+        function getSharedMousePriceState(chart) {
+            let state = sharedMousePriceStates.get(chart);
+            if (!state) {
+                state = { y: null, active: false, raf: null };
+                sharedMousePriceStates.set(chart, state);
+            }
+            return state;
+        }
+
+        function requestSharedMousePriceDraw(chart, state) {
+            if (state.raf !== null) return;
+            state.raf = requestAnimationFrame(() => {
+                state.raf = null;
+                chart.draw();
+            });
+        }
+
+        const sharedMousePricePlugin = {
+            id: 'sharedMousePrice',
+            afterEvent(chart, args) {
+                if (chart.canvas.id === 'keylevelsChart' || !isSharedMousePriceEnabled(chart.canvas.id)) return;
+                if (!getSharedMousePriceDataset(chart)) return;
+
+                const event = args.event;
+                if (!event) return;
+                const state = getSharedMousePriceState(chart);
+
+                if (event.type === 'mousemove' && Number.isFinite(event.y)) {
+                    state.y = event.y;
+                    state.active = true;
+                } else if (event.type === 'mouseout') {
+                    state.active = false;
+                } else {
+                    return;
+                }
+                requestSharedMousePriceDraw(chart, state);
+            },
+            afterDraw(chart) {
+                const canvasId = chart.canvas.id;
+                if (canvasId === 'keylevelsChart' || !isSharedMousePriceEnabled(canvasId)) return;
+
+                const state = sharedMousePriceStates.get(chart);
+                if (!state || !state.active || state.y === null) return;
+
+                const priceDataset = getSharedMousePriceDataset(chart);
+                const currentPrice = getSharedMousePriceCurrentPrice(priceDataset);
+                if (!priceDataset || currentPrice === null) return;
+
+                const priceScale = chart.scales[priceDataset.yAxisID || 'y'];
+                const chartArea = chart.chartArea;
+                if (!priceScale || !chartArea) return;
+                if (state.y < chartArea.top || state.y > chartArea.bottom) return;
+
+                const price = Number(priceScale.getValueForPixel(state.y));
+                if (!Number.isFinite(price)) return;
+
+                const changePercent = (price - currentPrice) / currentPrice * 100;
+                const isUp = price >= currentPrice;
+                const text = `${formatPrice(price, 8)}  ${isUp ? '+' : '-'}${Math.abs(changePercent).toFixed(2)}%`;
+
+                // 与Key Levels一致：涨跌色标签、自动黑白文字、横向虚线和右侧价格轴标签。
+                const bgColor = getComputedStyle(document.body).getPropertyValue(isUp ? '--up-color' : '--down-color').trim() || (isUp ? '#ff0000' : '#00ffaa');
+                const hex = bgColor.replace('#', '');
+                let textColor = '#fff';
+                if (hex.length === 6) {
+                    const r = parseInt(hex.slice(0, 2), 16);
+                    const g = parseInt(hex.slice(2, 4), 16);
+                    const b = parseInt(hex.slice(4, 6), 16);
+                    textColor = (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#000' : '#fff';
+                }
+
+                const ctx = chart.ctx;
+                ctx.save();
+
+                const dpr = chart.currentDevicePixelRatio || window.devicePixelRatio || 1;
+                const lineY = (Math.floor(state.y * dpr) + 0.5) / dpr;
+                ctx.beginPath();
+                ctx.moveTo(chartArea.left, lineY);
+                ctx.lineTo(chartArea.right, lineY);
+                ctx.strokeStyle = bgColor;
+                ctx.lineWidth = 0.5;
+                ctx.setLineDash([5, 5]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.font = '11px Arial';
+                const padding = 5;
+                const boxHeight = 18;
+                const boxWidth = ctx.measureText(text).width + padding * 2;
+                const boxX = chart.width - boxWidth - 2;
+                const boxY = Math.min(Math.max(state.y - boxHeight / 2, chartArea.top), chartArea.bottom - boxHeight);
+                ctx.fillStyle = bgColor;
+                ctx.fillRect(boxX, boxY, boxWidth, boxHeight);
+                ctx.fillStyle = textColor;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, boxX + padding, boxY + boxHeight / 2);
+                ctx.restore();
+            },
+            beforeDestroy(chart) {
+                const state = sharedMousePriceStates.get(chart);
+                if (state && state.raf !== null) cancelAnimationFrame(state.raf);
+                sharedMousePriceStates.delete(chart);
+            }
+        };
+
+        Chart.register(priceAxisLayoutPlugin, sharedMousePricePlugin);
+
+        function syncSharedMousePriceButtons(canvasId) {
+            const enabled = isSharedMousePriceEnabled(canvasId);
+            document.querySelectorAll(`[data-mouse-price-chart="${canvasId}"]`).forEach(button => {
+                button.classList.toggle('active', enabled);
+                button.setAttribute('aria-pressed', String(enabled));
+            });
+        }
+
+        function toggleSharedMousePrice(canvasId) {
+            sharedMousePriceEnabled.set(canvasId, !isSharedMousePriceEnabled(canvasId));
+            syncSharedMousePriceButtons(canvasId);
+            const chartInstance = Chart.getChart(canvasId);
+            if (chartInstance) chartInstance.draw();
+        }
+
+        function createSharedMousePriceButton(canvasId, buttonId, className) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.id = buttonId;
+            button.className = `${className} shared-mouse-price-btn active`;
+            button.dataset.mousePriceChart = canvasId;
+            button.title = '开启/关闭：鼠标移动时在右侧价格轴显示价格和涨跌幅';
+            button.setAttribute('aria-pressed', 'true');
+            button.innerHTML = `
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="7"/>
+                    <line x1="12" y1="2" x2="12" y2="6"/>
+                    <line x1="12" y1="18" x2="12" y2="22"/>
+                    <line x1="2" y1="12" x2="6" y2="12"/>
+                    <line x1="18" y1="12" x2="22" y2="12"/>
+                </svg>
+                鼠标价格`;
+            button.addEventListener('click', () => toggleSharedMousePrice(canvasId));
+            return button;
+        }
+
+        function initSharedMousePriceControls() {
+            const mainControls = [
+                ['klineControls', 'mainKlineMousePriceBtn'],
+                ['oiControls', 'oiMousePriceBtn'],
+                ['takerControls', 'takerMousePriceBtn']
+            ];
+            mainControls.forEach(([controlsId, buttonId]) => {
+                const controls = document.getElementById(controlsId);
+                if (!controls || document.getElementById(buttonId)) return;
+                const group = document.createElement('div');
+                group.className = 'inner-control-group';
+                const label = document.createElement('label');
+                label.textContent = '光标';
+                const button = createSharedMousePriceButton('mainChart', buttonId, 'btn btn-secondary btn-small');
+                group.append(label, button);
+                controls.appendChild(group);
+            });
+
+            const subchartPrefixes = [
+                'guppy', 'ibauto', 'haikinashi', 'pivot', 'vrsi', 'bb', 'dc',
+                'meridian', 'fibonacci', 'volprofile', 'supplydemand', 'guppywidth'
+            ];
+            subchartPrefixes.forEach(prefix => {
+                const controls = document.querySelector(`.${prefix}-subchart-controls`);
+                const buttonId = `${prefix}MousePriceBtn`;
+                if (!controls || document.getElementById(buttonId)) return;
+                const canvasId = prefix === 'guppy' ? 'guppyMMAChart' : `${prefix}Chart`;
+                controls.appendChild(createSharedMousePriceButton(canvasId, buttonId, `${prefix}-settings-btn`));
+            });
+
+            ['mainChart', 'guppyMMAChart', 'ibautoChart', 'haikinashiChart', 'pivotChart',
+                'vrsiChart', 'bbChart', 'dcChart', 'meridianChart', 'fibonacciChart',
+                'volprofileChart', 'supplydemandChart', 'guppywidthChart'
+            ].forEach(syncSharedMousePriceButtons);
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initSharedMousePriceControls, { once: true });
+        } else {
+            initSharedMousePriceControls();
+        }
+
         // 全局变量
         let chart = null;
         let guppyChart = null;  // Guppy MMA 副表图表（独立运行）
@@ -19575,6 +19978,7 @@
                     }
 
                     meridianChart.update('none');
+                    alignLastCandleAfterReset(meridianChart);
                     console.log('子午线失衡图表缩放已重置');
                 }
             } catch (error) {
@@ -20193,6 +20597,7 @@
             enabled: true,
             candlestickEnabled: true,
             percentScaleMode: false,
+            mousePriceEnabled: true,
             priceMarkersEnabled: false,
             linesEnabled: false,
             // 归零零点设置
@@ -23919,6 +24324,7 @@
                     }
 
                     haikinashiChart.update('none');
+                    alignLastCandleAfterReset(haikinashiChart);
                     console.log('平均K线图表缩放已重置');
                 } else {
                     console.warn('无法计算平均K线图表的重置范围');
@@ -26004,6 +26410,7 @@
                     yScale.options.max = maxPrice + pricePadding;
 
                     pivotChart.update('none');
+                    alignLastCandleAfterReset(pivotChart);
                     console.log('枢轴点图表缩放已重置');
                 }
             } catch (error) {
@@ -28554,6 +28961,7 @@
                     yScale.options.max = maxPrice + pricePadding;
 
                     vrsiChart.update('none');
+                    alignLastCandleAfterReset(vrsiChart);
                     console.log('Visual RSI 图表缩放已重置');
                 }
             } catch (error) {
@@ -31092,6 +31500,7 @@
                     yScale.options.max = maxPrice + pricePadding;
 
                     bbChart.update('none');
+                    alignLastCandleAfterReset(bbChart);
                     console.log('布林带图表缩放已重置');
                 }
             } catch (error) {
@@ -33567,6 +33976,7 @@
                     }
 
                     dcChart.update('none');
+                    alignLastCandleAfterReset(dcChart);
                     console.log('唐奇安通道图表缩放已重置');
                 }
             } catch (error) {
@@ -35804,6 +36214,7 @@
             volprofileChart.options.scales.y.max = maxPrice + padding;
 
             volprofileChart.update('none');
+            alignLastCandleAfterReset(volprofileChart);
         }
 
         // 动态成交量分布设置弹窗控制
@@ -38062,6 +38473,7 @@
                 }
 
                 supplydemandChart.update('none');
+                alignLastCandleAfterReset(supplydemandChart);
             }
         }
 
@@ -39934,6 +40346,7 @@
                     yScale.options.max = maxPrice + pricePadding;
 
                     fibonacciChart.update('none');
+                    alignLastCandleAfterReset(fibonacciChart);
                     console.log('斐波那契图表缩放已重置');
                 }
             } catch (error) {
@@ -40493,6 +40906,7 @@
                     }
 
                     ibautoChart.update('none');
+                    alignLastCandleAfterReset(ibautoChart);
                     console.log('IB Auto图表缩放已重置');
                 } else {
                     console.warn('无法计算IB Auto图表的重置范围');
@@ -42020,6 +42434,7 @@
                     }
 
                     keylevelsChart.update();
+                    alignLastCandleAfterReset(keylevelsChart);
                     console.log('Key Levels图表缩放已重置');
                 } else {
                     console.warn('无法计算Key Levels图表的重置范围');
@@ -43193,7 +43608,7 @@
                         }
                     }
                 },
-                plugins: [keylevelsSmaFillPlugin, keylevelsEmaFillPlugin, keyLevelsDrawPlugin, keylevelsMAGlowPlugin]
+                plugins: [keylevelsSmaFillPlugin, keylevelsEmaFillPlugin, keyLevelsDrawPlugin, keylevelsMAGlowPlugin, keylevelsMousePricePlugin]
             });
 
             // 设置初始缩放范围（只使用最后96根K线）
@@ -43226,6 +43641,9 @@
 
             // 初始化Key Levels平移功能
             initKeyLevelsPan();
+
+            // 初始化Key Levels鼠标价格标签
+            initKeyLevelsMousePrice();
 
             // 实时价格标签1秒刷新定时器
             if (window.keylevelsPriceLabelInterval) {
@@ -43345,6 +43763,119 @@
                 document.addEventListener('touchmove', onMouseMove);
                 document.addEventListener('touchend', onMouseUp);
             });
+        }
+
+        // Key Levels 鼠标价格标签：鼠标移动时在Y轴上显示鼠标位置的价格和相对当前价格的涨跌幅
+        const keylevelsMousePrice = { y: null, active: false, raf: null };
+
+        function toggleKeyLevelsMousePrice() {
+            keylevelsSettings.mousePriceEnabled = !keylevelsSettings.mousePriceEnabled;
+            const btn = document.getElementById('keylevelsMousePriceBtn');
+            if (btn) btn.classList.toggle('active', keylevelsSettings.mousePriceEnabled);
+            if (keylevelsChart) keylevelsChart.draw();
+        }
+
+        const keylevelsMousePricePlugin = {
+            id: 'keylevelsMousePrice',
+            afterDraw(chart) {
+                if (!keylevelsSettings.mousePriceEnabled) return;
+                const state = keylevelsMousePrice;
+                if (!state.active || state.y === null) return;
+                if (!keylevelsKlineData || keylevelsKlineData.length === 0) return;
+
+                const yScale = chart.scales.y;
+                const chartArea = chart.chartArea;
+                if (!yScale || !chartArea) return;
+                if (state.y < chartArea.top || state.y > chartArea.bottom) return;
+
+                const price = yScale.getValueForPixel(state.y);
+                if (price === undefined || price === null || isNaN(price)) return;
+                const lastKline = keylevelsKlineData[keylevelsKlineData.length - 1];
+                const currentPrice = lastKline.c || lastKline.close;
+                if (!currentPrice) return;
+
+                const changePercent = (price - currentPrice) / currentPrice * 100;
+                const isUp = price >= currentPrice;
+                const text = `${formatPrice(price, 8)}  ${isUp ? '+' : '-'}${Math.abs(changePercent).toFixed(2)}%`;
+
+                // 标签底色沿用主题的涨跌颜色，文字按底色亮度取黑/白
+                const bgColor = getComputedStyle(document.body).getPropertyValue(isUp ? '--up-color' : '--down-color').trim() || (isUp ? '#ff0000' : '#00ffaa');
+                const hex = bgColor.replace('#', '');
+                let textColor = '#fff';
+                if (hex.length === 6) {
+                    const r = parseInt(hex.slice(0, 2), 16);
+                    const g = parseInt(hex.slice(2, 4), 16);
+                    const b = parseInt(hex.slice(4, 6), 16);
+                    textColor = (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.6 ? '#000' : '#fff';
+                }
+
+                const ctx = chart.ctx;
+                ctx.save();
+
+                // 横跨整个图表的虚线：线宽0.5px，并对齐到设备像素中心，保证细线只占一行
+                const dpr = chart.currentDevicePixelRatio || window.devicePixelRatio || 1;
+                const lineY = (Math.floor(state.y * dpr) + 0.5) / dpr;
+                ctx.beginPath();
+                ctx.moveTo(chartArea.left, lineY);
+                ctx.lineTo(chartArea.right, lineY);
+                ctx.strokeStyle = bgColor;
+                ctx.lineWidth = 0.5;
+                ctx.setLineDash([5, 5]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.font = '11px Arial';
+                const padding = 5;
+                const boxHeight = 18;
+                const boxWidth = ctx.measureText(text).width + padding * 2;
+                // 贴在右侧Y轴上，垂直方向跟随鼠标并限制在图表区域内
+                const boxX = chart.width - boxWidth - 2;
+                const boxY = Math.min(Math.max(state.y - boxHeight / 2, chartArea.top), chartArea.bottom - boxHeight);
+                ctx.fillStyle = bgColor;
+                ctx.fillRect(boxX, boxY, boxWidth, boxHeight);
+                ctx.fillStyle = textColor;
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(text, boxX + padding, boxY + boxHeight / 2);
+                ctx.restore();
+            }
+        };
+
+        // 初始化Key Levels鼠标价格标签
+        function initKeyLevelsMousePrice() {
+            if (!keylevelsChart || !keylevelsChart.canvas) return;
+            const canvas = keylevelsChart.canvas;
+
+            // 合并同一帧内的多次鼠标移动，避免重复重绘
+            const requestDraw = () => {
+                if (keylevelsMousePrice.raf) return;
+                keylevelsMousePrice.raf = requestAnimationFrame(() => {
+                    keylevelsMousePrice.raf = null;
+                    if (keylevelsChart) keylevelsChart.draw();
+                });
+            };
+
+            // 先移除旧的监听器，再保存新监听器，防止同一canvas重复绑定
+            if (canvas._keylevelsMousePriceMove) {
+                canvas.removeEventListener('mousemove', canvas._keylevelsMousePriceMove);
+            }
+            if (canvas._keylevelsMousePriceLeave) {
+                canvas.removeEventListener('mouseleave', canvas._keylevelsMousePriceLeave);
+            }
+
+            canvas._keylevelsMousePriceMove = (e) => {
+                const rect = canvas.getBoundingClientRect();
+                keylevelsMousePrice.y = e.clientY - rect.top;
+                keylevelsMousePrice.active = true;
+                requestDraw();
+            };
+            canvas._keylevelsMousePriceLeave = () => {
+                keylevelsMousePrice.active = false;
+                requestDraw();
+            };
+
+            canvas.addEventListener('mousemove', canvas._keylevelsMousePriceMove);
+            canvas.addEventListener('mouseleave', canvas._keylevelsMousePriceLeave);
         }
 
         // 初始化Key Levels平移功能
@@ -47393,7 +47924,7 @@
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
                             <path d="M18 6L6 18M6 6l12 12"/>
                         </svg>
-                        退出查询
+                        退出
                     `;
                 }
                 chartContainer.classList.add('query-mode');
@@ -47415,7 +47946,7 @@
                             <path d="M3 3v18h18"/>
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
                         </svg>
-                        点击查询
+                        查询
                     `;
                 }
                 chartContainer.classList.remove('query-mode');
@@ -47761,7 +48292,7 @@
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
                             <path d="M18 6L6 18M6 6l12 12"/>
                         </svg>
-                        退出2K查询
+                        退出
                     `;
                 }
                 chartContainer.classList.add('query-mode');
@@ -47778,7 +48309,7 @@
                             <path d="M3 3v18h18"/>
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
                         </svg>
-                        点击2K查询
+                        查询
                     `;
                 }
                 chartContainer.classList.remove('query-mode');
@@ -48127,7 +48658,7 @@
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
                             <path d="M18 6L6 18M6 6l12 12"/>
                         </svg>
-                        退出查询
+                        退出
                     `;
                 }
                 chartContainer.classList.add('query-mode');
@@ -48144,7 +48675,7 @@
                             <path d="M3 3v18h18"/>
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
                         </svg>
-                        点击查询
+                        查询
                     `;
                 }
                 chartContainer.classList.remove('query-mode');
@@ -51232,15 +51763,14 @@
                         }
                     }
 
-                    // 先更新scale的pixels，再完整更新图表确保0值线居中
-                    chart.update();
-                    setTimeout(() => {
-                        chart.update('none');
-                    }, 0);
+                    // 取消残留动画并同步完成布局，避免K线先停在最右侧再延迟平移。
+                    chart.stop();
+                    chart.update('none');
                     // 自动重置后，如果仍处于比例缩放模式则重新固定Y轴范围
                     if (keepPercentScale && mainPercentScaleMode) {
                         applyMainPercentScale();
                     }
+                    alignLastCandleAfterReset(chart);
                     console.log('Chart zoom reset to full data range');
                 } else {
                     console.warn('No chart data available for reset');
@@ -58294,6 +58824,7 @@
                 }
 
                 guppywidthChart.update('none');
+                alignLastCandleAfterReset(guppywidthChart);
             } catch (error) {
                 console.error('重置CM Super Guppy Width图表缩放失败:', error);
             }
@@ -58808,6 +59339,7 @@
                     }
 
                     guppyChart.update('none');
+                    alignLastCandleAfterReset(guppyChart);
                     console.log('Guppy MMA图表缩放已重置（三轴正确对齐）');
                 } else {
                     console.warn('无法计算Guppy MMA图表的重置范围');
@@ -62322,25 +62854,29 @@
             rtPatchLastKline(bbKlineData, price);
             rtPatchLastKline(dcKlineData, price);
 
-            // 3) 按 200ms 节流：蜡烛生长 + 重绘（标签、价格线随最新价移动）
+            // 3) 按 200ms 节流：蜡烛生长 + 重绘（标签、价格线随最新价移动）。
+            // 即使上一笔重绘距今不足 200ms，也安排一次尾部补绘，确保推送暂停前显示最后成交价。
             const now = performance.now();
-            if (!rtPrice.drawScheduled && now - rtPrice.lastDrawTime >= rtPrice.DRAW_INTERVAL) {
+            if (!rtPrice.drawScheduled) {
                 rtPrice.drawScheduled = true;
-                requestAnimationFrame(() => {
-                    rtPrice.drawScheduled = false;
-                    rtPrice.lastDrawTime = performance.now();
-                    const p = rtPrice.pendingPrice;
-                    if (!(p > 0)) return;
-                    for (const c of rtGetCharts()) {
-                        try {
-                            // 只处理可见图表，跳过隐藏标签页里的图表节省性能
-                            if (c && c.canvas && c.canvas.offsetParent !== null) {
-                                rtGrowLastCandle(c, p);
-                                c.draw();
-                            }
-                        } catch (e) {}
-                    }
-                });
+                const drawDelay = Math.max(0, rtPrice.DRAW_INTERVAL - (now - rtPrice.lastDrawTime));
+                setTimeout(() => {
+                    requestAnimationFrame(() => {
+                        rtPrice.drawScheduled = false;
+                        rtPrice.lastDrawTime = performance.now();
+                        const p = rtPrice.pendingPrice;
+                        if (!(p > 0)) return;
+                        for (const c of rtGetCharts()) {
+                            try {
+                                // 只处理可见图表，跳过隐藏标签页里的图表节省性能
+                                if (c && c.canvas && c.canvas.offsetParent !== null) {
+                                    rtGrowLastCandle(c, p);
+                                    c.draw();
+                                }
+                            } catch (e) {}
+                        }
+                    });
+                }, drawDelay);
             }
         }
 
