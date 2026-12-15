@@ -16037,6 +16037,38 @@
                 datasets.find(dataset => dataset.label === '价格');
         }
 
+        // index模式会把首末K线之外的空白区域也匹配到最近数据点。
+        // 对K线图增加横向时间格边界判断，其他图表仍使用Chart.js原有交互。
+        const defaultIndexInteraction = Chart.Interaction.modes.index;
+        Chart.Interaction.modes.index = function(chart, event, options, useFinalPosition) {
+            const items = defaultIndexInteraction.call(this, chart, event, options, useFinalPosition);
+            if (!items.length || !event || !Number.isFinite(event.x)) return items;
+
+            const candleItem = items.find(item => {
+                const dataset = chart.data.datasets[item.datasetIndex];
+                return dataset?.type === 'candlestick' || dataset?.label === 'K线' || dataset?.label === '平均K线';
+            });
+            if (!candleItem) return items;
+
+            const meta = chart.getDatasetMeta(candleItem.datasetIndex);
+            const element = candleItem.element;
+            const index = candleItem.index;
+            const currentX = element?.x;
+            if (!Number.isFinite(currentX) || !Number.isInteger(index)) return items;
+
+            const previousX = meta.data[index - 1]?.x;
+            const nextX = meta.data[index + 1]?.x;
+            const leftGap = Number.isFinite(previousX) && previousX < currentX ? currentX - previousX : null;
+            const rightGap = Number.isFinite(nextX) && nextX > currentX ? nextX - currentX : null;
+            const fallbackGap = Math.max(Number(element.width) || 1, 1);
+            const leftBoundary = currentX - (leftGap ?? rightGap ?? fallbackGap) / 2;
+            const rightBoundary = currentX + (rightGap ?? leftGap ?? fallbackGap) / 2;
+
+            // 保留半像素容差，避免鼠标恰好位于时间格边缘时闪烁。
+            if (event.x < leftBoundary - 0.5 || event.x > rightBoundary + 0.5) return [];
+            return items;
+        };
+
         function getSharedMousePriceCurrentPrice(dataset) {
             const data = dataset?.data;
             if (!Array.isArray(data)) return null;
