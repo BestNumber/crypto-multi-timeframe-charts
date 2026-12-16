@@ -16411,7 +16411,8 @@
             if (tooltip.body?.length) {
                 innerHtml += '<tbody>';
                 tooltip.body.forEach((b, i) => {
-                    const textColor = tooltip.labelTextColors?.[i] || bodyColor;
+                    const useThemeTextColor = isKeyLevelsChart || chart.canvas.id === 'mainChart';
+                    const textColor = useThemeTextColor ? bodyColor : (tooltip.labelTextColors?.[i] || bodyColor);
                     b.before?.forEach(line => {
                         const shouldHighlightPink = line.includes('最高') || line.includes('最低');
                         const shouldHighlightBlue = line.includes('平均') || line.includes('振幅');
@@ -50520,10 +50521,16 @@
                                 }
                             },
                             tooltip: {
-                                backgroundColor: colors.tooltipBg,
-                                titleColor: theme === 'dark' ? '#00ffaa' : getComputedStyle(document.body).getPropertyValue('--text-primary').trim(),
-                                bodyColor: theme === 'dark' ? '#00ffaa' : getComputedStyle(document.body).getPropertyValue('--text-primary').trim(),
-                                borderColor: colors.tooltipBorder,
+                                enabled: false,
+                                mode: 'index',
+                                intersect: false,
+                                external: externalTooltipHandler,
+                                displayColors: false,
+                                padding: 10,
+                                backgroundColor: theme === 'dark' ? 'rgba(0, 0, 0, 0.9)' : 'rgba(255, 255, 255, 0.95)',
+                                titleColor: theme === 'dark' ? '#00ffaa' : '#333',
+                                bodyColor: theme === 'dark' ? '#fff' : '#333',
+                                borderColor: theme === 'dark' ? '#00ffaa' : '#ddd',
                                 borderWidth: 1,
                                 position: (context) => {
                                     // 自定义tooltip位置，对齐K线实体中间
@@ -50543,8 +50550,15 @@
                                 },
                                 callbacks: {
                                     title: (items) => {
+                                        if (!items || items.length === 0) return '';
                                         const date = new Date(items[0].parsed.x);
-                                        return date.toLocaleString('zh-CN');
+                                        return date.toLocaleString('zh-CN', {
+                                            year: 'numeric',
+                                            month: '2-digit',
+                                            day: '2-digit',
+                                            hour: '2-digit',
+                                            minute: '2-digit'
+                                        });
                                     },
                                     label: (context) => {
                                         const datasetLabel = context.dataset.label;
@@ -50572,8 +50586,10 @@
                                             return [
                                                 `开盘: ${formatPrice(raw.o)}`,
                                                 `最高: ${formatPrice(raw.h)}`,
+                                                `平均: ${formatPrice((raw.h + raw.l) / 2)}`,
                                                 `最低: ${formatPrice(raw.l)}`,
                                                 `收盘: ${formatPrice(raw.c)}`,
+                                                '',
                                                 `涨跌: ${changeSymbol}${formatPrice(Math.abs(change))} (${changeSymbol}${changePercent.toFixed(2)}%)`,
                                                 `振幅: ${formatPrice(range)} (${rangePercent.toFixed(2)}%)`,
                                                 adxText
