@@ -18437,12 +18437,14 @@
                         ctx.font = 'bold 12px Arial';
                         const priceText = `当前: ${formatPrice(currentPrice)}`;
                         const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
+                        const countdownText = `剩余: ${formatCandleCountdown(lastTimestamp, chart.canvas.id)}`;
                         const priceWidth = ctx.measureText(priceText).width;
                         const changeWidth = ctx.measureText(changeText).width;
-                        const maxWidth = Math.max(priceWidth, changeWidth);
+                        const countdownWidth = ctx.measureText(countdownText).width;
+                        const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                         const padding = 6;
                         const lineHeight = 16;
-                        const boxHeight = lineHeight * 2 + 8;
+                        const boxHeight = lineHeight * 3 + 8;
                         const boxWidth = maxWidth + padding * 2;
 
                         // 跟随K线位置，标签显示在K线右侧
@@ -18475,6 +18477,10 @@
                         ctx.fillStyle = changeColor;
                         ctx.font = '11px Arial';
                         ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                        // 绘制当前K线剩余收盘时间
+                        ctx.fillStyle = priceColor;
+                        ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                         ctx.restore();
                     }
@@ -23383,12 +23389,14 @@
                             ctx.font = '12px Arial';
                             const priceText = `当前 ${formatPrice(currentPrice)}`;
                             const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
+                            const countdownText = `剩余: ${formatCandleCountdown(lastTimestamp, chart.canvas.id)}`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
-                            const maxWidth = Math.max(priceWidth, changeWidth);
+                            const countdownWidth = ctx.measureText(countdownText).width;
+                            const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                             const padding = 4;
                             const lineHeight = 16;
-                            const boxHeight = lineHeight * 2 + 6;
+                            const boxHeight = lineHeight * 3 + 6;
 
                             const labelX = x + 50;
                             const labelY = y - 10;
@@ -23405,6 +23413,10 @@
                             ctx.fillStyle = changeColor;
                             ctx.font = '11px Arial';
                             ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                            // 绘制当前K线剩余收盘时间
+                            ctx.fillStyle = priceColor;
+                            ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                             ctx.restore();
                         }
@@ -25668,12 +25680,14 @@
                             ctx.font = 'bold 12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
                             const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
+                            const countdownText = `剩余: ${formatCandleCountdown(lastTimestamp, chart.canvas.id)}`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
-                            const maxWidth = Math.max(priceWidth, changeWidth);
+                            const countdownWidth = ctx.measureText(countdownText).width;
+                            const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                             const padding = 6;
                             const lineHeight = 16;
-                            const boxHeight = lineHeight * 2 + 8;
+                            const boxHeight = lineHeight * 3 + 8;
                             const boxWidth = maxWidth + padding * 2;
 
                             // 跟随K线位置，标签显示在K线右侧（共右移110px，避免与布林带标签重叠）
@@ -25706,6 +25720,10 @@
                             ctx.fillStyle = changeColor;
                             ctx.font = '11px Arial';
                             ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                            // 绘制当前K线剩余收盘时间
+                            ctx.fillStyle = priceColor;
+                            ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                             ctx.restore();
                         }
@@ -28199,12 +28217,14 @@
                             ctx.font = 'bold 12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
                             const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
+                            const countdownText = `剩余: ${formatCandleCountdown(lastTimestamp, chart.canvas.id)}`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
-                            const maxWidth = Math.max(priceWidth, changeWidth);
+                            const countdownWidth = ctx.measureText(countdownText).width;
+                            const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                             const padding = 6;
                             const lineHeight = 16;
-                            const boxHeight = lineHeight * 2 + 8;
+                            const boxHeight = lineHeight * 3 + 8;
                             const boxWidth = maxWidth + padding * 2;
 
                             const extendPx = 250;
@@ -28230,6 +28250,10 @@
                             ctx.fillStyle = changeColor;
                             ctx.font = '11px Arial';
                             ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                            // 绘制当前K线剩余收盘时间
+                            ctx.fillStyle = priceColor;
+                            ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                             ctx.restore();
                         }
@@ -30620,12 +30644,14 @@
                             ctx.font = 'bold 12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
                             const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
+                            const countdownText = `剩余: ${formatCandleCountdown(lastTimestamp, chart.canvas.id)}`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
-                            const maxWidth = Math.max(priceWidth, changeWidth);
+                            const countdownWidth = ctx.measureText(countdownText).width;
+                            const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                             const padding = 6;
                             const lineHeight = 16;
-                            const boxHeight = lineHeight * 2 + 8;
+                            const boxHeight = lineHeight * 3 + 8;
                             const boxWidth = maxWidth + padding * 2;
 
                             const extendPx = 200;
@@ -30651,6 +30677,10 @@
                             ctx.fillStyle = changeColor;
                             ctx.font = '11px Arial';
                             ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                            // 绘制当前K线剩余收盘时间
+                            ctx.fillStyle = priceColor;
+                            ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                             ctx.restore();
                         }
@@ -33047,12 +33077,14 @@
                             ctx.font = 'bold 12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
                             const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
+                            const countdownText = `剩余: ${formatCandleCountdown(lastTimestamp, chart.canvas.id)}`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
-                            const maxWidth = Math.max(priceWidth, changeWidth);
+                            const countdownWidth = ctx.measureText(countdownText).width;
+                            const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                             const padding = 6;
                             const lineHeight = 16;
-                            const boxHeight = lineHeight * 2 + 8;
+                            const boxHeight = lineHeight * 3 + 8;
                             const boxWidth = maxWidth + padding * 2;
 
                             const extendPx = 200;
@@ -33078,6 +33110,10 @@
                             ctx.fillStyle = changeColor;
                             ctx.font = '11px Arial';
                             ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                            // 绘制当前K线剩余收盘时间
+                            ctx.fillStyle = priceColor;
+                            ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                             ctx.restore();
                         }
@@ -35198,12 +35234,14 @@
                             ctx.font = '12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
                             const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
+                            const countdownText = `剩余: ${formatCandleCountdown(lastTimestamp, chart.canvas.id)}`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
-                            const maxWidth = Math.max(priceWidth, changeWidth);
+                            const countdownWidth = ctx.measureText(countdownText).width;
+                            const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                             const padding = 4;
                             const lineHeight = 16;
-                            const boxHeight = lineHeight * 2 + 6;
+                            const boxHeight = lineHeight * 3 + 6;
 
                             const labelX = x + 60;
                             const labelY = y - 10;
@@ -35227,6 +35265,10 @@
                             ctx.fillStyle = changeColor;
                             ctx.font = '11px Arial';
                             ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                            // 绘制当前K线剩余收盘时间
+                            ctx.fillStyle = priceColor;
+                            ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                             ctx.restore();
                         }
@@ -37823,12 +37865,14 @@
                         ctx.font = 'bold 12px Arial';
                         const priceText = `当前: ${formatPrice(currentPrice)}`;
                         const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
+                        const countdownText = `剩余: ${formatCandleCountdown(lastTimestamp, chart.canvas.id)}`;
                         const priceWidth = ctx.measureText(priceText).width;
                         const changeWidth = ctx.measureText(changeText).width;
-                        const maxWidth = Math.max(priceWidth, changeWidth);
+                        const countdownWidth = ctx.measureText(countdownText).width;
+                        const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                         const padding = 6;
                         const lineHeight = 16;
-                        const boxHeight = lineHeight * 2 + 8;
+                        const boxHeight = lineHeight * 3 + 8;
                         const boxWidth = maxWidth + padding * 2;
 
                         // 跟随K线位置，标签显示在K线右侧
@@ -37861,6 +37905,10 @@
                         ctx.fillStyle = changeColor;
                         ctx.font = '11px Arial';
                         ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                        // 绘制当前K线剩余收盘时间
+                        ctx.fillStyle = priceColor;
+                        ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                         ctx.restore();
                     }
@@ -39319,12 +39367,14 @@
                             ctx.font = '12px Arial';
                             const priceText = `当前: ${formatPrice(currentPrice)}`;
                             const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
+                            const countdownText = `剩余: ${formatCandleCountdown(lastTimestamp, chart.canvas.id)}`;
                             const priceWidth = ctx.measureText(priceText).width;
                             const changeWidth = ctx.measureText(changeText).width;
-                            const maxWidth = Math.max(priceWidth, changeWidth);
+                            const countdownWidth = ctx.measureText(countdownText).width;
+                            const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                             const padding = 4;
                             const lineHeight = 16;
-                            const boxHeight = lineHeight * 2 + 6;
+                            const boxHeight = lineHeight * 3 + 6;
                             const boxWidth = maxWidth + padding * 2;
 
                             // 跟随K线位置，标签显示在K线右侧
@@ -39351,6 +39401,8 @@
                             ctx.fillStyle = changeColor;
                             ctx.font = '11px Arial';
                             ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+                            ctx.fillStyle = priceColor;
+                            ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
                             ctx.restore();
                         }
                     }
@@ -42479,6 +42531,60 @@
 
         // ========== Key Levels 图表初始化 ==========
 
+        // 当前K线距离收盘的剩余时间；按各图表自己的周期选择器计算。
+        // 月线按自然月计算，其余周期按固定时长计算。
+        function formatCandleCountdown(openTime, chartId, now = Date.now()) {
+            const openTimestamp = Number(openTime);
+            if (!Number.isFinite(openTimestamp)) return '--';
+
+            const intervalSelectIds = {
+                mainChart: 'klineInterval',
+                guppyMMAChart: 'guppyInterval',
+                guppywidthChart: 'guppywidthInterval',
+                keylevelsChart: 'keylevelsInterval',
+                ibautoChart: 'ibautoInterval',
+                volprofileChart: 'volprofileInterval',
+                supplydemandChart: 'supplydemandInterval',
+                fibonacciChart: 'fibonacciInterval',
+                meridianChart: 'meridianInterval',
+                haikinashiChart: 'haikinashiInterval',
+                pivotChart: 'pivotInterval',
+                vrsiChart: 'vrsiInterval',
+                bbChart: 'bbInterval',
+                dcChart: 'dcInterval'
+            };
+            const selectId = intervalSelectIds[chartId];
+            const interval = selectId ? document.getElementById(selectId)?.value : null;
+            if (!interval) return '--';
+
+            const intervalDurations = {
+                '1m': 60 * 1000,
+                '5m': 5 * 60 * 1000,
+                '15m': 15 * 60 * 1000,
+                '30m': 30 * 60 * 1000,
+                '1h': 60 * 60 * 1000,
+                '4h': 4 * 60 * 60 * 1000,
+                '1d': 24 * 60 * 60 * 1000,
+                '1w': 7 * 24 * 60 * 60 * 1000
+            };
+
+            let closeTimestamp;
+            if (interval === '1M') {
+                const openDate = new Date(openTimestamp);
+                closeTimestamp = Date.UTC(openDate.getUTCFullYear(), openDate.getUTCMonth() + 1, 1);
+            } else {
+                const duration = intervalDurations[interval];
+                if (!duration) return '--';
+                closeTimestamp = openTimestamp + duration;
+            }
+
+            const totalSeconds = Math.max(0, Math.ceil((closeTimestamp - now) / 1000));
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            return [hours, minutes, seconds].map(value => String(value).padStart(2, '0')).join(':');
+        }
+
         function initKeyLevelsChart() {
             const container = document.getElementById('keylevelsSubchartContainer');
             if (!container) return;
@@ -43336,12 +43442,14 @@
                         ctx.font = '12px Arial';
                         const priceText = `当前: ${formatPrice(currentPrice)}`;
                         const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
+                        const countdownText = `剩余: ${formatCandleCountdown(lastTimestamp, chart.canvas.id)}`;
                         const priceWidth = ctx.measureText(priceText).width;
                         const changeWidth = ctx.measureText(changeText).width;
-                        const maxWidth = Math.max(priceWidth, changeWidth);
+                        const countdownWidth = ctx.measureText(countdownText).width;
+                        const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                         const padding = 4;
                         const lineHeight = 16;
-                        const boxHeight = lineHeight * 2 + 6;
+                        const boxHeight = lineHeight * 3 + 6;
 
                         const labelX = x + 250;  // 右移130px，避免与其他标签重叠
                         const labelY = y - 10;
@@ -43358,6 +43466,10 @@
                         ctx.fillStyle = changeColor;
                         ctx.font = '11px Arial';
                         ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                        // 绘制当前K线剩余收盘时间
+                        ctx.fillStyle = priceColor;
+                        ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                         ctx.restore();
                     }
@@ -45163,12 +45275,14 @@
                         ctx.font = '12px Arial';
                         const priceText = `当前: ${formatPrice(currentPrice)}`;
                         const changeText = `${changeSymbol}${formatPrice(Math.abs(priceChange))} (${changeSymbol}${Math.abs(priceChangePercent).toFixed(2)}%)`;
+                        const countdownText = `剩余: ${formatCandleCountdown(lastTimestamp, chart.canvas.id)}`;
                         const priceWidth = ctx.measureText(priceText).width;
                         const changeWidth = ctx.measureText(changeText).width;
-                        const maxWidth = Math.max(priceWidth, changeWidth);
+                        const countdownWidth = ctx.measureText(countdownText).width;
+                        const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                         const padding = 4;
                         const lineHeight = 16;
-                        const boxHeight = lineHeight * 2 + 6;
+                        const boxHeight = lineHeight * 3 + 6;
 
                         const labelX = x + 250;  // 右移50px，避免与其他标签重叠
                         const labelY = y - 10;
@@ -45185,6 +45299,10 @@
                         ctx.fillStyle = changeColor;
                         ctx.font = '11px Arial';
                         ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                        // 绘制当前K线剩余收盘时间
+                        ctx.fillStyle = priceColor;
+                        ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                         ctx.restore();
                     }
@@ -50780,16 +50898,18 @@
 
                                 // 判断是否是当前价格标签（有涨跌信息的）
                                 const isCurrentPrice = marker.changeLabel !== undefined;
+                                const countdownText = isCurrentPrice ? `剩余: ${formatCandleCountdown(marker.x, chart.canvas.id)}` : '';
 
                                 ctx.font = '12px Arial';
                                 const priceWidth = ctx.measureText(marker.label).width;
                                 const changeWidth = isCurrentPrice ? ctx.measureText(marker.changeLabel).width : 0;
-                                const maxWidth = Math.max(priceWidth, changeWidth);
+                                const countdownWidth = isCurrentPrice ? ctx.measureText(countdownText).width : 0;
+                                const maxWidth = Math.max(priceWidth, changeWidth, countdownWidth);
                                 const padding = 4;
                                 const lineHeight = 16;
 
-                                // 当前价格标签显示两行：价格 + 涨跌
-                                const boxHeight = isCurrentPrice ? lineHeight * 2 + 6 : 20;
+                                // 当前价格标签显示三行：价格 + 涨跌 + 倒计时
+                                const boxHeight = isCurrentPrice ? lineHeight * 3 + 6 : 20;
 
                                 let labelX = x + 10;
                                 let labelY = y - 10;
@@ -50814,20 +50934,23 @@
 
                                 // 使用 middle 基线让文字在标签内垂直居中
                                 ctx.textBaseline = 'middle';
+                                const textCenterY = labelY + boxHeight / 2;
 
                                 // 绘制价格标签
                                 ctx.fillStyle = marker.color;
                                 if (isCurrentPrice) {
-                                    ctx.fillText(marker.label, labelX + padding, labelY + boxHeight / 2 - lineHeight / 2);
+                                    ctx.fillText(marker.label, labelX + padding, textCenterY - lineHeight);
                                 } else {
-                                    ctx.fillText(marker.label, labelX + padding, labelY + boxHeight / 2);
+                                    ctx.fillText(marker.label, labelX + padding, textCenterY);
                                 }
 
-                                // 如果是当前价格，绘制涨跌信息
+                                // 如果是当前价格，绘制涨跌信息和倒计时
                                 if (isCurrentPrice) {
                                     ctx.fillStyle = marker.changeColor;
                                     ctx.font = '11px Arial';
-                                    ctx.fillText(marker.changeLabel, labelX + padding, labelY + boxHeight / 2 + lineHeight / 2);
+                                    ctx.fillText(marker.changeLabel, labelX + padding, textCenterY);
+                                    ctx.fillStyle = marker.color;
+                                    ctx.fillText(countdownText, labelX + padding, textCenterY + lineHeight);
                                 }
 
                                 ctx.restore();
@@ -50985,6 +51108,20 @@
                         }
                     }]
                 });
+
+                // 当前价格标签每秒刷新，倒计时仅在主K线图可见时重绘
+                if (window.mainPriceLabelInterval) {
+                    clearInterval(window.mainPriceLabelInterval);
+                }
+                window.mainPriceLabelInterval = setInterval(() => {
+                    if (chart &&
+                        chart.canvas &&
+                        chart.canvas.id === 'mainChart' &&
+                        chart.config.type === 'candlestick' &&
+                        chart.canvas.offsetParent !== null) {
+                        chart.draw();
+                    }
+                }, 1000);
 
                 // 设置初始缩放为只显示最后96根K线
                 setTimeout(() => {
@@ -56274,11 +56411,13 @@
 
                 ctx.font = 'bold 12px Arial';
                 const priceText = `当前: ${formatPrice(currentPrice)}`;
+                const countdownText = `剩余: ${formatCandleCountdown(lastCandle.x, chart.canvas.id)}`;
                 const changeTextWidth = ctx.measureText(changeText).width;
-                const maxWidth = Math.max(ctx.measureText(priceText).width, changeTextWidth);
+                const countdownTextWidth = ctx.measureText(countdownText).width;
+                const maxWidth = Math.max(ctx.measureText(priceText).width, changeTextWidth, countdownTextWidth);
                 const padding = 6;
                 const lineHeight = 16;
-                const boxHeight = lineHeight * 2 + 8;
+                const boxHeight = lineHeight * 3 + 8;
                 const boxWidth = maxWidth + padding * 2;
 
                 // 跟随K线位置，标签显示在K线右侧
@@ -56298,6 +56437,10 @@
                 ctx.fillStyle = changeColor;
                 ctx.font = '11px Arial';
                 ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                // 绘制当前K线剩余收盘时间
+                ctx.fillStyle = '#FF6B6B';
+                ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                 ctx.restore();
             }
@@ -57508,11 +57651,13 @@
 
                 ctx.font = 'bold 12px Arial';
                 const priceText = `当前: ${formatPrice(currentPrice)}`;
+                const countdownText = `剩余: ${formatCandleCountdown(lastCandle.x, chart.canvas.id)}`;
                 const changeTextWidth = ctx.measureText(changeText).width;
-                const maxWidth = Math.max(ctx.measureText(priceText).width, changeTextWidth);
+                const countdownTextWidth = ctx.measureText(countdownText).width;
+                const maxWidth = Math.max(ctx.measureText(priceText).width, changeTextWidth, countdownTextWidth);
                 const padding = 6;
                 const lineHeight = 16;
-                const boxHeight = lineHeight * 2 + 8;
+                const boxHeight = lineHeight * 3 + 8;
                 const boxWidth = maxWidth + padding * 2;
 
                 // 跟随K线位置，标签显示在K线右侧
@@ -57532,6 +57677,10 @@
                 ctx.fillStyle = changeColor;
                 ctx.font = '11px Arial';
                 ctx.fillText(changeText, labelX + padding, labelY + 14 + lineHeight);
+
+                // 绘制当前K线剩余收盘时间
+                ctx.fillStyle = '#FF6B6B';
+                ctx.fillText(countdownText, labelX + padding, labelY + 14 + lineHeight * 2);
 
                 ctx.restore();
             }
