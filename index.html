@@ -556,7 +556,7 @@
             flex-shrink: 0;
         }
 
-        #klineControls .supertrend-inline-params input[type="number"] {
+        #klineControls .swingcp-inline-params input[type="number"] {
             width: 38px;
             padding: 3px 2px;
         }
@@ -1249,7 +1249,7 @@
             border-radius: 12px;
             padding: 20px;
             position: relative;
-            height: 650px;
+            height: 715px;
             min-height: 300px;
             max-height: 1200px;
             touch-action: manipulation;
@@ -2707,7 +2707,7 @@
         }
 
         .indicator-help:hover .indicator-tooltip,
-        .indicator-help:focus-within .indicator-tooltip {
+        .indicator-help:focus-visible .indicator-tooltip {
             opacity: 1;
             visibility: visible;
             transform: translateY(0);
@@ -2946,7 +2946,7 @@
             }
 
             .chart-container {
-                height: 400px;
+                height: 440px;
             }
         }
 
@@ -8647,14 +8647,14 @@
             }
         }
 
-        /* Supertrend参数调节样式 */
-        .supertrend-inline-params {
+        /* 摆动CP参数调节样式 */
+        .swingcp-inline-params {
             display: flex;
             align-items: center;
             gap: 4px;
         }
 
-        .supertrend-inline-params input[type="number"] {
+        .swingcp-inline-params input[type="number"] {
             width: 45px;
             padding: 3px 4px;
             border: 1px solid var(--border-color, #ddd);
@@ -8665,24 +8665,124 @@
             text-align: center;
         }
 
-        .supertrend-inline-params input[type="number"]:focus {
+        .swingcp-inline-params input[type="number"]:focus {
             outline: none;
             border-color: var(--accent-color, #2196F3);
         }
 
-        .supertrend-inline-params input[type="number"]::-webkit-inner-spin-button,
-        .supertrend-inline-params input[type="number"]::-webkit-outer-spin-button {
+        .swingcp-inline-params input[type="number"]::-webkit-inner-spin-button,
+        .swingcp-inline-params input[type="number"]::-webkit-outer-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
 
-        .supertrend-inline-params input[type="number"] {
+        .swingcp-inline-params input[type="number"] {
             -moz-appearance: textfield;
         }
 
-        .supertrend-inline-params span {
+        .swingcp-inline-params span {
             color: var(--text-secondary, #888);
             font-size: 12px;
+        }
+
+        /* 摆动CP 悬停统计卡片（ATR 分档表） */
+        .swingcp-hover-card {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 330px;
+            max-width: calc(100vw - 24px);
+            padding: 12px 14px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 1.6;
+            white-space: normal;
+            overflow-wrap: break-word;
+            cursor: default;
+            z-index: 1200;
+            opacity: 0;
+            visibility: hidden;
+            /* 隐藏/淡出期间不拦截指针，避免挡住图表并劫持事件判定 */
+            pointer-events: none;
+            transform: translateY(5px);
+            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+        }
+
+        .swingcp-hover-card.show {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .swingcp-hover-card-title {
+            margin-bottom: 6px;
+            color: var(--accent-primary);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .swingcp-hover-summary {
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+        }
+
+        .swingcp-hover-hint {
+            margin-bottom: 8px;
+            padding: 5px 8px;
+            border-left: 3px solid var(--accent-primary);
+            border-radius: 0 4px 4px 0;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .swingcp-hover-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+        }
+
+        .swingcp-hover-table th,
+        .swingcp-hover-table td {
+            padding: 3px 5px;
+            border: 1px solid var(--border-color);
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .swingcp-hover-table th {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .swingcp-hover-table th:first-child,
+        .swingcp-hover-table td:first-child {
+            text-align: left;
+        }
+
+        .swingcp-hover-table tbody tr.current td {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .swingcp-hover-note {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 11px;
+            line-height: 1.55;
         }
 
         /* ========== MACD 指标样式 ========== */
@@ -9565,29 +9665,30 @@
                 <span class="stat-value" id="threeKlineTrendCurrent">--</span>
             </div>
             <div class="stat-item">
-                <div class="stat-label indicator-help" tabindex="0" aria-describedby="topSupertrendStrengthTooltip">趋势强度(Supertrend)
-                    <div class="indicator-tooltip" id="topSupertrendStrengthTooltip" role="tooltip">
-                        <div class="indicator-tooltip-title">Supertrend 趋势强度计算依据</div>
-                        <div class="indicator-tooltip-row">当前参数：<span data-supertrend-params>--</span>；使用最新一根K线的收盘价、ATR及Supertrend上下轨。</div>
-                        <div class="indicator-tooltip-row">多头：强度＝（最新收盘价−下轨）÷ATR；空头：强度＝（上轨−最新收盘价）÷ATR。</div>
-                        <div class="indicator-tooltip-row">结果限制在0至20，数值越大，表示价格距离对应趋势轨道的ATR倍数越大。</div>
-                        <div class="indicator-tooltip-row">颜色分级：≥2为强势，1至&lt;2为中等，0.5至&lt;1为弱势，&lt;0.5为盘整。</div>
+                <div class="stat-label indicator-help" tabindex="0" aria-describedby="topSwingCpDistanceTooltip">摆动CP距离
+                    <div class="indicator-tooltip" id="topSwingCpDistanceTooltip" role="tooltip">
+                        <div class="indicator-tooltip-title">摆动确认进度 距离计算依据</div>
+                        <div class="indicator-tooltip-row">当前参数：<span data-swingcp-params>--</span>。</div>
+                        <div class="indicator-tooltip-row">候选点：自上一个已确认摆动以来的最高价（顶）或最低价（底）。</div>
+                        <div class="indicator-tooltip-row">距离＝|候选价−收盘价|÷候选K线当时的ATR；ATR在候选点变化前保持不变，不随反转本身拉伸。</div>
+                        <div class="indicator-tooltip-row">显示值＝「当前距离 ÷ 确认阈值」，单位ATR；收盘价偏离候选点达到阈值即确认该摆动。</div>
+                        <div class="indicator-tooltip-row">所有统计均在K线收盘时完成；收盘后不会重绘。</div>
                         <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
                     </div>
                 </div>
-                <span class="stat-value" id="topTrendStrengthValue">--</span>
+                <span class="stat-value" id="topSwingCpDistance">--</span>
             </div>
             <div class="stat-item">
-                <div class="stat-label indicator-help" tabindex="0" aria-describedby="topSupertrendAtrTooltip">ATR(Supertrend)
-                    <div class="indicator-tooltip" id="topSupertrendAtrTooltip" role="tooltip">
-                        <div class="indicator-tooltip-title">Supertrend ATR 计算依据</div>
+                <div class="stat-label indicator-help" tabindex="0" aria-describedby="topSwingCpAtrTooltip">ATR(摆动CP)
+                    <div class="indicator-tooltip" id="topSwingCpAtrTooltip" role="tooltip">
+                        <div class="indicator-tooltip-title">摆动确认进度 ATR 计算依据</div>
                         <div class="indicator-tooltip-row">TR＝max（最高价−最低价，|最高价−前收盘价|，|最低价−前收盘价|）；ATR采用Wilder平滑。</div>
-                        <div class="indicator-tooltip-row">当前参数：<span data-supertrend-params>--</span>。</div>
+                        <div class="indicator-tooltip-row">当前参数：<span data-swingcp-params>--</span>。</div>
                         <div class="indicator-tooltip-row">显示值＝最新有效ATR÷当根收盘价×100%，保留4位小数，用于跨币种比较波动水平。</div>
                         <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
                     </div>
                 </div>
-                <span class="stat-value" id="topAtrValue">--</span>
+                <span class="stat-value" id="topSwingCpAtr">--</span>
             </div>
             <div class="stat-item">
                 <span class="stat-label">SQZMOM</span>
@@ -9744,17 +9845,22 @@
                 </div>
                 <div class="inner-control-group">
                 </div>
-                <div class="inner-control-group" id="supertrendParamsControl">
-                    <label>ST参数</label>
-                    <div class="supertrend-inline-params">
-                        <input type="number" id="supertrendAtrPeriod" value="2" min="1" max="100" title="ATR周期" onblur="updateSupertrendParams()">
+                <div class="inner-control-group" id="swingCpParamsControl">
+                    <label>CP参数</label>
+                    <div class="swingcp-inline-params">
+                        <input type="number" id="swingCpKAtr" value="2" min="0.5" max="10" step="0.5" title="反转距离(ATR倍数)" onblur="updateSwingCpParams()">
                         <span>×</span>
-                        <input type="number" id="supertrendMultiplier" value="0.8" min="0.1" max="20" step="0.1" title="ATR乘数" onblur="updateSupertrendParams()">
+                        <input type="number" id="swingCpAtrLen" value="14" min="2" max="200" step="1" title="ATR周期" onblur="updateSwingCpParams()">
                     </div>
                 </div>
                 <div class="inner-control-group" id="mainEmaControl">
                     <label>EMA5/20</label>
                     <button class="btn btn-small active" id="mainEmaBtn" onclick="toggleMainEMA()" title="显示/隐藏EMA5/EMA20">EMA</button>
+                </div>
+                <div class="inner-control-group" id="swingCpControl">
+                    <label>摆动CP</label>
+                    <button class="btn btn-small active" id="swingCpBtn" onclick="toggleSwingCp()">CP</button>
+                    <div class="swingcp-hover-card" id="swingCpHoverCard"></div>
                 </div>
                 <div class="inner-control-group" id="trend2KQueryControl">
                     <label>2K趋势</label>
@@ -9769,16 +9875,6 @@
                 <div class="inner-control-group" id="trendQueryControl">
                     <label>3K趋势</label>
                     <button class="btn btn-secondary btn-small" id="trendQueryBtnInner" onclick="toggleTrendQueryMode()" title="点击查询3K趋势">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
-                            <path d="M3 3v18h18"/>
-                            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
-                        </svg>
-                        查询
-                    </button>
-                </div>
-                <div class="inner-control-group" id="supertrendQueryControl">
-                    <label>ST查询</label>
-                    <button class="btn btn-secondary btn-small" id="supertrendQueryBtnInner" onclick="toggleSupertrendQueryMode()" title="点击查询Supertrend">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
                             <path d="M3 3v18h18"/>
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
@@ -15500,53 +15596,6 @@
             </div>
         </div>
 
-        <!-- Supertrend趋势查询结果弹窗 -->
-        <div class="trend-query-modal-overlay" id="supertrendQueryModalOverlay" style="display: none;" onclick="closeSupertrendQueryPanel()">
-            <div class="trend-query-modal" onclick="event.stopPropagation()">
-                <div class="trend-query-modal-header">
-                    <div class="trend-query-modal-title-section">
-                        <span class="trend-query-modal-title">📊 Supertrend趋势查询</span>
-                        <span class="trend-query-modal-subtitle" id="querySupertrendSelectedTime">--</span>
-                    </div>
-                    <button class="trend-query-modal-close" onclick="closeSupertrendQueryPanel()">×</button>
-                </div>
-                <div class="trend-query-modal-content">
-                    <!-- 左侧：K线价格信息 -->
-                    <div class="trend-query-kline-section-compact">
-                        <div class="trend-query-section-title">📈 K线价格</div>
-                        <div class="trend-query-kline-table" id="querySupertrendPriceInfo">
-                            <!-- 动态填充 -->
-                        </div>
-                    </div>
-
-                    <!-- 右侧：Supertrend指标（垂直排列） -->
-                    <div class="trend-query-metrics-compact">
-                        <div class="trend-query-metric-item">
-                            <div class="trend-query-metric-label">趋势方向</div>
-                            <div class="trend-query-metric-value" id="querySupertrendTrendResult">--</div>
-                        </div>
-                        <div class="trend-query-metric-item">
-                            <div class="trend-query-metric-label">趋势强度</div>
-                            <div class="trend-query-metric-value" id="querySupertrendStrengthResult">--</div>
-                        </div>
-                        <div class="trend-query-metric-item">
-                            <div class="trend-query-metric-label">ATR值</div>
-                            <div class="trend-query-metric-value" id="querySupertrendAtrResult">--</div>
-                        </div>
-                    </div>
-                </div>
-                <!-- 额外的轨道信息 -->
-                <div class="trend-query-modal-content" style="padding-top: 0;">
-                    <div class="trend-query-kline-section-compact">
-                        <div class="trend-query-section-title">📊 Supertrend轨道</div>
-                        <div class="trend-query-kline-table" id="querySupertrendBandInfo">
-                            <!-- 动态填充 -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <!-- MACD 指标设置弹窗 -->
         <div class="macd-modal-overlay" id="macdModalOverlay" onclick="closeMacdSettings()">
             <div class="macd-modal" onclick="event.stopPropagation()">
@@ -15644,41 +15693,42 @@
                     <div class="info-item-value" id="volatilityValue">--</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="supertrendInfoTooltip">Supertrend趋势
-                        <div class="indicator-tooltip" id="supertrendInfoTooltip" role="tooltip">
-                            <div class="indicator-tooltip-title">Supertrend 判断依据</div>
-                            <div class="indicator-tooltip-row">基础价格：HL2 =（最高价 + 最低价）÷ 2；上下轨为 HL2 ± ATR × 乘数，ATR采用Wilder平滑。</div>
-                            <div class="indicator-tooltip-row">当前参数：<span data-supertrend-params>--</span>。</div>
-                            <div class="indicator-tooltip-row">原空头时收盘价突破上轨转为牛势；原多头时收盘价跌破下轨转为熊势；其余情况延续原趋势。</div>
-                            <div class="indicator-tooltip-row">显示值：最新一根K线的趋势状态。</div>
+                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="swingCpInfoTooltip">摆动CP候选
+                        <div class="indicator-tooltip" id="swingCpInfoTooltip" role="tooltip">
+                            <div class="indicator-tooltip-title">摆动确认进度 判断依据</div>
+                            <div class="indicator-tooltip-row">候选点：自上一个已确认摆动以来的最高价（顶）或最低价（底）。</div>
+                            <div class="indicator-tooltip-row">当前参数：<span data-swingcp-params>--</span>。</div>
+                            <div class="indicator-tooltip-row">确认条件：收盘价偏离候选点达到阈值（默认 2 倍 ATR），即确认该摆动。</div>
+                            <div class="indicator-tooltip-row">显示值：当前候选方向，以及距离确认还差多少 ATR。</div>
                             <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
                         </div>
                     </div>
-                    <div class="info-item-value" id="supertrendValue" style="font-weight: bold;">--</div>
+                    <div class="info-item-value" id="swingCpCandidateValue" style="font-weight: bold;">--</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="bullInfoTooltip">买入信号 (BULL)
-                        <div class="indicator-tooltip" id="bullInfoTooltip" role="tooltip">
-                            <div class="indicator-tooltip-title">BULL 信号依据</div>
-                            <div class="indicator-tooltip-row">触发条件：前一根K线为空头（-1），当前K线转为多头（+1），即收盘价向上突破Supertrend上轨。</div>
-                            <div class="indicator-tooltip-row">标记位置：触发K线的最低价；次数为当前加载范围内的累计信号数。</div>
-                            <div class="indicator-tooltip-row">当前参数：<span data-supertrend-params>--</span>。</div>
+                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="swingCpRateTooltip">摆动CP确认率
+                        <div class="indicator-tooltip" id="swingCpRateTooltip" role="tooltip">
+                            <div class="indicator-tooltip-title">摆动确认进度 百分比依据</div>
+                            <div class="indicator-tooltip-row">统计范围：在过去处于相同距离区间（共6档）且尚未确认时，最终被确认的候选点比例。</div>
+                            <div class="indicator-tooltip-row">每个候选点在每个档位只计一次；判定依据是候选点「当时」的距离。</div>
+                            <div class="indicator-tooltip-row">样本不足30个时显示「样本不足」；括号内为该档位的样本数与95% Wilson区间。</div>
+                            <div class="indicator-tooltip-row">该百分比衡量进展程度，不代表盈利能力。</div>
                             <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
                         </div>
                     </div>
-                    <div class="info-item-value" id="smaMadBuySignals" style="color: #FF3562;">--</div>
+                    <div class="info-item-value" id="swingCpConfirmRateValue" style="color: #00C389;">--</div>
                 </div>
                 <div class="info-item">
-                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="bearInfoTooltip">卖出信号 (BEAR)
-                        <div class="indicator-tooltip" id="bearInfoTooltip" role="tooltip">
-                            <div class="indicator-tooltip-title">BEAR 信号依据</div>
-                            <div class="indicator-tooltip-row">触发条件：前一根K线为多头（+1），当前K线转为空头（-1），即收盘价向下跌破Supertrend下轨。</div>
-                            <div class="indicator-tooltip-row">标记位置：触发K线的最高价；次数为当前加载范围内的累计信号数。</div>
-                            <div class="indicator-tooltip-row">当前参数：<span data-supertrend-params>--</span>。</div>
+                    <div class="info-item-title indicator-help" tabindex="0" aria-describedby="swingCpCountTooltip">已确认摆动
+                        <div class="indicator-tooltip" id="swingCpCountTooltip" role="tooltip">
+                            <div class="indicator-tooltip-title">已确认摆动统计依据</div>
+                            <div class="indicator-tooltip-row">实心标签回溯标注在摆动K线上；圆点标记摆动真正被确认的那根K线。</div>
+                            <div class="indicator-tooltip-row">显示值：当前加载范围内已确认的顶部 / 底部摆动个数。</div>
+                            <div class="indicator-tooltip-row">所有统计均在K线收盘时完成；收盘后不会重绘。</div>
                             <div class="indicator-tooltip-source" data-indicator-source>等待主K线数据</div>
                         </div>
                     </div>
-                    <div class="info-item-value" id="smaMadSellSignals" style="color: #00C389;">--</div>
+                    <div class="info-item-value" id="swingCpSwingCountValue" style="color: #FF3562;">--</div>
                 </div>
                 <div class="info-item">
                     <div class="info-item-title indicator-help" tabindex="0" aria-describedby="maTrendInfoTooltip">MA趋势方向
@@ -16020,7 +16070,10 @@
         }
         let klineData = [];
         let mainEmaEnabled = true;
-        let mainPercentScaleMode = false;  // 主图表比例缩放模式（固定Y轴范围为7.5%）
+        let mainPercentScaleMode = false;  // 主图表比例缩放模式（固定Y轴范围为8.25%）
+        // 主图Y轴范围扩展系数：与容器高度提升比例一致（650→715px），
+        // 用于在加高图表后按比例放宽价格区间，保持K线的像素密度不变
+        const MAIN_Y_RANGE_SCALE = 1.1;
 
         // External Tooltip Handler - 自定义HTML tooltip，支持"平均"行深海蓝高亮
         const getOrCreateTooltip = (chart) => {
@@ -16358,9 +16411,6 @@
         let is2KTrendQueryMode = false;
         let selected2KKlineIndex = -1;
 
-        // Supertrend查询模式状态
-        let isSupertrendQueryMode = false;
-        let selectedSupertrendKlineIndex = -1;
 
         // ========== MACD 指标设置和控制 ==========
         let macdSettings = {
@@ -16621,62 +16671,30 @@
             });
         }
 
-        // 当Supertrend参数改变时，重新加载K线数据
-        function updateSupertrendParams() {
-            const atrPeriod = parseInt(document.getElementById('supertrendAtrPeriod').value);
-            const multiplier = parseFloat(document.getElementById('supertrendMultiplier').value);
+        // 当摆动确认进度参数改变时，重新计算指标（不重新加载K线数据，不重置图表缩放）
+        function updateSwingCpParams() {
+            const kInput = document.getElementById('swingCpKAtr');
+            const atrInput = document.getElementById('swingCpAtrLen');
+            if (!kInput || !atrInput) return;
 
-            // 验证参数有效性
-            if (atrPeriod < 1 || atrPeriod > 100) {
-                alert('ATR周期必须在1-100之间');
-                document.getElementById('supertrendAtrPeriod').value = 3;
-                return;
+            let kAtr = parseFloat(kInput.value);
+            let atrLen = parseInt(atrInput.value);
+
+            if (!isFinite(kAtr) || kAtr < 0.5 || kAtr > 10) {
+                alert('反转距离必须在0.5-10之间');
+                kAtr = 2.0;
+                kInput.value = kAtr;
             }
-            if (multiplier < 0.1 || multiplier > 20) {
-                alert('ATR乘数必须在0.1-20之间');
-                document.getElementById('supertrendMultiplier').value = 0.8;
-                return;
+            if (!isFinite(atrLen) || atrLen < 2 || atrLen > 200) {
+                alert('ATR周期必须在2-200之间');
+                atrLen = 14;
+                atrInput.value = atrLen;
             }
 
-            // 更新弹窗中显示的ATR参数值
-            const atrPeriodDisplay = document.getElementById('atrPeriodDisplay');
-            const atrMultiplierDisplay = document.getElementById('atrMultiplierDisplay');
-            if (atrPeriodDisplay) atrPeriodDisplay.textContent = atrPeriod;
-            if (atrMultiplierDisplay) atrMultiplierDisplay.textContent = multiplier;
+            swingCpSettings.kAtr = kAtr;
+            swingCpSettings.atrLen = atrLen;
 
-            // 仅重新计算Supertrend指标，不重新加载K线数据，不重置图表缩放
-            if (chart && klineData && klineData.length > 0) {
-                const supertrend = calculateSupertrend(klineData, {
-                    atrPeriod: atrPeriod,
-                    multiplier: multiplier
-                });
-                window.supertrendData = supertrend;
-
-                if (supertrend) {
-                    const buyDatasetIndex = chart.data.datasets.findIndex(ds => ds.label === 'Buy');
-                    const sellDatasetIndex = chart.data.datasets.findIndex(ds => ds.label === 'Sell');
-                    const bullDatasetIndex = chart.data.datasets.findIndex(ds => ds.label === 'BULL');
-                    const bearDatasetIndex = chart.data.datasets.findIndex(ds => ds.label === 'BEAR');
-
-                    if (buyDatasetIndex !== -1) {
-                        chart.data.datasets[buyDatasetIndex].data = supertrend.lowerBand.map((v, i) => {
-                            return (supertrend.trendState[i] === 1 && v !== null) ? { x: supertrend.trendLine[i]?.x, y: v } : { x: supertrend.trendLine[i]?.x, y: null };
-                        });
-                    }
-                    if (sellDatasetIndex !== -1) {
-                        chart.data.datasets[sellDatasetIndex].data = supertrend.upperBand.map((v, i) => {
-                            return (supertrend.trendState[i] === -1 && v !== null) ? { x: supertrend.trendLine[i]?.x, y: v } : { x: supertrend.trendLine[i]?.x, y: null };
-                        });
-                    }
-                    if (bullDatasetIndex !== -1) {
-                        chart.data.datasets[bullDatasetIndex].data = supertrend.buySignals;
-                    }
-                    if (bearDatasetIndex !== -1) {
-                        chart.data.datasets[bearDatasetIndex].data = supertrend.sellSignals;
-                    }
-                }
-                chart.update('none');
-            }
+            refreshSwingCp();
         }
 
 
@@ -44973,8 +44991,8 @@
             if (dataIndex < 0) return;
 
             // 获取当前Supertrend参数
-            const supertrendAtrPeriod = parseInt(document.getElementById('supertrendAtrPeriod')?.value) || 3;
-            const supertrendMultiplier = parseFloat(document.getElementById('supertrendMultiplier')?.value) || 0.8;
+            const supertrendAtrPeriod = guppySupertrendParams.atrPeriod;
+            const supertrendMultiplier = guppySupertrendParams.multiplier;
 
             // 使用从开始到点击位置的所有数据来计算Supertrend
             const queryData = guppyKlineData.slice(0, dataIndex + 1);
@@ -45309,6 +45327,850 @@
         // - multiplier: ATR 倍数（默认1）
         // - source: 源价格（默认 hl2 = (high + low) / 2）
         // 与TradingView的Pine Script完全一致
+
+        // ============================================================
+        // 摆动确认进度（Swing Confirmation Progress）
+        // 移植自 Pine 指标「摆动确认进度 / 摆动CP」
+        //   · 候选点：自上一个已确认摆动以来的最高价（顶）或最低价（底）
+        //   · 确认条件：收盘价偏离候选点达到 k 倍 ATR（默认 k = 2）
+        //   · ATR：取摆动K线当时的ATR，并在候选点变化前保持不变
+        //   · 统计：过去处于相同距离区间（6档）且尚未确认的候选点最终被确认的比例
+        //   · 实心标签回溯标注在摆动K线上；圆点标记摆动真正被确认的那根K线
+        // ============================================================
+
+        // Guppy 系列副图使用的 Supertrend 参数（主图已移除 Supertrend，参数独立存放）
+        const guppySupertrendParams = { atrPeriod: 3, multiplier: 0.8 };
+
+        // 主图摆动确认进度的显示开关与参数
+        let swingCpEnabled = true;
+        const swingCpSettings = {
+            kAtr: 2.0,       // 反转距离（ATR倍数）
+            atrLen: 14,     // ATR周期
+            labelStyle: 'buySell'  // 标签文字：buySell=买入/卖出
+        };
+
+        // 获取主图K线周期对应的毫秒数（用于判断最后一根K线是否尚未收盘）
+        function getSwingCpIntervalMs() {
+            const sel = document.getElementById('klineInterval');
+            const interval = sel ? sel.value : '15m';
+            const map = {
+                '1m': 60 * 1000,
+                '5m': 300 * 1000,
+                '15m': 900 * 1000,
+                '30m': 1800 * 1000,
+                '1h': 3600 * 1000,
+                '4h': 14400 * 1000,
+                '1d': 86400 * 1000,
+                '1w': 604800 * 1000,
+                '1M': 2592000 * 1000
+            };
+            return map[interval] || map['15m'];
+        }
+
+        // 计算摆动确认进度指标
+        function calculateSwingConfirmationProgress(data, options = {}) {
+            const kAtr = Math.max(0.5, Number(options.kAtr) || 2.0);
+            const atrLen = Math.max(2, Math.floor(Number(options.atrLen) || 14));
+
+            if (!data || data.length === 0) return null;
+
+            const n = data.length;
+            const highPrices = new Array(n);
+            const lowPrices = new Array(n);
+            const closePrices = new Array(n);
+            for (let i = 0; i < n; i++) {
+                highPrices[i] = data[i].high;
+                lowPrices[i] = data[i].low;
+                closePrices[i] = data[i].close;
+            }
+
+            // ── ATR（Wilder平滑，与 ta.atr 一致）
+            const tr = new Array(n);
+            tr[0] = highPrices[0] - lowPrices[0];
+            for (let i = 1; i < n; i++) {
+                const pc = closePrices[i - 1];
+                tr[i] = Math.max(
+                    highPrices[i] - lowPrices[i],
+                    Math.abs(highPrices[i] - pc),
+                    Math.abs(lowPrices[i] - pc)
+                );
+            }
+            const atr = new Array(n).fill(null);
+            if (n >= atrLen) {
+                let sum = 0;
+                for (let j = 0; j < atrLen; j++) sum += tr[j];
+                let a = sum / atrLen;
+                atr[atrLen - 1] = a;
+                for (let j = atrLen; j < n; j++) {
+                    a = (a * (atrLen - 1) + tr[j]) / atrLen;
+                    atr[j] = a;
+                }
+            }
+
+            // ── 距离分档（6档）
+            const fBin = (d) => Math.max(0, Math.min(5, Math.floor(d / kAtr * 6)));
+
+            const nBin = new Array(6).fill(0);
+            const hBin = new Array(6).fill(0);
+            const seen = new Array(6).fill(false);
+
+            // 候选点结束：被确认(held)或被替换
+            const fResolve = (held) => {
+                for (let q = 0; q < 6; q++) {
+                    if (seen[q]) {
+                        nBin[q]++;
+                        if (held) hBin[q]++;
+                    }
+                    seen[q] = false;
+                }
+            };
+
+            // 95% Wilson区间
+            const fWilson = (h, nn) => {
+                const z = 1.96;
+                const p = h / nn;
+                const z2 = z * z;
+                const den = 1 + z2 / nn;
+                const c = (p + z2 / (2 * nn)) / den;
+                const hw = z * Math.sqrt(p * (1 - p) / nn + z2 / (4 * nn * nn)) / den;
+                return [Math.max(0, c - hw), Math.min(1, c + hw)];
+            };
+            const fPc = (x) => Math.round(100 * x) + '%';
+
+            // ── 候选点跟踪
+            let mode = 0;      // 1：寻找顶部，-1：寻找底部
+            let ext = NaN;     // 候选极值
+            let extB = 0;      // 候选极值所在K线索引
+            let extAtr = NaN;  // 候选K线当时的ATR
+            const swings = [];
+
+            // 最后一根K线若尚未收盘则不参与确认判定（对应 Pine 的 barstate.isconfirmed）
+            const lastTs = data[n - 1].timestamp;
+            const forming = (typeof lastTs === 'number') && (lastTs + getSwingCpIntervalMs()) > Date.now();
+            const lastClosed = forming ? n - 2 : n - 1;
+
+            for (let i = 0; i <= lastClosed; i++) {
+                const a = atr[i];
+                if (a === null || !isFinite(a)) continue;   // not na(atr)
+
+                if (mode === 0) {
+                    mode = 1;
+                    ext = highPrices[i];
+                    extB = i;
+                    extAtr = a;
+                } else if (mode === 1 ? highPrices[i] > ext : lowPrices[i] < ext) {
+                    // 价格创出新的极值 → 候选点被替换（未被确认）
+                    fResolve(false);
+                    ext = mode === 1 ? highPrices[i] : lowPrices[i];
+                    extB = i;
+                    extAtr = a;
+                }
+
+                const dist = mode * (ext - closePrices[i]) / extAtr;
+                if (extB < i) {
+                    if (dist >= kAtr) {
+                        // 确认摆动
+                        fResolve(true);
+                        swings.push({
+                            mode: mode,
+                            extBarIndex: extB,
+                            extPrice: ext,
+                            extTimestamp: data[extB].timestamp,
+                            confirmBarIndex: i,
+                            confirmClose: closePrices[i],
+                            confirmTimestamp: data[i].timestamp,
+                            atrAtSwing: extAtr,
+                            bars: i - extB
+                        });
+
+                        // 新候选点：已确认摆动K线之后K线上的相反方向极值（摆动K线本身不计入）
+                        const back = Math.min(i - extB, 990);
+                        mode = -mode;
+                        let nx = mode === 1 ? highPrices[i] : lowPrices[i];
+                        let nb = i;
+                        for (let k = 0; k < back; k++) {
+                            const hk = highPrices[i - k];
+                            const lk = lowPrices[i - k];
+                            if (mode === 1 ? hk >= nx : lk <= nx) {
+                                nx = mode === 1 ? hk : lk;
+                                nb = i - k;
+                            }
+                        }
+                        ext = nx;
+                        extB = nb;
+                        extAtr = (atr[nb] !== null && isFinite(atr[nb])) ? atr[nb] : a;
+
+                        // 摆动K线之后的收盘价计入统计
+                        if (nb < i) {
+                            for (let k = i - nb - 1; k >= 0; k--) {
+                                const dk = mode * (nx - closePrices[i - k]) / extAtr;
+                                if (isFinite(dk) && dk < kAtr) {
+                                    seen[fBin(dk)] = true;
+                                }
+                            }
+                        }
+                    } else {
+                        seen[fBin(dist)] = true;
+                    }
+                }
+            }
+
+            // ── 当前候选状态（对应 Pine 的 barstate.islast 分支）
+            let candidate = null;
+            if (mode !== 0 && isFinite(ext)) {
+                const lastIdx = n - 1;
+                const isTop = mode === 1;
+                const newExt = isTop ? highPrices[lastIdx] > ext : lowPrices[lastIdx] < ext;
+                const lx = newExt ? (isTop ? highPrices[lastIdx] : lowPrices[lastIdx]) : ext;
+                const lb = newExt ? lastIdx : extB;
+                const fallbackAtr = (atr[lastIdx] !== null && isFinite(atr[lastIdx])) ? atr[lastIdx] : extAtr;
+                const rawUnit = (newExt || !isFinite(extAtr)) ? fallbackAtr : extAtr;
+                const unit = (rawUnit && isFinite(rawUnit)) ? rawUnit : 0;
+                const ld = unit ? (mode * (lx - closePrices[lastIdx]) / unit) : 0;
+                const left = Math.max(kAtr - ld, 0);
+                const bi = fBin(Math.min(ld, kAtr * 0.999));
+                const nb = nBin[bi];
+                const hb = hBin[bi];
+
+                let pct = '样本不足';
+                let ci95 = '样本不足（需30个）';
+                if (nb >= 30) {
+                    const w = fWilson(hb, nb);
+                    pct = fPc(hb / nb);
+                    ci95 = fPc(w[0]) + ' – ' + fPc(w[1]);
+                }
+                let state = 'tracking';
+                if (lb === lastIdx) {
+                    pct = '新极值';
+                    state = 'newExtreme';
+                }
+                if (ld >= kAtr && lb < lastIdx) {
+                    pct = '等待收盘';
+                    state = 'awaitClose';
+                }
+
+                candidate = {
+                    mode: mode,
+                    barIndex: lb,
+                    price: lx,
+                    timestamp: data[lb].timestamp,
+                    level: lx - mode * kAtr * unit,
+                    distance: ld,
+                    remaining: left,
+                    bin: bi,
+                    sampleCount: nb,
+                    confirmedCount: hb,
+                    pct: pct,
+                    ci95: ci95,
+                    state: state,
+                    label: (mode === 1 ? '卖出' : '买入') + '？ ' + pct + ' · 剩余 ' + left.toFixed(1) + ' ATR'
+                };
+            }
+
+            let topCount = 0;
+            let bottomCount = 0;
+            swings.forEach(function (sw) {
+                if (sw.mode === 1) topCount++; else bottomCount++;
+            });
+
+            const lastAtr = atr[n - 1];
+
+            // 各距离档位的候选点/已确认统计（对应 Pine 的统计表）
+            const bins = [];
+            for (let q = 0; q < 6; q++) {
+                const nq = nBin[q];
+                const hq = hBin[q];
+                let ci95 = '样本不足';
+                if (nq >= 30) {
+                    const w = fWilson(hq, nq);
+                    ci95 = fPc(w[0]) + '–' + fPc(w[1]);
+                }
+                bins.push({
+                    index: q,
+                    from: q * kAtr / 6,
+                    to: (q + 1) * kAtr / 6,
+                    candidates: nq,
+                    confirmed: hq,
+                    confirmedPct: nq > 0 ? fPc(hq / nq) : '–',
+                    ci95: ci95
+                });
+            }
+
+            return {
+                kAtr: kAtr,
+                atrLen: atrLen,
+                atr: atr,
+                swings: swings,
+                candidate: candidate,
+                bins: bins,
+                topCount: topCount,
+                bottomCount: bottomCount,
+                lastBarIndex: n - 1,
+                lastTimestamp: data[n - 1].timestamp,
+                lastClose: closePrices[n - 1],
+                lastAtr: lastAtr,
+                atrPercent: (lastAtr !== null && isFinite(lastAtr) && closePrices[n - 1])
+                    ? (lastAtr / closePrices[n - 1] * 100)
+                    : null,
+                loadedBars: n
+            };
+        }
+
+        // 主图摆动确认进度：始终基于主图自身的K线数据（含向左加载的历史K线）
+        // 注意：updateIndicators 会被其它周期（如1小时、168根）或最近300根K线的数据调用，
+        // 若用那些数据覆盖，会导致图表上的摆动标签在两套结果之间来回切换（闪烁），
+        // 且各距离档位的样本量永远达不到30个（95%区间始终显示"样本不足"）。
+        function computeMainSwingCp(fallbackData) {
+            const src = (Array.isArray(klineData) && klineData.length > 0) ? klineData : fallbackData;
+            if (!Array.isArray(src) || src.length === 0) return null;
+            return calculateSwingConfirmationProgress(src, {
+                kAtr: swingCpSettings.kAtr,
+                atrLen: swingCpSettings.atrLen
+            });
+        }
+
+        // ============================================================
+        // 摆动CP 样本不足时自动补充历史K线
+        // 「95%区间」要求每个距离档位的候选点数 ≥ 30（与 Pine 源码一致）。
+        // 主图初始只加载 300 根K线通常不够；样本不足时自动按需向左补充历史，
+        // 直到各档样本达标、交易所已无更早数据、或达到最大补充轮数。
+        // ============================================================
+        const SWING_CP_MIN_SAMPLE = 30;   // 每档最少候选点数
+        const SWING_CP_MAX_ROUNDS = 12;   // 最多自动补充轮数（每轮500根）
+
+        const swingCpAutoLoad = {
+            loading: false,
+            rounds: 0,
+            lastAttempt: 0,
+            dataKey: ''
+        };
+
+        // 各距离档位的样本是否都已满足95%区间要求
+        function swingCpSamplesSufficient(cp) {
+            if (!cp || !cp.bins || cp.bins.length === 0) return true;
+            for (let i = 0; i < cp.bins.length; i++) {
+                if (cp.bins[i].candidates < SWING_CP_MIN_SAMPLE) return false;
+            }
+            return true;
+        }
+
+        // 切换币种/周期后重置自动补充计数
+        function resetSwingCpAutoLoadState() {
+            const state = getSubchartHistoryState('main');
+            const key = state ? state.dataKey : '';
+            if (key !== swingCpAutoLoad.dataKey) {
+                swingCpAutoLoad.dataKey = key;
+                swingCpAutoLoad.rounds = 0;
+                swingCpAutoLoad.loading = false;
+            }
+        }
+
+        // 样本不足时自动补充历史K线
+        function autoLoadSwingCpHistory(cp) {
+            resetSwingCpAutoLoadState();
+            if (!cp) return false;
+            if (swingCpSamplesSufficient(cp)) return false;
+            if (swingCpAutoLoad.loading) return false;
+            if (swingCpAutoLoad.rounds >= SWING_CP_MAX_ROUNDS) return false;
+
+            const state = getSubchartHistoryState('main');
+            if (!state || state.exhausted) return false;
+            if (!subchartHistoryConfigs['main']) return false;
+
+            const now = Date.now();
+            if (now - swingCpAutoLoad.lastAttempt < 1500) return false;
+            swingCpAutoLoad.lastAttempt = now;
+            swingCpAutoLoad.loading = true;
+            swingCpAutoLoad.rounds++;
+
+            const before = Array.isArray(klineData) ? klineData.length : 0;
+            try {
+                const p = loadSubchartHistory('main');
+                if (p && typeof p.then === 'function') {
+                    p.then(() => {
+                        setTimeout(() => {
+                            swingCpAutoLoad.loading = false;
+                            const after = Array.isArray(klineData) ? klineData.length : 0;
+                            const latest = window.swingCpData;
+                            if (after <= before) {
+                                // 本轮没有新数据（可能与手动加载并发，或已到交易所最早K线），等待下一次刷新再试
+                                swingCpAutoLoad.rounds = Math.max(0, swingCpAutoLoad.rounds - 1);
+                                return;
+                            }
+                            if (!swingCpSamplesSufficient(latest)) {
+                                autoLoadSwingCpHistory(latest);
+                            }
+                        }, 300);
+                    }).catch(() => { swingCpAutoLoad.loading = false; });
+                } else {
+                    swingCpAutoLoad.loading = false;
+                }
+            } catch (err) {
+                swingCpAutoLoad.loading = false;
+            }
+            return true;
+        }
+
+        // 应用摆动确认进度结果到图表（保存全局变量 + 触发样本不足时的历史自动补充）
+        function applySwingCpResult(cp) {
+            window.swingCpData = cp;
+            autoLoadSwingCpHistory(cp);
+            refreshSwingCpHoverCardContent();
+        }
+
+        // 更新摆动确认进度的顶部统计与信息面板
+        function updateSwingCpStats(cp) {
+            const distEl = document.getElementById('topSwingCpDistance');
+            const atrEl = document.getElementById('topSwingCpAtr');
+            const candEl = document.getElementById('swingCpCandidateValue');
+            const rateEl = document.getElementById('swingCpConfirmRateValue');
+            const countEl = document.getElementById('swingCpSwingCountValue');
+
+            if (distEl) {
+                if (cp && cp.candidate) {
+                    distEl.textContent = cp.candidate.distance.toFixed(2) + ' / ' + cp.kAtr.toFixed(2) + ' ATR';
+                    distEl.style.color = cp.candidate.mode === 1 ? '#00C389' : '#FF3562';
+                } else {
+                    distEl.textContent = '--';
+                    distEl.style.color = '';
+                }
+            }
+
+            if (atrEl) {
+                if (cp && cp.atrPercent !== null && cp.atrPercent !== undefined && isFinite(cp.atrPercent)) {
+                    atrEl.textContent = cp.atrPercent.toFixed(4) + '%';
+                } else {
+                    atrEl.textContent = '--';
+                }
+            }
+
+            if (candEl) {
+                if (cp && cp.candidate) {
+                    const isTop = cp.candidate.mode === 1;
+                    candEl.textContent = (isTop ? '顶部候选' : '底部候选') + ' · 剩余 ' + cp.candidate.remaining.toFixed(1) + ' ATR';
+                    candEl.style.color = isTop ? '#00C389' : '#FF3562';
+                } else {
+                    candEl.textContent = '--';
+                    candEl.style.color = '';
+                }
+            }
+
+            if (rateEl) {
+                if (cp && cp.candidate) {
+                    const c = cp.candidate;
+                    if (c.sampleCount >= 30) {
+                        rateEl.textContent = c.pct + ' (' + c.sampleCount + '个)';
+                    } else {
+                        rateEl.textContent = '样本不足 (' + c.sampleCount + '个)';
+                    }
+                } else {
+                    rateEl.textContent = '--';
+                }
+            }
+
+            if (countEl) {
+                if (cp) {
+                    countEl.textContent = '顶 ' + cp.topCount + ' / 底 ' + cp.bottomCount;
+                } else {
+                    countEl.textContent = '--';
+                }
+            }
+        }
+
+        // ============================================================
+        // 摆动CP 悬停统计卡片（ATR 分档表）
+        // 仅当鼠标停在「摆动CP」标签文字或「CP」按钮上时弹出；
+        // 指针移开后立即隐藏，卡片自身不再自行决定显示状态
+        // ============================================================
+        let swingCpHoverTimer = null;
+        let swingCpHoverBound = false;
+        let swingCpHoverTriggersCache = [];
+        let swingCpLastPointer = { x: -1, y: -1 };
+        let swingCpPointerZone = 'none';
+        let swingCpKeyboardFocus = false;
+        let swingCpLastInputWasKeyboard = false;
+        const SWING_CP_HIDE_DELAY = 260;
+
+        // 渲染 ATR 分档统计表
+        function renderSwingCpHoverCard() {
+            const card = document.getElementById('swingCpHoverCard');
+            if (!card) return;
+
+            const cp = window.swingCpData;
+            if (!cp || !cp.bins) {
+                card.innerHTML = '<div class="swingcp-hover-card-title">摆动CP 统计表</div>' +
+                    '<div class="swingcp-hover-note">等待主K线数据…</div>';
+                return;
+            }
+
+            const cand = cp.candidate;
+            const isTop = cand ? cand.mode === 1 : false;
+            const curBin = cand ? cand.bin : -1;
+            // 与 Pine 一致：当前候选所在档位且尚未确认时高亮
+            const curActive = !!(cand && cand.barIndex < cp.lastBarIndex && cand.distance < cp.kAtr);
+
+            let rows = '';
+            for (let q = 0; q < cp.bins.length; q++) {
+                const b = cp.bins[q];
+                const isCur = (q === curBin && curActive);
+                const curBg = (cand && cand.mode === 1) ? 'rgba(0,195,137,0.22)' : 'rgba(255,53,98,0.22)';
+                rows += '<tr' + (isCur ? ' class="current" style="background:' + curBg + '"' : '') + '>' +
+                    '<td>' + (isCur ? '▶ ' : '') + b.from.toFixed(2) + '–' + b.to.toFixed(2) + '</td>' +
+                    '<td>' + b.candidates + '</td>' +
+                    '<td>' + b.confirmedPct + '</td>' +
+                    '<td>' + b.ci95 + '</td>' +
+                    '</tr>';
+            }
+
+            const summary = cand
+                ? ('候选 ' + (isTop ? '顶部' : '底部') + ' · 距离 ' + cand.distance.toFixed(2) + '/' + cp.kAtr.toFixed(2) +
+                   ' ATR · 剩余 ' + cand.remaining.toFixed(2) + ' ATR')
+                : '暂无候选点';
+
+            const lowSample = cp.bins.some(b => b.candidates < 30);
+            const loadedBars = cp.loadedBars || 0;
+            const autoHint = swingCpAutoLoad.loading
+                ? '<div class="swingcp-hover-hint">正在自动补充历史K线，以满足95%区间的样本要求…（已加载 ' + loadedBars + ' 根）</div>'
+                : '';
+
+            card.innerHTML =
+                '<div class="swingcp-hover-card-title">摆动CP 统计表（ATR 分档）</div>' +
+                '<div class="swingcp-hover-summary">' + summary + '</div>' +
+                autoHint +
+                '<table class="swingcp-hover-table"><thead><tr>' +
+                '<th>距离（ATR）</th><th>候选点</th><th>已确认</th><th>95%区间</th>' +
+                '</tr></thead><tbody>' + rows + '</tbody></table>' +
+                '<div class="swingcp-hover-note">参数：反转距离 ' + cp.kAtr.toFixed(2) + '×ATR ｜ ATR周期 ' + cp.atrLen +
+                ' ｜ 已加载K线 ' + loadedBars + ' 根。「已确认」＝该距离档位内最终被确认的候选点比例；样本不足30个时不显示区间。' +
+                (lowSample ? '提示：各档样本不足30个时将自动补充历史K线，样本达标后即显示95%区间。' : '') +
+                '点击「CP」按钮可显示/隐藏该指标。该百分比衡量进展程度，不代表盈利能力。</div>';
+        }
+
+        // 卡片可见时同步刷新表格内容（数据更新后）
+        function refreshSwingCpHoverCardContent() {
+            const card = document.getElementById('swingCpHoverCard');
+            if (card && card.classList.contains('show')) {
+                renderSwingCpHoverCard();
+                positionSwingCpHoverCard();
+            }
+        }
+
+        // 定位卡片（fixed 定位，跟随按钮位置）
+        function positionSwingCpHoverCard() {
+            const card = document.getElementById('swingCpHoverCard');
+            const group = document.getElementById('swingCpControl');
+            if (!card || !group) return;
+            const r = group.getBoundingClientRect();
+            const w = card.offsetWidth || 330;
+            const h = card.offsetHeight || 260;
+            let left = r.left + r.width / 2 - w / 2;
+            left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+            let top = r.bottom + 8;
+            if (top + h > window.innerHeight - 8) {
+                top = Math.max(8, r.top - h - 8);
+            }
+            card.style.left = left + 'px';
+            card.style.top = top + 'px';
+        }
+
+        function showSwingCpHoverCard(reposition) {
+            if (swingCpHoverTimer) { clearTimeout(swingCpHoverTimer); swingCpHoverTimer = null; }
+            const card = document.getElementById('swingCpHoverCard');
+            if (!card) return;
+            // 已显示时不再重复渲染表格（避免每次 mousemove 都重排 DOM）
+            const wasHidden = !card.classList.contains('show');
+            if (wasHidden) {
+                renderSwingCpHoverCard();
+                card.classList.add('show');
+            }
+            if (wasHidden || reposition) positionSwingCpHoverCard();
+        }
+
+        function hideSwingCpHoverCard(delay) {
+            if (swingCpHoverTimer) { clearTimeout(swingCpHoverTimer); swingCpHoverTimer = null; }
+            const doHide = () => {
+                const card = document.getElementById('swingCpHoverCard');
+                if (card) card.classList.remove('show');
+                swingCpHoverTimer = null;
+            };
+            if (delay) {
+                swingCpHoverTimer = setTimeout(doHide, delay);
+            } else {
+                doHide();
+            }
+        }
+
+        // 获取触发元素：只有「摆动CP」标签文字与「CP」按钮本身，
+        // 不包含控制组容器（容器内的空隙也属于容器，会造成误弹）
+        function getSwingCpHoverTriggers() {
+            const cached = swingCpHoverTriggersCache.filter(t => t && t.isConnected);
+            if (cached.length) return cached;
+            const group = document.getElementById('swingCpControl');
+            if (!group) return [];
+            const list = [];
+            const label = group.querySelector('label');
+            const btn = document.getElementById('swingCpBtn');
+            if (label) list.push(label);
+            if (btn) list.push(btn);
+            swingCpHoverTriggersCache = list;
+            return list;
+        }
+
+        // 指针所在区域：trigger（标签/按钮）、card（卡片内部）、none（其它位置）
+        // 触发元素只取「摆动CP」标签文字与「CP」按钮本身：
+        // 控制组容器内的空隙不属于触发区，否则鼠标停在空隙上也会误弹卡片
+        function getSwingCpPointerZone(target) {
+            if (!target || target.nodeType !== 1) return 'none';
+            const triggers = getSwingCpHoverTriggers();
+            for (let i = 0; i < triggers.length; i++) {
+                if (triggers[i] === target || triggers[i].contains(target)) return 'trigger';
+            }
+            const card = document.getElementById('swingCpHoverCard');
+            if (card && card.classList.contains('show') && (card === target || card.contains(target))) return 'card';
+            return 'none';
+        }
+
+        // 以指针位置为唯一依据同步卡片显隐，杜绝「指针已离开但卡片仍在」的残留。
+        // 键盘聚焦（Tab）为第二条独立来源，仅在 :focus-visible（真正的键盘导航）时生效，
+        // 鼠标点击产生的普通聚焦不触发，避免点击后卡片突然消失/残留。
+        function applySwingCpPointerZone(zone, reposition) {
+            swingCpPointerZone = zone;
+            if (zone === 'trigger') {
+                showSwingCpHoverCard(reposition);
+            } else if (zone === 'card') {
+                if (swingCpHoverTimer) { clearTimeout(swingCpHoverTimer); swingCpHoverTimer = null; }
+                if (reposition) positionSwingCpHoverCard();
+            } else if (!swingCpKeyboardFocus) {
+                hideSwingCpHoverCard(SWING_CP_HIDE_DELAY);
+            }
+        }
+
+        function onSwingCpPointerMove(e) {
+            swingCpLastPointer.x = e.clientX;
+            swingCpLastPointer.y = e.clientY;
+            applySwingCpPointerZone(getSwingCpPointerZone(e.target), false);
+        }
+
+        // 滚动/缩放后卡片位置会变化，用最后一次指针坐标重新判定，
+        // 避免卡片被挪到指针之外后仍然保持可见
+        function syncSwingCpHoverByPoint() {
+            if (swingCpLastPointer.x < 0 || swingCpLastPointer.y < 0) return;
+            const el = document.elementFromPoint(swingCpLastPointer.x, swingCpLastPointer.y);
+            applySwingCpPointerZone(getSwingCpPointerZone(el), true);
+        }
+
+        // 绑定悬停事件（卡片挂到 body，避免被 .chart-container 的 overflow 裁切）
+        function bindSwingCpHoverCard() {
+            const card = document.getElementById('swingCpHoverCard');
+            const group = document.getElementById('swingCpControl');
+            if (!card || !group) return false;
+            if (swingCpHoverBound) return true;
+            swingCpHoverBound = true;
+            if (card.parentElement !== document.body) document.body.appendChild(card);
+
+            // 指针位置统一由 document 级 mousemove 判定：
+            // 停在标签/按钮上才显示，移开即隐藏
+            document.addEventListener('mousemove', onSwingCpPointerMove, true);
+            document.addEventListener('scroll', syncSwingCpHoverByPoint, true);
+            window.addEventListener('resize', syncSwingCpHoverByPoint);
+            // 窗口失焦时按最后一次指针位置重新判定，不无条件隐藏，
+            // 避免指针本就停在按钮上时卡片无故消失
+            window.addEventListener('blur', syncSwingCpHoverByPoint);
+
+            // 键盘可达性：只有键盘操作（Tab）导致的聚焦才显示卡片。
+            // 通过输入模态判断，不依赖 :focus-visible（部分内核对程序化聚焦不匹配）。
+            // 鼠标点击按钮产生的普通聚焦不触发，避免「鼠标不在按钮上却弹出卡片」。
+            document.addEventListener('keydown', () => { swingCpLastInputWasKeyboard = true; }, true);
+            document.addEventListener('mousedown', () => { swingCpLastInputWasKeyboard = false; }, true);
+            document.addEventListener('pointerdown', () => { swingCpLastInputWasKeyboard = false; }, true);
+
+            group.addEventListener('focusin', () => {
+                if (!swingCpLastInputWasKeyboard) return;
+                swingCpKeyboardFocus = true;
+                showSwingCpHoverCard(true);
+            });
+            group.addEventListener('focusout', () => {
+                swingCpKeyboardFocus = false;
+                // 指针仍停在按钮上时不隐藏，交由指针区域统一判定
+                if (swingCpPointerZone !== 'trigger') hideSwingCpHoverCard(120);
+            });
+            return true;
+        }
+
+        if (!bindSwingCpHoverCard()) {
+            document.addEventListener('DOMContentLoaded', bindSwingCpHoverCard);
+        }
+
+        // 重新计算并刷新摆动确认进度（不重新加载K线数据，不重置图表缩放）
+        function refreshSwingCp() {
+            if (!klineData || klineData.length === 0) return;
+            const result = calculateSwingConfirmationProgress(klineData, {
+                kAtr: swingCpSettings.kAtr,
+                atrLen: swingCpSettings.atrLen
+            });
+            applySwingCpResult(result);
+            updateSwingCpStats(result);
+            if (chart) {
+                chart.update('none');
+            }
+        }
+
+        // 切换主图表摆动确认进度的显示/隐藏
+        function toggleSwingCp() {
+            swingCpEnabled = !swingCpEnabled;
+            const btn = document.getElementById('swingCpBtn');
+            if (btn) {
+                btn.classList.toggle('active', swingCpEnabled);
+            }
+            if (chart) {
+                chart.update('none');
+            }
+        }
+
+        // 摆动确认进度 绘图插件（摆动标签 / 确认圆点 / 确认线 / 确认位）
+        const swingCpChartPlugin = {
+            id: 'swingCpChartPlugin',
+            afterDatasetsDraw: (chart) => {
+                if (!swingCpEnabled) return;
+                const cp = window.swingCpData;
+                if (!cp || !cp.swings) return;
+
+                const ctx = chart.ctx;
+                const xAxis = chart.scales && chart.scales.x;
+                const yAxis = chart.scales && chart.scales.y;
+                if (!xAxis || !yAxis) return;
+
+                // 与 Supertrend 的 BEAR/BULL 配色保持一致
+                const TOP_COLOR = '#00C389';      // 顶部（卖出）— 同 BEAR
+                const BOTTOM_COLOR = '#FF3562';   // 底部（买入）— 同 BULL
+                // 确认点圆标单独使用加深的同色系底色，使圆点位置更醒目
+                const TOP_MARK_COLOR = '#00845A';    // 顶部（卖出）加深
+                const BOTTOM_MARK_COLOR = '#B21F44'; // 底部（买入）加深
+
+                const px = (ts) => xAxis.getPixelForValue(ts);
+                const py = (v) => yAxis.getPixelForValue(v);
+
+                // 绘制带三角指向的标签方块
+                const drawTag = (x, y, text, color, above) => {
+                    ctx.save();
+                    ctx.font = 'bold 11px Arial';
+                    const textWidth = ctx.measureText(text).width;
+                    const padding = 6;
+                    const boxWidth = textWidth + padding * 2;
+                    const boxHeight = 18;
+                    const triSize = 12;
+                    const triHeight = triSize * Math.sqrt(3) / 2;
+                    const boxX = x - boxWidth / 2;
+                    const area = chart.chartArea;
+
+                    // 空间不足时自动翻转到另一侧，避免压住图例或超出画布
+                    let boxY = above ? (y - triHeight - 4 - boxHeight) : (y + triHeight + 4);
+                    if (area) {
+                        if (above && boxY < area.top) {
+                            above = false;
+                            boxY = y + triHeight + 4;
+                        } else if (!above && boxY + boxHeight > area.bottom) {
+                            above = true;
+                            boxY = y - triHeight - 4 - boxHeight;
+                        }
+                    }
+
+                    // 三角（尖端接触价格）
+                    ctx.beginPath();
+                    if (above) {
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x - triSize / 2, y - triHeight);
+                        ctx.lineTo(x + triSize / 2, y - triHeight);
+                    } else {
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x - triSize / 2, y + triHeight);
+                        ctx.lineTo(x + triSize / 2, y + triHeight);
+                    }
+                    ctx.closePath();
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    // 标签方块
+                    ctx.beginPath();
+                    ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 4);
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#ffffff';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(text, x, boxY + boxHeight / 2);
+                    ctx.restore();
+                };
+
+                // 1) 已确认摆动：确认线 + 圆点 + 回溯标注在摆动K线上的标签
+                cp.swings.forEach((sw) => {
+                    const color = sw.mode === 1 ? TOP_COLOR : BOTTOM_COLOR;
+                    const x1 = px(sw.extTimestamp);
+                    const y1 = py(sw.extPrice);
+                    const x2 = px(sw.confirmTimestamp);
+                    const y2 = py(sw.confirmClose);
+                    if (isNaN(x1) || isNaN(y1) || isNaN(x2) || isNaN(y2)) return;
+
+                    // 确认线（虚线）
+                    ctx.save();
+                    ctx.strokeStyle = sw.mode === 1 ? 'rgba(0,195,137,0.65)' : 'rgba(255,53,98,0.65)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, y1);
+                    ctx.lineTo(x2, y2);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // 确认点（小圆点）：加深的同色系底色 + 白色描边，位置更醒目
+                    ctx.save();
+                    ctx.fillStyle = sw.mode === 1 ? TOP_MARK_COLOR : BOTTOM_MARK_COLOR;
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(x2, y2, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // 摆动标签
+                    drawTag(x1, y1, sw.mode === 1 ? '卖出' : '买入', color, sw.mode === 1);
+                });
+
+                // 2) 当前候选：确认位水平线 + 候选标签
+                const cand = cp.candidate;
+                if (cand) {
+                    const color = cand.mode === 1 ? TOP_COLOR : BOTTOM_COLOR;
+                    const x1 = px(cand.timestamp);
+                    const lastX = px(cp.lastTimestamp);
+                    const yLevel = py(cand.level);
+                    const yCand = py(cand.price);
+
+                    if (!isNaN(x1) && !isNaN(yLevel) && !isNaN(lastX) && lastX > x1) {
+                        ctx.save();
+                        ctx.strokeStyle = cand.mode === 1 ? 'rgba(0,195,137,0.8)' : 'rgba(255,53,98,0.8)';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([2, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(x1, yLevel);
+                        ctx.lineTo(lastX, yLevel);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+
+                    if (!isNaN(x1) && !isNaN(yCand)) {
+                        drawTag(x1, yCand, cand.label, color, cand.mode === 1);
+                    }
+                }
+            }
+        };
 
         function calculateSupertrend(data, options = {}) {
             const {
@@ -47063,333 +47925,6 @@
             selected2KKlineIndex = -1;
         }
 
-        /**
-         * Supertrend查询模式功能
-         */
-
-        // 切换Supertrend查询模式
-        function toggleSupertrendQueryMode() {
-            isSupertrendQueryMode = !isSupertrendQueryMode;
-            const btnInner = document.getElementById('supertrendQueryBtnInner');
-            const chartContainer = document.getElementById('chartContainer');
-
-            if (isSupertrendQueryMode) {
-                // 如果2K或3K查询模式处于激活状态，先退出
-                if (is2KTrendQueryMode) {
-                    toggle2KTrendQueryMode();
-                }
-                if (isTrendQueryMode) {
-                    toggleTrendQueryMode();
-                }
-
-                // 更新内部按钮
-                if (btnInner) {
-                    btnInner.classList.add('query-active');
-                    btnInner.innerHTML = `
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
-                            <path d="M18 6L6 18M6 6l12 12"/>
-                        </svg>
-                        退出
-                    `;
-                }
-                chartContainer.classList.add('query-mode');
-                showError('点击图表中的任意K线查看Supertrend分析，点击"退出查询"退出');
-
-                // 更新图表配置以启用查询点击
-                updateChartForSupertrendQueryMode(true);
-            } else {
-                // 更新内部按钮
-                if (btnInner) {
-                    btnInner.classList.remove('query-active');
-                    btnInner.innerHTML = `
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
-                            <path d="M3 3v18h18"/>
-                            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
-                        </svg>
-                        查询
-                    `;
-                }
-                chartContainer.classList.remove('query-mode');
-                hideError();
-
-                // 恢复图表配置
-                updateChartForSupertrendQueryMode(false);
-
-                // 关闭查询面板
-                closeSupertrendQueryPanel();
-            }
-        }
-
-        // 更新图表配置以支持/禁用Supertrend查询模式
-        function updateChartForSupertrendQueryMode(enable) {
-            console.log('updateChartForSupertrendQueryMode called, enable:', enable, 'chart:', !!chart);
-            if (!chart) return;
-
-            if (enable) {
-                // 保存原始点击处理函数
-                if (!chart._originalOnClick) {
-                    chart._originalOnClick = chart.options.onClick;
-                }
-
-                // 设置新的点击处理函数
-                chart.options.onClick = function(event, elements) {
-                    console.log('Chart onClick triggered for Supertrend query');
-                    handleSupertrendQueryChartClick(event, elements);
-                };
-                console.log('Supertrend Query mode enabled, onClick set');
-            } else {
-                // 恢复原始点击处理函数
-                if (chart._originalOnClick) {
-                    chart.options.onClick = chart._originalOnClick;
-                }
-                console.log('Supertrend Query mode disabled');
-            }
-
-            chart.update('none');
-        }
-
-        // 处理图表点击事件（Supertrend查询模式）
-        function handleSupertrendQueryChartClick(event, elements) {
-            if (!isSupertrendQueryMode || !chart || !klineData || klineData.length < 2) {
-                return;
-            }
-
-            // 获取点击的数据点索引
-            let dataIndex = -1;
-
-            // 获取点击位置
-            let clickX;
-            try {
-                const canvasPosition = Chart.helpers.getRelativePosition(event, chart);
-                clickX = canvasPosition.x;
-            } catch (e) {
-                const rect = chart.canvas.getBoundingClientRect();
-                const nativeEvent = event.native || event;
-                clickX = nativeEvent.clientX - rect.left;
-            }
-
-            if (isNaN(clickX)) {
-                console.warn('Could not determine click position for Supertrend query');
-                return;
-            }
-
-            const xScale = chart.scales.x;
-
-            if (!xScale) {
-                console.warn('Chart x scale not available for Supertrend query');
-                return;
-            }
-
-            let minPixelDiff = Infinity;
-
-            for (let i = 0; i < klineData.length; i++) {
-                const klineX = xScale.getPixelForValue(klineData[i].timestamp);
-
-                if (klineX !== null && !isNaN(klineX)) {
-                    const diff = Math.abs(klineX - clickX);
-                    if (diff < minPixelDiff) {
-                        minPixelDiff = diff;
-                        dataIndex = i;
-                    }
-                }
-            }
-
-            console.log('Supertrend query - dataIndex:', dataIndex, 'minPixelDiff:', minPixelDiff);
-
-            // 如果上面的方法失败，尝试使用elements
-            if (dataIndex < 0 && elements && elements.length > 0) {
-                console.log('Trying elements fallback for Supertrend query:', elements);
-                for (let i = 0; i < elements.length; i++) {
-                    const idx = elements[i].index;
-                    if (idx >= 0 && idx < klineData.length) {
-                        dataIndex = idx;
-                        break;
-                    }
-                }
-            }
-
-            // 验证索引是否有效
-            if (dataIndex < 0 || dataIndex >= klineData.length) {
-                console.warn('Could not determine valid data index for Supertrend query, dataIndex:', dataIndex);
-                return;
-            }
-
-            // 执行Supertrend查询
-            selectedSupertrendKlineIndex = dataIndex;
-            performSupertrendQuery(dataIndex);
-        }
-
-        // 执行Supertrend查询
-        function performSupertrendQuery(dataIndex) {
-            if (!klineData || dataIndex < 0 || dataIndex >= klineData.length) {
-                return;
-            }
-
-            // 获取当前Supertrend参数
-            const supertrendAtrPeriod = parseFloat(document.getElementById('supertrendAtrPeriod').value) || 2;
-            const supertrendMultiplier = parseFloat(document.getElementById('supertrendMultiplier').value) || 0.8;
-
-            // 使用从开始到点击位置的所有数据来计算Supertrend
-            const queryData = klineData.slice(0, dataIndex + 1);
-
-            // 计算Supertrend
-            const result = calculateSupertrend(queryData, {
-                atrPeriod: supertrendAtrPeriod,
-                multiplier: supertrendMultiplier
-            });
-
-            if (!result) {
-                showError('Supertrend计算失败');
-                setTimeout(hideError, 3000);
-                return;
-            }
-
-            // 获取点击位置的Supertrend数据
-            const selectedIndex = dataIndex;
-            const trendState = result.trendState[selectedIndex];
-            const atrValue = result.atrValues[selectedIndex];
-            const trendLine = result.trendLine[selectedIndex]?.y;
-            const upperBand = result.upperBand[selectedIndex];
-            const lowerBand = result.lowerBand[selectedIndex];
-
-            // 计算趋势强度
-            let trendStrength = 0;
-            if (atrValue && queryData[selectedIndex]) {
-                const currentPrice = queryData[selectedIndex].close;
-                if (trendState === 1) {
-                    // 多头：强度 = (当前价格 - 下轨) / ATR
-                    trendStrength = (currentPrice - lowerBand) / atrValue;
-                } else if (trendState === -1) {
-                    // 空头：强度 = (上轨 - 当前价格) / ATR
-                    trendStrength = (upperBand - currentPrice) / atrValue;
-                }
-            }
-
-            // 构建结果对象
-            const queryResult = {
-                timestamp: queryData[selectedIndex].timestamp,
-                open: queryData[selectedIndex].open,
-                high: queryData[selectedIndex].high,
-                low: queryData[selectedIndex].low,
-                close: queryData[selectedIndex].close,
-                trendState: trendState,
-                atrValue: atrValue,
-                atrPercent: result.atrPercent ? result.atrPercent[selectedIndex] : null,
-                trendLine: trendLine,
-                upperBand: upperBand,
-                lowerBand: lowerBand,
-                trendStrength: trendStrength
-            };
-
-            // 显示结果
-            displaySupertrendQueryResult(queryResult, selectedIndex);
-        }
-
-        // 显示Supertrend查询结果（弹窗）
-        function displaySupertrendQueryResult(result, dataIndex) {
-            const overlay = document.getElementById('supertrendQueryModalOverlay');
-
-            // 获取当前选中的K线间隔
-            const intervalSelect = document.getElementById('klineInterval');
-            const currentInterval = intervalSelect ? intervalSelect.value : '1h';
-
-            // 判断是否为分钟级别（需要显示秒）
-            const isMinuteLevel = currentInterval === '1m' || currentInterval === '5m' || currentInterval === '15m';
-
-            // 格式化选中时间
-            const selectedTime = new Date(result.timestamp);
-            const timeStr = isMinuteLevel
-                ? `${selectedTime.toLocaleDateString()} ${String(selectedTime.getHours()).padStart(2, '0')}:${String(selectedTime.getMinutes()).padStart(2, '0')}:${String(selectedTime.getSeconds()).padStart(2, '0')}`
-                : selectedTime.toLocaleString('zh-CN');
-            document.getElementById('querySupertrendSelectedTime').textContent = timeStr;
-
-            // 判断趋势方向
-            let trendText = '信号不明确';
-            let trendClass = '';
-            if (result.trendState === 1) {
-                trendText = 'BULL (多头)';
-                trendClass = 'up';
-            } else if (result.trendState === -1) {
-                trendText = 'BEAR (空头)';
-                trendClass = 'down';
-            }
-
-            // 显示趋势方向
-            const trendEl = document.getElementById('querySupertrendTrendResult');
-            trendEl.textContent = trendText;
-            trendEl.className = 'trend-query-metric-value ' + trendClass;
-
-            // 显示趋势强度
-            const strengthText = result.trendStrength ? result.trendStrength.toFixed(2) : '--';
-            document.getElementById('querySupertrendStrengthResult').textContent = strengthText;
-
-            // 显示ATR值（百分比形式，可跨币种对比）
-            let atrText = '--';
-            if (result.atrPercent !== undefined && result.atrPercent !== null) {
-                atrText = result.atrPercent.toFixed(4) + '%';
-            } else if (result.atrValue !== undefined && result.atrValue !== null) {
-                atrText = result.atrValue.toFixed(2);
-            }
-            document.getElementById('querySupertrendAtrResult').textContent = atrText;
-
-            // 显示K线价格信息 - 使用与3K弹窗一致的表格样式
-            const priceInfo = `
-                <div class="trend-query-kline-header">
-                    <div>项目</div>
-                    <div style="text-align: right;">数值</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">开盘</div>
-                    <div class="trend-query-kline-price">${formatPrice(result.open)}</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">最高</div>
-                    <div class="trend-query-kline-price">${formatPrice(result.high)}</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">最低</div>
-                    <div class="trend-query-kline-price">${formatPrice(result.low)}</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">收盘</div>
-                    <div class="trend-query-kline-price">${formatPrice(result.close)}</div>
-                </div>
-            `;
-            document.getElementById('querySupertrendPriceInfo').innerHTML = priceInfo;
-
-            // 显示Supertrend轨道信息 - 使用与3K弹窗一致的表格样式
-            const bandInfo = `
-                <div class="trend-query-kline-header">
-                    <div>轨道</div>
-                    <div style="text-align: right;">价格</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">上轨</div>
-                    <div class="trend-query-kline-price" style="color: var(--down-color);">${result.upperBand ? formatPrice(result.upperBand) : '--'}</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">下轨</div>
-                    <div class="trend-query-kline-price" style="color: var(--up-color);">${result.lowerBand ? formatPrice(result.lowerBand) : '--'}</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">趋势线</div>
-                    <div class="trend-query-kline-price">${result.trendLine ? formatPrice(result.trendLine) : '--'}</div>
-                </div>
-            `;
-            document.getElementById('querySupertrendBandInfo').innerHTML = bandInfo;
-
-            // 显示弹窗
-            overlay.style.display = 'flex';
-        }
-
-        // 关闭Supertrend查询弹窗
-        function closeSupertrendQueryPanel() {
-            const overlay = document.getElementById('supertrendQueryModalOverlay');
-            if (overlay) {
-                overlay.style.display = 'none';
-            }
-            selectedSupertrendKlineIndex = -1;
-        }
 
         /**
          * K线形态识别分析
@@ -48213,7 +48748,7 @@
         };
 
         // 渲染蜡烛图（K线图）
-        function renderCandlestickChart(data, hideKLine = false, hideSupertrendSignals = false) {
+        function renderCandlestickChart(data, hideKLine = false, hidePriceMarkers = false) {
             const ctx = document.getElementById('mainChart').getContext('2d');
             const colors = getThemeColors();
             const theme = document.body.getAttribute('data-theme') || 'dark';
@@ -48257,16 +48792,11 @@
                 }
             }
 
-            // 计算 Supertrend 指标
-            const supertrendAtrPeriod = parseInt(document.getElementById('supertrendAtrPeriod')?.value) || 3;
-            const supertrendMultiplier = parseFloat(document.getElementById('supertrendMultiplier')?.value) || 0.8;
-            const supertrend = calculateSupertrend(data, {
-                atrPeriod: supertrendAtrPeriod,
-                multiplier: supertrendMultiplier
-            });
+            // 计算摆动确认进度（Swing CP）——始终使用主图完整K线数据
+            const swingCp = computeMainSwingCp(data);
 
             // 保存到全局变量，供 afterDatasetsDraw 钩子使用
-            window.supertrendData = supertrend;
+            applySwingCpResult(swingCp);
 
             // 计算 Squeeze Momentum 指标 [LazyBear]
             const squeezeMomentum = calculateSqueezeMomentum(data, {
@@ -48320,20 +48850,6 @@
 
             // 保存ADX数据到全局变量，供tooltip使用
             window.sidewaysData = sidewaysData;
-
-            // 存储Supertrend信息到全局变量
-            if (supertrend) {
-                const lastTrendState = supertrend.trendState[supertrend.trendState.length - 1];
-                const lastAtr = supertrend.atrPercent[supertrend.atrPercent.length - 1];
-
-                window.supertrendInfo = {
-                    trend: lastTrendState === 1 ? '牛势' : (lastTrendState === -1 ? '熊势' : '中性'),
-                    atr: lastAtr !== null ? lastAtr.toFixed(4) + '%' : '--',
-                    multiplier: supertrendMultiplier,
-                    buySignals: supertrend.buySignals.length,
-                    sellSignals: supertrend.sellSignals.length
-                };
-            }
 
             const currentPrice = data[data.length - 1].close;
 
@@ -48436,7 +48952,7 @@
                                 pointRadius: 0,  // 隐藏三角形，由自定义插件绘制
                                 pointStyle: 'triangle',
                                 rotation: 180,  // 倒转，三角形尖点向下，接触最高价实体
-                                hidden: hideSupertrendSignals  // 均线图模式下隐藏
+                                hidden: hidePriceMarkers  // 均线图模式下隐藏
                             },
                             {
                                 type: 'scatter',
@@ -48448,7 +48964,7 @@
                                 pointRadius: 0,  // 隐藏三角形，由自定义插件绘制
                                 pointStyle: 'triangle',
                                 rotation: 0,  // 正向，三角形尖点向上，接触最低价实体
-                                hidden: hideSupertrendSignals  // 均线图模式下隐藏
+                                hidden: hidePriceMarkers  // 均线图模式下隐藏
                             },
                             {
                                 type: 'scatter',
@@ -48458,84 +48974,7 @@
                                 borderColor: theme === 'dark' ? '#000' : '#fff',
                                 borderWidth: 2,
                                 pointRadius: 8,
-                                hidden: hideSupertrendSignals  // 均线图模式下隐藏
-                            },
-                            // Supertrend - Buy线（多头趋势时显示下轨，绿色）
-                            {
-                                type: 'line',
-                                label: 'Buy',
-                                data: supertrend ? supertrend.lowerBand.map((v, i) => {
-                                    return (supertrend.trendState[i] === 1 && v !== null) ? { x: supertrend.trendLine[i]?.x, y: v } : { x: supertrend.trendLine[i]?.x, y: null };
-                                }) : [],
-                                borderColor: '#00C389',
-                                borderWidth: 2,
-                                pointRadius: 0,
-                                tension: 0.1,
-                                fill: false,
-                                order: 10,
-                                hidden: true
-                            },
-                            // Supertrend - Sell线（空头趋势时显示上轨，红色）
-                            {
-                                type: 'line',
-                                label: 'Sell',
-                                data: supertrend ? supertrend.upperBand.map((v, i) => {
-                                    return (supertrend.trendState[i] === -1 && v !== null) ? { x: supertrend.trendLine[i]?.x, y: v } : { x: supertrend.trendLine[i]?.x, y: null };
-                                }) : [],
-                                borderColor: '#FF3562',
-                                borderWidth: 2,
-                                pointRadius: 0,
-                                tension: 0.1,
-                                fill: false,
-                                order: 10,
-                                hidden: true
-                            },
-                            // Supertrend - 买点信号
-                            {
-                                type: 'scatter',
-                                label: 'BULL',
-                                data: supertrend ? supertrend.buySignals : [],
-                                backgroundColor: '#FF3562',
-                                borderColor: '#FF3562',
-                                borderWidth: 1,
-                                pointRadius: 0,
-                                pointStyle: 'triangle',
-                                rotation: 0,
-                                order: 5,
-                                hidden: true,  // 默认隐藏，点击图例可显示
-                                tooltip: {
-                                    enabled: true,
-                                    callbacks: {
-                                        label: (ctx) => {
-                                            const raw = ctx.raw;
-                                            return raw && raw.label ? `买入信号 ${raw.label}` : '买入信号';
-                                        }
-                                    }
-                                }
-                            },
-                            // Supertrend - 卖点信号 (使用 scatter 类型确保图例可以显示和开关)
-                            {
-                                type: 'scatter',
-                                label: 'BEAR',
-                                data: supertrend ? supertrend.sellSignals : [],
-                                backgroundColor: '#00C389',
-                                borderColor: '#00C389',
-                                borderWidth: 1,
-                                pointRadius: 0,
-                                pointStyle: 'triangle',
-                                rotation: 180,
-                                showLine: false,
-                                order: 5,
-                                hidden: true,  // 默认隐藏，点击图例可显示
-                                tooltip: {
-                                    enabled: true,
-                                    callbacks: {
-                                        label: (ctx) => {
-                                            const raw = ctx.raw;
-                                            return raw && raw.label ? `卖出信号 ${raw.label}` : '卖出信号';
-                                        }
-                                    }
-                                }
+                                hidden: hidePriceMarkers  // 均线图模式下隐藏
                             },
                             // ========== Squeeze Momentum [LazyBear] 数据集 ==========
                             // 动量柱状图
@@ -48959,7 +49398,17 @@
                                             let adxText = 'ADX: --';
                                             if (sidewaysData && sidewaysData.adx) {
                                                 const idx = context.dataIndex;
-                                                const adxVal = sidewaysData.adx[idx];
+                                                // 数组长度可能因主图历史K线补充而与数据集不同步，
+                                                // 越界时按时间戳回退匹配，避免整段显示「--」
+                                                let adxVal = sidewaysData.adx[idx];
+                                                if (adxVal === undefined || adxVal === null) {
+                                                    const ts = context.raw && context.raw.x;
+                                                    const stamps = sidewaysData.timestamps;
+                                                    if (ts !== undefined && stamps) {
+                                                        const altIdx = stamps.indexOf(ts);
+                                                        if (altIdx !== -1) adxVal = sidewaysData.adx[altIdx];
+                                                    }
+                                                }
                                                 if (adxVal !== null && adxVal !== undefined && adxVal > 0) {
                                                     adxText = `ADX: ${adxVal.toFixed(2)}`;
                                                 }
@@ -49221,156 +49670,8 @@
                             });
                         }
                     },
-                    // Supertrend 买卖信号标签插件
-                    {
-                        id: 'smaMadSignalLabels',
-                        afterDatasetsDraw: (chart) => {
-                            // 使用全局变量 supertrendData
-                            const supertrend = window.supertrendData;
-                            if (!supertrend) return;
-
-                            const ctx = chart.ctx;
-                            const xAxis = chart.scales.x;
-                            const yAxis = chart.scales.y;
-
-                            // 检查 BULL/BEAR 数据集是否被图例隐藏
-                            let showBull = true;
-                            let showBear = true;
-
-                            // 使用 chart.legend.legendItems 来检测图例状态
-                            if (chart.legend && chart.legend.legendItems) {
-                                chart.legend.legendItems.forEach((item) => {
-                                    if (item.text === 'BULL') {
-                                        showBull = item.hidden !== true;
-                                    }
-                                    if (item.text === 'BEAR') {
-                                        showBear = item.hidden !== true;
-                                    }
-                                });
-                            }
-
-                            // 如果 BULL 被隐藏，则不绘制
-                            if (showBull) {
-                            // 绘制买入信号标签 (BULL) - 三角形尖点接触K线下影线
-                            supertrend.buySignals.forEach((signal) => {
-                                const x = xAxis.getPixelForValue(signal.x);
-                                const y = yAxis.getPixelForValue(signal.y);
-
-                                if (isNaN(x) || isNaN(y)) return;
-
-                                ctx.save();
-
-                                // 标签参数
-                                const labelText = 'BULL';
-                                ctx.font = 'bold 11px Arial';
-                                const textWidth = ctx.measureText(labelText).width;
-                                const padding = 6;
-                                const boxWidth = textWidth + padding * 2;
-                                const boxHeight = 18;
-                                const boxX = x - boxWidth / 2;
-
-                                // 绘制向上三角形，尖点接触下影线(y)，三角形在标签下方，等边三角形
-                                const triSize = 12;
-                                const triHeight = triSize * Math.sqrt(3) / 2;
-                                const triY = y + triHeight; // 三角形底部在价格位置
-
-                                // 绘制向上三角形 (BULL)
-                                ctx.beginPath();
-                                ctx.moveTo(x, y);
-                                ctx.lineTo(x - triSize / 2, y + triHeight);
-                                ctx.lineTo(x + triSize / 2, y + triHeight);
-                                ctx.closePath();
-                                ctx.fillStyle = '#FF3562';  // 买入信号用红色
-                                ctx.fill();
-                                ctx.strokeStyle = '#ffffff';
-                                ctx.lineWidth = 2;
-                                ctx.stroke();
-
-                                // 标签在三角形下方
-                                const boxY = y + triSize + 4;
-
-                                // 绘制红色背景方块
-                                ctx.fillStyle = '#FF3562';
-                                ctx.beginPath();
-                                ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 4);
-                                ctx.fill();
-
-                                // 绘制白色边框
-                                ctx.strokeStyle = '#ffffff';
-                                ctx.lineWidth = 2;
-                                ctx.stroke();
-
-                                // 白色文字
-                                ctx.fillStyle = '#ffffff';
-                                ctx.textAlign = 'center';
-                                ctx.textBaseline = 'middle';
-                                ctx.fillText(labelText, x, boxY + boxHeight / 2);
-
-                                ctx.restore();
-                            });
-                            } // 结束 if (showBull)
-
-                            // 如果 BEAR 被隐藏，则不绘制
-                            if (showBear) {
-                            // 绘制卖出信号标签 (BEAR) - 三角形尖点接触K线上影线
-                            supertrend.sellSignals.forEach((signal) => {
-                                const x = xAxis.getPixelForValue(signal.x);
-                                const y = yAxis.getPixelForValue(signal.y);
-
-                                if (isNaN(x) || isNaN(y)) return;
-
-                                ctx.save();
-
-                                // 标签参数
-                                const labelText = 'BEAR';
-                                ctx.font = 'bold 11px Arial';
-                                const textWidth = ctx.measureText(labelText).width;
-                                const padding = 6;
-                                const boxWidth = textWidth + padding * 2;
-                                const boxHeight = 18;
-                                const boxX = x - boxWidth / 2;
-
-                                // 绘制向下三角形，尖点接触上影线(y)，三角形在标签上方，等边三角形
-                                const triSize = 12;
-                                const triHeight = triSize * Math.sqrt(3) / 2;
-
-                                // 绘制向下三角形 (BEAR)
-                                ctx.beginPath();
-                                ctx.moveTo(x, y);
-                                ctx.lineTo(x - triSize / 2, y - triHeight);
-                                ctx.lineTo(x + triSize / 2, y - triHeight);
-                                ctx.closePath();
-                                ctx.fillStyle = '#00C389';  // 卖出信号用绿色
-                                ctx.fill();
-                                ctx.strokeStyle = '#ffffff';
-                                ctx.lineWidth = 2;
-                                ctx.stroke();
-
-                                // 标签在三角形上方
-                                const boxY = y - triHeight - 4 - boxHeight;
-
-                                // 绘制绿色背景方块
-                                ctx.fillStyle = '#00C389';
-                                ctx.beginPath();
-                                ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 4);
-                                ctx.fill();
-
-                                // 绘制白色边框
-                                ctx.strokeStyle = '#ffffff';
-                                ctx.lineWidth = 2;
-                                ctx.stroke();
-
-                                // 白色文字
-                                ctx.fillStyle = '#ffffff';
-                                ctx.textAlign = 'center';
-                                ctx.textBaseline = 'middle';
-                                ctx.fillText(labelText, x, boxY + boxHeight / 2);
-
-                                ctx.restore();
-                            });
-                            } // 结束 if (showBear)
-                        }
-                    }]
+                    // 摆动确认进度 绘图插件
+                    swingCpChartPlugin]
                 });
 
                 // 当前价格标签每秒刷新，倒计时仅在主K线图可见时重绘
@@ -49600,23 +49901,6 @@
 
                         // 调用点击处理函数
                         handleTrendQueryChartClick(mockEvent, []);
-                    }
-
-                    // 在Supertrend查询模式下，触发查询
-                    if (isSupertrendQueryMode && chart && klineData) {
-                        const rect = canvas.getBoundingClientRect();
-                        const clickX = touch.clientX - rect.left;
-                        const clickY = touch.clientY - rect.top;
-
-                        // 创建模拟的Chart.js事件对象
-                        const mockEvent = {
-                            x: clickX,
-                            y: clickY,
-                            native: touch
-                        };
-
-                        // 调用点击处理函数
-                        handleSupertrendQueryChartClick(mockEvent, []);
                     }
                 }
 
@@ -49982,7 +50266,7 @@
         }
 
         // 重置图表缩放
-        // 主图表比例缩放：按当前可见K线的收盘价均值，固定Y轴范围为7.5%
+        // 主图表比例缩放：按当前可见K线的收盘价均值，固定Y轴范围为8.25%（7.5% × 1.1）
         function getMainPercentScaleRange() {
             if (!chart || !chart.scales || !chart.scales.x) return null;
             const xScale = chart.scales.x;
@@ -49995,7 +50279,7 @@
             const closes = data.map(k => k.close).filter(c => c !== undefined && c !== null && !isNaN(c) && c > 0);
             if (closes.length === 0) return null;
             const centerPrice = closes.reduce((a, b) => a + b, 0) / closes.length;
-            const halfRange = centerPrice * 0.0375;
+            const halfRange = centerPrice * 0.0375 * MAIN_Y_RANGE_SCALE;
             return { min: centerPrice - halfRange, max: centerPrice + halfRange };
         }
 
@@ -50150,11 +50434,13 @@
                         return;
                     }
 
-                    // 不添加边距，让图形与容器边缘接触
+                    // 容器加高后按比例扩展Y轴价格范围，保持K线像素密度不变
+                    const yCenterPrice = (minPrice + maxPrice) / 2;
+                    const yHalfRange = ((maxPrice - minPrice) / 2) * MAIN_Y_RANGE_SCALE;
                     xScale.options.min = minTimestamp;
                     xScale.options.max = maxTimestamp;
-                    yScale.options.min = minPrice;
-                    yScale.options.max = maxPrice;
+                    yScale.options.min = yCenterPrice - yHalfRange;
+                    yScale.options.max = yCenterPrice + yHalfRange;
 
                     // 重置Y1轴（SQZ Momentum轴）为建议值，恢复默认缩放，让0值居中
                     if (chart.scales.y1) {
@@ -50443,16 +50729,11 @@
                 }
             }
 
-            // 计算 Supertrend 指标
-            const supertrendAtrPeriod = parseInt(document.getElementById('supertrendAtrPeriod')?.value) || 3;
-            const supertrendMultiplier = parseFloat(document.getElementById('supertrendMultiplier')?.value) || 0.8;
-            const supertrend = calculateSupertrend(data, {
-                atrPeriod: supertrendAtrPeriod,
-                multiplier: supertrendMultiplier
-            });
+            // 计算摆动确认进度（Swing CP）——始终使用主图完整K线数据
+            const swingCp = computeMainSwingCp(data);
 
             // 保存到全局变量，供 afterDatasetsDraw 钩子使用
-            window.supertrendData = supertrend;
+            applySwingCpResult(swingCp);
 
             // 计算 Squeeze Momentum 指标 [LazyBear]
             const squeezeMomentum = calculateSqueezeMomentum(data, {
@@ -50579,32 +50860,6 @@
                                     return ds?._trendColors?.[ctx.p0DataIndex] || ds?.borderColor || 'rgba(128,128,128,0.2)';
                                 }
                             }
-                        },
-                        // Supertrend - Buy线（多头趋势时显示下轨，绿色）
-                        {
-                            label: 'Buy',
-                            data: supertrend ? supertrend.lowerBand.map((v, i) => {
-                                return (supertrend.trendState[i] === 1 && v !== null) ? { x: supertrend.trendLine[i]?.x, y: v } : { x: supertrend.trendLine[i]?.x, y: null };
-                            }) : [],
-                            borderColor: '#00C389',
-                            borderWidth: 2,
-                            pointRadius: 0,
-                            tension: 0.1,
-                            fill: false,
-                            hidden: true
-                        },
-                        // Supertrend - Sell线（空头趋势时显示上轨，红色）
-                        {
-                            label: 'Sell',
-                            data: supertrend ? supertrend.upperBand.map((v, i) => {
-                                return (supertrend.trendState[i] === -1 && v !== null) ? { x: supertrend.trendLine[i]?.x, y: v } : { x: supertrend.trendLine[i]?.x, y: null };
-                            }) : [],
-                            borderColor: '#FF3562',
-                            borderWidth: 2,
-                            pointRadius: 0,
-                            tension: 0.1,
-                            fill: false,
-                            hidden: true
                         },
                         // ========== Squeeze Momentum [LazyBear] 数据集 ==========
                         // 动量柱状图
@@ -50944,155 +51199,7 @@
                             }
                         }
                     },
-                    plugins: [mainEmaFillPlugin, mainMacdFillPlugin, {
-                        id: 'smaMadSignalLabels',
-                        afterDatasetsDraw: (chart) => {
-                            // 使用全局变量 supertrendData
-                            const supertrend = window.supertrendData;
-                            if (!supertrend) return;
-
-                            const ctx = chart.ctx;
-                            const xAxis = chart.scales.x;
-                            const yAxis = chart.scales.y;
-
-                            // 检查 BULL/BEAR 数据集是否被图例隐藏
-                            let showBull = true;
-                            let showBear = true;
-
-                            // 使用 chart.legend.legendItems 来检测图例状态
-                            if (chart.legend && chart.legend.legendItems) {
-                                chart.legend.legendItems.forEach((item) => {
-                                    if (item.text === 'BULL') {
-                                        showBull = item.hidden !== true;
-                                    }
-                                    if (item.text === 'BEAR') {
-                                        showBear = item.hidden !== true;
-                                    }
-                                });
-                            }
-
-                            // 如果 BULL 被隐藏，则不绘制
-                            if (showBull) {
-                            // 绘制买入信号标签 (BULL) - 三角形尖点接触K线下影线
-                            supertrend.buySignals.forEach((signal) => {
-                                const x = xAxis.getPixelForValue(signal.x);
-                                const y = yAxis.getPixelForValue(signal.y);
-
-                                if (isNaN(x) || isNaN(y)) return;
-
-                                ctx.save();
-
-                                // 标签参数
-                                const labelText = 'BULL';
-                                ctx.font = 'bold 11px Arial';
-                                const textWidth = ctx.measureText(labelText).width;
-                                const padding = 6;
-                                const boxWidth = textWidth + padding * 2;
-                                const boxHeight = 18;
-                                const boxX = x - boxWidth / 2;
-
-                                // 绘制向上三角形，尖点接触下影线(y)，三角形在标签下方，等边三角形
-                                const triSize = 12;
-                                const triHeight = triSize * Math.sqrt(3) / 2;
-                                const triY = y + triHeight; // 三角形底部在价格位置
-
-                                // 绘制向上三角形 (BULL)
-                                ctx.beginPath();
-                                ctx.moveTo(x, y);
-                                ctx.lineTo(x - triSize / 2, y + triHeight);
-                                ctx.lineTo(x + triSize / 2, y + triHeight);
-                                ctx.closePath();
-                                ctx.fillStyle = '#FF3562';  // 买入信号用红色
-                                ctx.fill();
-                                ctx.strokeStyle = '#ffffff';
-                                ctx.lineWidth = 2;
-                                ctx.stroke();
-
-                                // 标签在三角形下方
-                                const boxY = y + triSize + 4;
-
-                                // 绘制红色背景方块
-                                ctx.fillStyle = '#FF3562';
-                                ctx.beginPath();
-                                ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 4);
-                                ctx.fill();
-
-                                // 绘制白色边框
-                                ctx.strokeStyle = '#ffffff';
-                                ctx.lineWidth = 2;
-                                ctx.stroke();
-
-                                // 白色文字
-                                ctx.fillStyle = '#ffffff';
-                                ctx.textAlign = 'center';
-                                ctx.textBaseline = 'middle';
-                                ctx.fillText(labelText, x, boxY + boxHeight / 2);
-
-                                ctx.restore();
-                            });
-                            } // 结束 if (showBull)
-
-                            // 如果 BEAR 被隐藏，则不绘制
-                            if (showBear) {
-                            // 绘制卖出信号标签 (BEAR) - 三角形尖点接触K线上影线
-                            supertrend.sellSignals.forEach((signal) => {
-                                const x = xAxis.getPixelForValue(signal.x);
-                                const y = yAxis.getPixelForValue(signal.y);
-
-                                if (isNaN(x) || isNaN(y)) return;
-
-                                ctx.save();
-
-                                // 标签参数
-                                const labelText = 'BEAR';
-                                ctx.font = 'bold 11px Arial';
-                                const textWidth = ctx.measureText(labelText).width;
-                                const padding = 6;
-                                const boxWidth = textWidth + padding * 2;
-                                const boxHeight = 18;
-                                const boxX = x - boxWidth / 2;
-
-                                // 绘制向下三角形，尖点接触上影线(y)，三角形在标签上方，等边三角形
-                                const triSize = 12;
-                                const triHeight = triSize * Math.sqrt(3) / 2;
-
-                                // 绘制向下三角形 (BEAR)
-                                ctx.beginPath();
-                                ctx.moveTo(x, y);
-                                ctx.lineTo(x - triSize / 2, y - triHeight);
-                                ctx.lineTo(x + triSize / 2, y - triHeight);
-                                ctx.closePath();
-                                ctx.fillStyle = '#00C389';  // 卖出信号用绿色
-                                ctx.fill();
-                                ctx.strokeStyle = '#ffffff';
-                                ctx.lineWidth = 2;
-                                ctx.stroke();
-
-                                // 标签在三角形上方
-                                const boxY = y - triHeight - 4 - boxHeight;
-
-                                // 绘制绿色背景方块
-                                ctx.fillStyle = '#00C389';
-                                ctx.beginPath();
-                                ctx.roundRect(boxX, boxY, boxWidth, boxHeight, 4);
-                                ctx.fill();
-
-                                // 绘制白色边框
-                                ctx.strokeStyle = '#ffffff';
-                                ctx.lineWidth = 2;
-                                ctx.stroke();
-
-                                // 白色文字
-                                ctx.fillStyle = '#ffffff';
-                                ctx.textAlign = 'center';
-                                ctx.textBaseline = 'middle';
-                                ctx.fillText(labelText, x, boxY + boxHeight / 2);
-
-                                ctx.restore();
-                            });
-                            } // 结束 if (showBear)
-                        }
-                    },
+                    plugins: [mainEmaFillPlugin, mainMacdFillPlugin, swingCpChartPlugin,
                         {
                             label: '空头比例',
                             data: shortData,
@@ -51992,17 +52099,9 @@
                 trendQueryControl.style.display = type === 'line' ? 'none' : '';
             }
             // 在折线图中隐藏以下功能
-            const supertrendParamsControl = document.getElementById('supertrendParamsControl');
-            if (supertrendParamsControl) {
-                supertrendParamsControl.style.display = type === 'line' ? 'none' : '';
-            }
             const trend2KQueryControl = document.getElementById('trend2KQueryControl');
             if (trend2KQueryControl) {
                 trend2KQueryControl.style.display = type === 'line' ? 'none' : '';
-            }
-            const supertrendQueryControl = document.getElementById('supertrendQueryControl');
-            if (supertrendQueryControl) {
-                supertrendQueryControl.style.display = type === 'line' ? 'none' : '';
             }
             // 在折线图中隐藏MACD设置按钮
             const macdControl = document.getElementById('macdControl');
@@ -52346,8 +52445,8 @@
         // 用于存储K线形态分析的timeout ID，用于防抖
         let patternAnalysisTimeout = null;
 
-        // 更新顶部及底部指标提示中的主图数据范围与Supertrend参数
-        function updateIndicatorTooltipContext(data, atrPeriod, multiplier) {
+        // 更新顶部及底部指标提示中的主图数据范围与摆动确认进度参数
+        function updateIndicatorTooltipContext(data, kAtr, atrLen, cpSampleCount) {
             const getSelectedText = (id, fallback) => {
                 const select = document.getElementById(id);
                 if (!select) return fallback;
@@ -52363,8 +52462,8 @@
                 element.textContent = sourceText;
             });
 
-            const paramsText = `ATR周期：${atrPeriod}根K线｜乘数：${multiplier}`;
-            document.querySelectorAll('[data-supertrend-params]').forEach(element => {
+            const paramsText = `反转距离：${kAtr}×ATR｜ATR周期：${atrLen}根K线｜计算样本：${cpSampleCount || 0}根`;
+            document.querySelectorAll('[data-swingcp-params]').forEach(element => {
                 element.textContent = paramsText;
             });
         }
@@ -52379,48 +52478,17 @@
             document.getElementById('ma5Value').textContent = lastMA5 ? formatPrice(lastMA5) : '--';
             document.getElementById('ma20Value').textContent = lastMA20 ? formatPrice(lastMA20) : '--';
 
-            // 计算并更新 Supertrend 指标
-            const supertrendAtrPeriod = parseInt(document.getElementById('supertrendAtrPeriod')?.value) || 3;
-            const supertrendMultiplier = parseFloat(document.getElementById('supertrendMultiplier')?.value) || 0.8;
-            updateIndicatorTooltipContext(data, supertrendAtrPeriod, supertrendMultiplier);
-            const supertrend = calculateSupertrend(data, {
-                atrPeriod: supertrendAtrPeriod,
-                multiplier: supertrendMultiplier
-            });
+            // 计算并更新 摆动确认进度（Swing CP）——始终使用主图完整K线数据
+            const swingCp = computeMainSwingCp(data);
+            const cpSampleCount = Array.isArray(klineData) ? klineData.length : 0;
+            updateIndicatorTooltipContext(data, swingCpSettings.kAtr, swingCpSettings.atrLen, cpSampleCount);
 
             // 更新全局变量，供 afterDatasetsDraw 钩子使用
-            window.supertrendData = supertrend;
+            applySwingCpResult(swingCp);
 
-            if (supertrend) {
-                const lastTrendState = supertrend.trendState[supertrend.trendState.length - 1];
-                const lastAtr = supertrend.atrPercent[supertrend.atrPercent.length - 1];
-
-                const trendValueEl = document.getElementById('supertrendValue');
-                const trendText = lastTrendState === 1 ? '牛势' : (lastTrendState === -1 ? '熊势' : '中性');
-                trendValueEl.textContent = trendText;
-                trendValueEl.style.color = lastTrendState === 1 ? '#00C389' : (lastTrendState === -1 ? '#FF3562' : '#A0A0A0');
-
-                // 更新趋势强度显示
-                const topTrendStrengthValueEl = document.getElementById('topTrendStrengthValue');
-                if (supertrend.trendStrength !== undefined) {
-                    const strength = supertrend.trendStrength;
-                    topTrendStrengthValueEl.textContent = strength.toFixed(2);
-
-                    // 根据强度设置颜色
-                    if (strength >= 2.0) {
-                        topTrendStrengthValueEl.style.color = '#00C389'; // 强势 - 绿色
-                    } else if (strength >= 1.0) {
-                        topTrendStrengthValueEl.style.color = '#f59e0b'; // 中等 - 橙色
-                    } else if (strength >= 0.5) {
-                        topTrendStrengthValueEl.style.color = '#ff5662'; // 弱势 - 红色
-                    } else {
-                        topTrendStrengthValueEl.style.color = '#A0A0A0'; // 盘整 - 灰色
-                    }
-                }
-
-                // 更新ATR显示（百分比形式，可跨币种对比）
-                const topAtrValueEl = document.getElementById('topAtrValue');
-                topAtrValueEl.textContent = lastAtr !== null ? lastAtr.toFixed(4) + '%' : '--';
+            if (swingCp) {
+                // 更新顶部统计与信息面板
+                updateSwingCpStats(swingCp);
 
                 // 计算并更新 SQZMOM 指标
                 const sqzmom = calculateSqueezeMomentum(data, {
@@ -52610,8 +52678,6 @@
                     }
                 }
 
-                document.getElementById('smaMadBuySignals').textContent = supertrend.buySignals.length + '次';
-                document.getElementById('smaMadSellSignals').textContent = supertrend.sellSignals.length + '次';
             }
 
 
@@ -53368,8 +53434,8 @@
             if (dataIndex < 0) return;
 
             // 获取当前Supertrend参数
-            const supertrendAtrPeriod = parseInt(document.getElementById('supertrendAtrPeriod')?.value) || 3;
-            const supertrendMultiplier = parseFloat(document.getElementById('supertrendMultiplier')?.value) || 0.8;
+            const supertrendAtrPeriod = guppySupertrendParams.atrPeriod;
+            const supertrendMultiplier = guppySupertrendParams.multiplier;
 
             // 使用从开始到点击位置的所有数据来计算Supertrend
             const queryData = guppywidthKlineData.slice(0, dataIndex + 1);
@@ -54334,6 +54400,8 @@
                 aoColor: ao.map(v => v > 0 ? 'green' : 'red'),
                 adx,
                 adxColor,
+                // 对应K线的时间戳，供 tooltip 按时间戳回退匹配 ADX
+                timestamps: klines.map(k => k.timestamp),
                 sidewaysRegions,
                 bbUpper,
                 bbLower,
@@ -58049,16 +58117,11 @@
                 }
             ];
 
-            // 重新计算 Supertrend 指标（包含买卖信号和趋势线）
-            const supertrendAtrPeriod = parseInt(document.getElementById('supertrendAtrPeriod')?.value) || 3;
-            const supertrendMultiplier = parseFloat(document.getElementById('supertrendMultiplier')?.value) || 0.8;
-            const supertrend = calculateSupertrend(klines, {
-                atrPeriod: supertrendAtrPeriod,
-                multiplier: supertrendMultiplier
-            });
+            // 重新计算摆动确认进度（Swing CP）——始终使用主图完整K线数据
+            const swingCp = computeMainSwingCp(klines);
 
             // 更新全局变量，供 afterDatasetsDraw 钩子使用
-            window.supertrendData = supertrend;
+            applySwingCpResult(swingCp);
 
             // 重新计算 Squeeze Momentum 指标
             const squeezeMomentum = calculateSqueezeMomentum(klines, {
@@ -58098,36 +58161,6 @@
                     } else {
                         mainMacdTrendColors.push(m >= s ? __mainMacdUpColor : __mainMacdDownColor);
                     }
-                }
-            }
-
-            // 更新图表中 Supertrend 相关数据集
-            if (supertrend) {
-                // 查找各数据集的索引
-                const buyDatasetIndex = chart.data.datasets.findIndex(ds => ds.label === 'Buy');
-                const sellDatasetIndex = chart.data.datasets.findIndex(ds => ds.label === 'Sell');
-                const bullDatasetIndex = chart.data.datasets.findIndex(ds => ds.label === 'BULL');
-                const bearDatasetIndex = chart.data.datasets.findIndex(ds => ds.label === 'BEAR');
-
-                // 更新 Buy 线（多头趋势下轨）
-                if (buyDatasetIndex !== -1) {
-                    chart.data.datasets[buyDatasetIndex].data = supertrend.lowerBand.map((v, i) => {
-                        return (supertrend.trendState[i] === 1 && v !== null) ? { x: supertrend.trendLine[i]?.x, y: v } : { x: supertrend.trendLine[i]?.x, y: null };
-                    });
-                }
-                // 更新 Sell 线（空头趋势上轨）
-                if (sellDatasetIndex !== -1) {
-                    chart.data.datasets[sellDatasetIndex].data = supertrend.upperBand.map((v, i) => {
-                        return (supertrend.trendState[i] === -1 && v !== null) ? { x: supertrend.trendLine[i]?.x, y: v } : { x: supertrend.trendLine[i]?.x, y: null };
-                    });
-                }
-                // 更新 BULL 买入信号
-                if (bullDatasetIndex !== -1) {
-                    chart.data.datasets[bullDatasetIndex].data = supertrend.buySignals;
-                }
-                // 更新 BEAR 卖出信号
-                if (bearDatasetIndex !== -1) {
-                    chart.data.datasets[bearDatasetIndex].data = supertrend.sellSignals;
                 }
             }
 
@@ -58186,6 +58219,11 @@
 
             // 更新横盘识别数据（用于主图表菱形标记）
             const sidewaysData = calculateSidewaysMarket(klines, guppySettings);
+
+            // 同步到全局变量：tooltip 用 dataIndex 直接索引 adx 数组，
+            // 主图K线随历史补充增长后，这里必须一并重算，否则数组长度与
+            // 主图数据集不一致，越靠右（越新的K线）越取不到值而显示「ADX: --」
+            window.sidewaysData = sidewaysData;
 
             // 横盘菱形标记（与Pine Script行为一致：sqz_on时显示，结束时立即消失）
             const diamondData = sidewaysData.sqzOn.map((sqz, i) => {
@@ -61217,9 +61255,15 @@
         // ==================== 实时价格推送 结束 ====================
     </script>
 
-    <!-- 上一个/下一个图表按钮 -->
+    <!-- 悬浮按钮：双箭头向上 / 单箭头向上 / 返回 / 单箭头向下 / 双箭头向下 -->
     <div class="scroll-nav-container">
-        <div id="scrollTopBtn" class="scroll-nav-btn" title="上一个图表">
+        <div id="scrollTopBtn" class="scroll-nav-btn" title="回到主图表（K线图）">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 11l-7-7-7 7"/>
+                <path d="M19 19l-7-7-7 7"/>
+            </svg>
+        </div>
+        <div id="cornerUpBtn" class="scroll-nav-btn" title="上一个图表">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 19V5"/>
                 <path d="M5 12l7-7 7 7"/>
@@ -61228,47 +61272,27 @@
         <div id="scrollBackBtn" class="scroll-nav-btn scroll-back-btn" title="返回 Key Levels">
             返回
         </div>
-        <div id="scrollBottomBtn" class="scroll-nav-btn" title="下一个图表">
+        <div id="cornerDownBtn" class="scroll-nav-btn" title="下一个图表">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 5v14"/>
                 <path d="M5 12l7 7 7-7"/>
             </svg>
         </div>
-    </div>
-
-    <!-- 页面右下角向上/向下按钮 -->
-    <div class="scroll-corner-container">
-        <div id="cornerUpBtn" class="scroll-nav-btn" title="回到页面顶部">
+        <div id="scrollBottomBtn" class="scroll-nav-btn" title="回到CM Super Guppy Width (顾比复合均线分离度)图表">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 19V5"/>
-                <path d="M5 12l7-7 7 7"/>
-            </svg>
-        </div>
-        <div id="cornerDownBtn" class="scroll-nav-btn" title="回到CM Super Guppy Width (顾比复合均线分离度)图表">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 5v14"/>
-                <path d="M5 12l7 7 7-7"/>
+                <path d="M19 13l-7 7-7-7"/>
+                <path d="M19 5l-7 7-7-7"/>
             </svg>
         </div>
     </div>
 
     <style>
-        /* 上一个/下一个图表按钮 */
+        /* 悬浮按钮 */
         .scroll-nav-container {
             position: fixed;
             top: 50%;
             right: 20px;
             transform: translateY(-50%);
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .scroll-corner-container {
-            position: fixed;
-            bottom: 30px;
-            right: 20px;
             z-index: 9999;
             display: flex;
             flex-direction: column;
@@ -61311,7 +61335,7 @@
     </style>
 
     <script>
-        // 上一个/下一个图表按钮功能（按图表滚动）
+        // 悬浮按钮功能：双箭头回到主图表 / 底部图表，单箭头按图表滚动
         (function initScrollNavButtons() {
             const scrollTopBtn = document.getElementById('scrollTopBtn');
             const scrollBottomBtn = document.getElementById('scrollBottomBtn');
@@ -61387,26 +61411,26 @@
                 }
             }
 
+            // 双箭头：向上回到主图表（K线图），向下回到底部 CM Super Guppy Width 图表
             if (scrollTopBtn) {
-                scrollTopBtn.addEventListener('click', scrollToPrevChart);
+                scrollTopBtn.addEventListener('click', () => scrollToElementById('chartContainer'));
             }
 
             if (scrollBottomBtn) {
-                scrollBottomBtn.addEventListener('click', scrollToNextChart);
+                scrollBottomBtn.addEventListener('click', () => scrollToElementById('guppywidthSubchartSection'));
             }
 
             if (scrollBackBtn) {
                 scrollBackBtn.addEventListener('click', () => scrollToElementById('keylevelsSubchartSection'));
             }
 
+            // 单箭头：按图表滚动
             if (cornerUpBtn) {
-                cornerUpBtn.addEventListener('click', () => {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                });
+                cornerUpBtn.addEventListener('click', scrollToPrevChart);
             }
 
             if (cornerDownBtn) {
-                cornerDownBtn.addEventListener('click', () => scrollToElementById('guppywidthSubchartSection'));
+                cornerDownBtn.addEventListener('click', scrollToNextChart);
             }
         })();
 
