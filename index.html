@@ -40927,6 +40927,28 @@
 
         // ========== Key Levels 图表初始化 ==========
 
+        // 交易所服务器时间与本机时钟的偏差（serverTime - 本机时间，毫秒）。
+        // K线边界按交易所时间划分，本机时钟偏快或偏慢时，倒计时会提前或延后归零。
+        let serverTimeOffset = 0;
+
+        // 获取交易所服务器时间并更新偏差；失败时沿用上一次的结果，首次失败则按本机时间计算
+        async function syncServerTime() {
+            try {
+                const startTime = Date.now();
+                const response = await fetchWithRetry('https://fapi.binance.com/fapi/v1/time', {}, 3, 5000);
+                if (!response.ok) return;
+                const data = await response.json();
+                const endTime = Date.now();
+                const serverTime = Number(data && data.serverTime);
+                if (!Number.isFinite(serverTime)) return;
+                // 用请求往返的中点作为本机时间，抵消网络延迟
+                serverTimeOffset = serverTime - (startTime + endTime) / 2;
+                console.log(`[时间同步] 本机时钟比交易所${serverTimeOffset < 0 ? '快' : '慢'} ${Math.abs(serverTimeOffset / 1000).toFixed(2)} 秒`);
+            } catch (error) {
+                console.warn('[时间同步] 获取交易所时间失败，倒计时按本机时间计算:', error);
+            }
+        }
+
         // 当前K线距离收盘的剩余时间；按各图表自己的周期选择器计算。
         // 月线按自然月计算，其余周期按固定时长计算。
         function formatCandleCountdown(openTime, chartId, now = Date.now()) {
@@ -40964,17 +40986,35 @@
                 '1w': 7 * 24 * 60 * 60 * 1000
             };
 
+            // 以交易所时间为准，本机时钟有偏差时倒计时仍与K线边界对齐
+            const currentTime = now + serverTimeOffset;
+
             let closeTimestamp;
+            let stepDuration = null;
             if (interval === '1M') {
                 const openDate = new Date(openTimestamp);
                 closeTimestamp = Date.UTC(openDate.getUTCFullYear(), openDate.getUTCMonth() + 1, 1);
             } else {
-                const duration = intervalDurations[interval];
-                if (!duration) return '--';
-                closeTimestamp = openTimestamp + duration;
+                stepDuration = intervalDurations[interval];
+                if (!stepDuration) return '--';
+                closeTimestamp = openTimestamp + stepDuration;
             }
 
-            const totalSeconds = Math.max(0, Math.ceil((closeTimestamp - now) / 1000));
+            // 新K线要等下一次接口刷新才会进入图表（接口返回新K线本身也有1~2秒延迟），
+            // 这期间最后一根K线已到收盘时间：顺延到下一根，避免倒计时停在 00:00:00
+            if (closeTimestamp <= currentTime) {
+                if (stepDuration) {
+                    closeTimestamp += (Math.floor((currentTime - closeTimestamp) / stepDuration) + 1) * stepDuration;
+                } else {
+                    const closeDate = new Date(closeTimestamp);
+                    do {
+                        closeDate.setUTCMonth(closeDate.getUTCMonth() + 1);
+                        closeTimestamp = Date.UTC(closeDate.getUTCFullYear(), closeDate.getUTCMonth(), 1);
+                    } while (closeTimestamp <= currentTime);
+                }
+            }
+
+            const totalSeconds = Math.max(0, Math.ceil((closeTimestamp - currentTime) / 1000));
             const hours = Math.floor(totalSeconds / 3600);
             const minutes = Math.floor((totalSeconds % 3600) / 60);
             const seconds = totalSeconds % 60;
@@ -48973,7 +49013,8 @@
                                 backgroundColor: theme === 'dark' ? '#00ffaa' : getComputedStyle(document.body).getPropertyValue('--text-primary').trim(),
                                 borderColor: theme === 'dark' ? '#000' : '#fff',
                                 borderWidth: 2,
-                                pointRadius: 8,
+                                pointRadius: 0,  // 隐藏当前价圆点，只保留图例开关（当前价标签由 priceLabels 插件绘制）
+                                pointHoverRadius: 0,  // 鼠标悬停时也不显示圆点
                                 hidden: hidePriceMarkers  // 均线图模式下隐藏
                             },
                             // ========== Squeeze Momentum [LazyBear] 数据集 ==========
@@ -60643,6 +60684,10 @@
                     refreshThreeKlineAnalysis();
                 }
             }, 3000);
+
+            // 同步交易所服务器时间（每分钟校准一次），K线倒计时以交易所时间为准
+            syncServerTime();
+            setInterval(syncServerTime, 60000);
 
             // 启动统计数据定时刷新（每5秒）
             startStatsAutoRefresh();
