@@ -15907,6 +15907,26 @@
             }
         }
 
+        // 退出比例缩放时只恢复Y轴：原重置函数可能包含X轴重置和末根K线对齐，
+        // 因此在同一同步流程结束后还原进入函数前的实际X轴视野，避免画面跳动。
+        function resetChartZoomPreservingX(chartInstance, resetZoom) {
+            const xScale = chartInstance?.scales?.x;
+            if (!xScale || !Number.isFinite(Number(xScale.min)) || !Number.isFinite(Number(xScale.max))) {
+                resetZoom();
+                return;
+            }
+
+            const currentXMin = xScale.min;
+            const currentXMax = xScale.max;
+            resetZoom();
+
+            const restoredXScale = chartInstance?.scales?.x;
+            if (!restoredXScale) return;
+            restoredXScale.options.min = currentXMin;
+            restoredXScale.options.max = currentXMax;
+            chartInstance.update('none');
+        }
+
         function getSharedMousePriceState(chart) {
             let state = sharedMousePriceStates.get(chart);
             if (!state) {
@@ -20533,11 +20553,13 @@
             if (meridianSettings.percentScaleMode) {
                 applyMeridianPercentScale();
             } else {
-                resetMeridianChartZoom();
+                // 退出比例缩放只恢复Y轴，保留当前X轴位置和缩放级别。
+                resetMeridianChartZoom(true);
             }
         }
 
-        function resetMeridianChartZoom() {
+        // preserveXPosition为true时仅重置Y轴，用于退出比例缩放；点击“重置”仍重置XY轴。
+        function resetMeridianChartZoom(preserveXPosition = false) {
             if (meridianSettings.percentScaleMode) {
                 meridianSettings.percentScaleMode = false;
                 const btn = document.getElementById('meridianPercentScaleBtn');
@@ -20566,8 +20588,10 @@
                 const y2Scale = meridianChart.scales.y2;
 
                 if (xScale && yScale) {
-                    xScale.options.min = minTime;
-                    xScale.options.max = maxTime;
+                    if (!preserveXPosition) {
+                        xScale.options.min = minTime;
+                        xScale.options.max = maxTime;
+                    }
                     yScale.options.min = minPrice - pricePadding;
                     yScale.options.max = maxPrice + pricePadding;
 
@@ -20578,8 +20602,10 @@
                     }
 
                     meridianChart.update('none');
-                    alignLastCandleAfterReset(meridianChart);
-                    console.log('趋势线大师图表缩放已重置');
+                    if (!preserveXPosition) {
+                        alignLastCandleAfterReset(meridianChart);
+                    }
+                    console.log(preserveXPosition ? '趋势线大师已退出比例缩放，X轴视野保持不变' : '趋势线大师图表缩放已重置');
                 }
             } catch (error) {
                 console.error('重置趋势线大师图表缩放失败:', error);
@@ -24370,7 +24396,7 @@
             if (haikinashiSettings.percentScaleMode) {
                 applyHaikinashiPercentScale();
             } else {
-                resetHaikinashiChartZoom();
+                resetChartZoomPreservingX(haikinashiChart, resetHaikinashiChartZoom);
             }
         }
 
@@ -26304,7 +26330,7 @@
             if (pivotSettings.percentScaleMode) {
                 applyPivotPercentScale();
             } else {
-                resetPivotChartZoom();
+                resetChartZoomPreservingX(pivotChart, resetPivotChartZoom);
             }
         }
 
@@ -28651,7 +28677,7 @@
             if (vrsiSettings.percentScaleMode) {
                 applyVrsiPercentScale();
             } else {
-                resetVrsiChartZoom();
+                resetChartZoomPreservingX(vrsiChart, resetVrsiChartZoom);
             }
         }
 
@@ -30986,7 +31012,7 @@
             if (bbSettings.percentScaleMode) {
                 applyBbPercentScale();
             } else {
-                resetBbChartZoom();
+                resetChartZoomPreservingX(bbChart, resetBbChartZoom);
             }
         }
 
@@ -33251,7 +33277,7 @@
             if (dcSettings.percentScaleMode) {
                 applyDcPercentScale();
             } else {
-                resetDcChartZoom();
+                resetChartZoomPreservingX(dcChart, resetDcChartZoom);
             }
         }
 
@@ -35328,7 +35354,7 @@
             if (volprofileSettings.percentScaleMode) {
                 applyVolprofilePercentScale();
             } else {
-                resetVolprofileChartZoom();
+                resetChartZoomPreservingX(volprofileChart, resetVolprofileChartZoom);
             }
         }
 
@@ -37441,7 +37467,7 @@
             if (supplydemandSettings.percentScaleMode) {
                 applySupplydemandPercentScale();
             } else {
-                resetSupplydemandChartZoom();
+                resetChartZoomPreservingX(supplydemandChart, resetSupplydemandChartZoom);
             }
         }
 
@@ -39172,7 +39198,7 @@
             if (fibonacciSettings.percentScaleMode) {
                 applyFibonacciPercentScale();
             } else {
-                resetFibonacciChartZoom();
+                resetChartZoomPreservingX(fibonacciChart, resetFibonacciChartZoom);
             }
         }
 
@@ -39667,7 +39693,7 @@
             if (ibautoSettings.percentScaleMode) {
                 applyIBAutoPercentScale();
             } else {
-                resetIBAutoChartZoom();
+                resetChartZoomPreservingX(ibautoChart, resetIBAutoChartZoom);
             }
         }
 
@@ -40964,7 +40990,7 @@
             if (keylevelsSettings.percentScaleMode) {
                 applyKeylevelsPercentScale();
             } else {
-                resetKeyLevelsChartZoom();
+                resetChartZoomPreservingX(keylevelsChart, resetKeyLevelsChartZoom);
             }
         }
 
@@ -50333,7 +50359,7 @@
             if (mainPercentScaleMode) {
                 applyMainPercentScale();
             } else {
-                resetChartZoom();
+                resetChartZoomPreservingX(chart, resetChartZoom);
             }
         }
 
@@ -56910,7 +56936,7 @@
             if (guppywidthSettings.percentScaleMode) {
                 applyGuppywidthPercentScale();
             } else {
-                resetGuppywidthChartZoom();
+                resetChartZoomPreservingX(guppywidthChart, resetGuppywidthChartZoom);
             }
         }
 
@@ -57408,7 +57434,7 @@
             if (guppySettings.percentScaleMode) {
                 applyGuppyPercentScale();
             } else {
-                resetGuppyChartZoom();
+                resetChartZoomPreservingX(guppyChart, resetGuppyChartZoom);
             }
         }
 
