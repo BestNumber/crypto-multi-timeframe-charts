@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>加密货币多周期趋势分析图表｜XY 平移缩放｜Crypto Charts</title>
+    <link rel="icon" href="data:,">
     <meta name="description" content="免安装、打开即用的单文件加密货币分析图表：滚动浏览多周期与多种技术指标，支持每个图表独立 XY 方向平移和缩放。Single-file crypto multi-timeframe charts with XY pan and zoom, powered by Chart.js and Binance market data.">
     <meta name="keywords" content="加密货币图表,比特币行情,多周期分析,K线图,技术指标,XY缩放,crypto charts,cryptocurrency analysis,bitcoin charts,multi timeframe,chartjs,binance,technical analysis">
     <meta name="author" content="BestNumber">
@@ -224,6 +225,24 @@
             position: sticky;
             top: 0;
             z-index: 1000;
+            transform: translateY(0);
+            visibility: visible;
+            transition: transform 220ms ease-out, visibility 0s linear 0s;
+            will-change: transform;
+        }
+
+        /* 滚动离开顶端后自动隐藏；顶部鼠标感应区可重新唤起 */
+        .header.header-auto-hidden {
+            transform: translateY(-110%);
+            visibility: hidden;
+            pointer-events: none;
+            transition: transform 220ms ease-out, visibility 0s linear 220ms;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .header {
+                transition: none;
+            }
         }
 
         .logo {
@@ -10115,9 +10134,9 @@
                     </div>
                 </div>
                 <div class="inner-control-group" id="sidewaysControl">
-                    <label>横盘</label>
+                    <label>振荡</label>
                     <div class="sideways-inline-params">
-                        <button class="sideways-btn" id="sidewaysToggleBtn" onclick="toggleSidewaysSettings()" title="配置横盘参数">
+                        <button class="sideways-btn" id="sidewaysToggleBtn" onclick="toggleSidewaysSettings()" title="配置振荡参数">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/>
                                 <path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
@@ -10605,7 +10624,7 @@
                         </svg>
                         最高最低
                     </button>
-                    <button class="guppy-settings-btn active" id="guppySidewaysBtn" onclick="toggleGuppySideways()" title="显示/隐藏横盘标识">
+                    <button class="guppy-settings-btn active" id="guppySidewaysBtn" onclick="toggleGuppySideways()" title="显示/隐藏振荡标识">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="12" width="4" height="8" stroke="currentColor"/>
                             <line x1="5" y1="12" x2="5" y2="10"/>
@@ -10617,7 +10636,7 @@
                             <line x1="19" y1="10" x2="19" y2="8"/>
                             <line x1="19" y1="20" x2="19" y2="22"/>
                         </svg>
-                        横盘
+                        振荡
                     </button>
                     <button class="guppy-settings-btn" id="guppyMacdBtn" onclick="toggleGuppyMACD()" title="显示/隐藏MACD">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -10799,12 +10818,12 @@
                         </div>
                     </div>
 
-                    <!-- 横盘识别设置 -->
+                    <!-- 振荡识别设置 -->
                     <div class="guppy-line-section">
                         <div class="guppy-line-header">
                             <span class="guppy-line-title">
                                 <span class="guppy-line-color" style="background-color: #f59e0b;"></span>
-                                横盘识别
+                                振荡识别
                             </span>
                             <label class="checkbox-label">
                                 <input type="checkbox" id="guppySidewaysEnabled" checked>
@@ -10909,19 +10928,19 @@
         <div class="guppy-modal-overlay" id="sidewaysModalOverlay" onclick="closeSidewaysSettings()">
             <div class="guppy-modal" onclick="event.stopPropagation()">
                 <div class="guppy-modal-header">
-                    <span class="guppy-modal-title">⚙️ 横盘识别参数设置</span>
+                    <span class="guppy-modal-title">⚙️ 振荡识别参数设置</span>
                     <button class="guppy-modal-close" onclick="closeSidewaysSettings()">×</button>
                 </div>
                 <div class="guppy-modal-body">
-                    <!-- 横盘识别参数 -->
+                    <!-- 振荡识别参数 -->
                     <div class="guppy-line-section">
                         <div class="guppy-line-header">
                             <span class="guppy-line-title">
                                 <span class="guppy-line-color" style="background-color: #f59e0b;"></span>
-                                横盘识别参数
+                                振荡识别参数
                             </span>
                             <label class="checkbox-label">
-                                <input type="checkbox" id="mainSidewaysEnabled" checked>
+                                <input type="checkbox" id="mainSidewaysEnabled">
                                 <span>显示菱形</span>
                             </label>
                         </div>
@@ -14930,7 +14949,7 @@
                         </svg>
                         布林带
                     </button>
-                    <button class="guppywidth-settings-btn" id="guppywidthSidewaysBtn" onclick="toggleGuppywidthSideways()" title="显示/隐藏横盘标识">
+                    <button class="guppywidth-settings-btn" id="guppywidthSidewaysBtn" onclick="toggleGuppywidthSideways()" title="显示/隐藏振荡标识">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="3" y="12" width="4" height="8" stroke="currentColor"/>
                             <line x1="5" y1="12" x2="5" y2="10"/>
@@ -14942,7 +14961,7 @@
                             <line x1="19" y1="10" x2="19" y2="8"/>
                             <line x1="19" y1="20" x2="19" y2="22"/>
                         </svg>
-                        横盘
+                        振荡
                     </button>
                     <button class="guppywidth-settings-btn" id="guppywidthShortBtn" onclick="toggleGuppywidthShort()" title="显示/隐藏短期组分离度" style="display:none">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -15290,12 +15309,12 @@
                         </div>
                     </div>
 
-                    <!-- 横盘识别设置 -->
+                    <!-- 振荡识别设置 -->
                     <div class="guppywidth-line-section">
                         <div class="guppywidth-line-header">
                             <span class="guppywidth-line-title">
                                 <span class="guppywidth-line-color" style="background-color: #f59e0b;"></span>
-                                横盘识别
+                                振荡识别
                             </span>
                             <label class="checkbox-label">
                                 <input type="checkbox" id="guppywidthSidewaysEnabled">
@@ -17166,8 +17185,10 @@
             rsiMaLength: 14,
             shortPeriods: [3, 5, 8, 10, 12, 15],
             longPeriods: [30, 35, 40, 45, 50, 60],
-            // 横盘识别设置
+            // 振荡识别设置
             sidewaysEnabled: true,
+            // 主图K线图的振荡菱形默认关闭；副图沿用 sidewaysEnabled，不受此默认值影响
+            mainSidewaysEnabled: false,
             bbLength: 20,
             bbMult: 2.0,
             kcLength: 20,
@@ -19070,7 +19091,7 @@
                         const currentPriceGap = 60;
                         let labelX = x + currentPriceGap;
                         if (labelX + boxWidth > rightX - 5) labelX = x - boxWidth - currentPriceGap * 0.125;
-                        const labelY = y - boxHeight / 2;
+                        const labelY = y - 10; // 与平均K线一致：水平虚线对齐第一行当前价格，而非标签框中心
                         ctx.beginPath();
                         ctx.moveTo(leftX, y);
                         ctx.lineTo(labelX, y);
@@ -25643,7 +25664,7 @@
                             if (labelX + boxWidth > rightX - 5) {
                                 labelX = x - boxWidth - 5;
                             }
-                            const labelY = y - boxHeight / 2;
+                            const labelY = y - 10; // 与平均K线一致：水平虚线对齐第一行当前价格，而非标签框中心
 
                             // 绘制虚线（不穿过标签文字，只画到标签左侧）
                             ctx.beginPath();
@@ -27961,7 +27982,7 @@
                             const extendPx = 250;
                             const endX = x + extendPx;
                             let labelX = endX + 44;
-                            const labelY = y - boxHeight / 2;
+                            const labelY = y - 10; // 与平均K线一致：水平虚线对齐第一行当前价格，而非标签框中心
 
                             ctx.beginPath();
                             ctx.moveTo(leftX, y);
@@ -30178,7 +30199,7 @@
                             const extendPx = 200;
                             const endX = x + extendPx;
                             let labelX = endX + 4;
-                            const labelY = y - boxHeight / 2;
+                            const labelY = y - 10; // 与平均K线一致：水平虚线对齐第一行当前价格，而非标签框中心
 
                             ctx.beginPath();
                             ctx.moveTo(leftX, y);
@@ -32401,7 +32422,7 @@
                             const extendPx = 200;
                             const endX = x + extendPx;
                             let labelX = endX + 4;
-                            const labelY = y - boxHeight / 2;
+                            const labelY = y - 10; // 与平均K线一致：水平虚线对齐第一行当前价格，而非标签框中心
 
                             ctx.beginPath();
                             ctx.moveTo(leftX, y);
@@ -36846,7 +36867,7 @@
                         if (labelX + boxWidth > rightX - 5) {
                             labelX = x - boxWidth - 5;
                         }
-                        const labelY = y - boxHeight / 2;
+                        const labelY = y - 10; // 与平均K线一致：水平虚线对齐第一行当前价格，而非标签框中心
 
                         // 绘制虚线（不穿过标签文字，只画到标签左侧）
                         ctx.beginPath();
@@ -44631,7 +44652,7 @@
                 document.getElementById('guppyEma45').value = guppySettings.longPeriods[3];
                 document.getElementById('guppyEma50').value = guppySettings.longPeriods[4];
                 document.getElementById('guppyEma60').value = guppySettings.longPeriods[5];
-                // 横盘识别设置
+                // 振荡识别设置
                 document.getElementById('guppySidewaysEnabled').checked = guppySettings.sidewaysEnabled;
                 document.getElementById('guppyShowDiamond').checked = guppySettings.showDiamond;
                 document.getElementById('guppyBbLength').value = guppySettings.bbLength;
@@ -44664,7 +44685,7 @@
             const overlay = document.getElementById('sidewaysModalOverlay');
             if (overlay.style.display === 'none' || overlay.style.display === '') {
                 // 根据当前设置同步复选框状态
-                document.getElementById('mainSidewaysEnabled').checked = guppySettings.sidewaysEnabled;
+                document.getElementById('mainSidewaysEnabled').checked = guppySettings.mainSidewaysEnabled;
                 document.getElementById('mainShowDiamond').checked = guppySettings.showDiamond;
                 document.getElementById('mainBbLength').value = guppySettings.bbLength;
                 document.getElementById('mainBbMult').value = guppySettings.bbMult;
@@ -44686,7 +44707,8 @@
 
         // 应用主图表横盘设置
         function applySidewaysSettings() {
-            guppySettings.sidewaysEnabled = document.getElementById('mainSidewaysEnabled').checked;
+            guppySettings.mainSidewaysEnabled = document.getElementById('mainSidewaysEnabled').checked;
+            guppySettings.sidewaysEnabled = guppySettings.mainSidewaysEnabled;
             guppySettings.showDiamond = document.getElementById('mainShowDiamond').checked;
             guppySettings.bbLength = parseInt(document.getElementById('mainBbLength').value) || 20;
             guppySettings.bbMult = parseFloat(document.getElementById('mainBbMult').value) || 2.0;
@@ -44697,8 +44719,8 @@
             guppySettings.adxLength = parseInt(document.getElementById('mainAdxLength').value) || 14;
             guppySettings.adxThresh = parseFloat(document.getElementById('mainAdxThresh').value) || 20.0;
 
-            // 用户通过设置面板更改设置时，清除手动隐藏标志
-            window.sidewaysDiamondUserHidden = false;
+            // 用户通过设置面板更改设置时，恢复由设置项控制主图振荡菱形
+            window.sidewaysDiamondVisibilityOverride = null;
 
             closeSidewaysSettings();
 
@@ -44770,9 +44792,10 @@
             }
         }
 
-        // 切换横盘标识显示/隐藏
+        // 切换振荡标识显示/隐藏
         function toggleGuppySideways() {
             guppySettings.sidewaysEnabled = !guppySettings.sidewaysEnabled;
+            guppySettings.mainSidewaysEnabled = guppySettings.sidewaysEnabled;
             const btn = document.getElementById('guppySidewaysBtn');
             if (btn) {
                 btn.classList.toggle('active', guppySettings.sidewaysEnabled);
@@ -44782,20 +44805,22 @@
             if (guppyChart && guppyChart.data && guppyChart.data.datasets) {
                 // 找到横盘背景和菱形数据集
                 guppyChart.data.datasets.forEach(ds => {
-                    if (ds.label === '横盘标识' || ds.label === '横盘菱形') {
+                    if (ds.label === '振荡标识' || ds.label === '振荡菱形') {
                         ds.hidden = !guppySettings.sidewaysEnabled;
                     }
                 });
                 guppyChart.update('none');
             }
 
-            // 同时更新主图表的横盘菱形显示（保持用户手动设置的可见性）
+            // 同时更新主图表的振荡菱形显示（图例的显式选择优先）
             if (typeof chart !== 'undefined' && chart && chart.data && chart.data.datasets) {
                 chart.data.datasets.forEach(ds => {
-                    if (ds.label === '横盘菱形') {
-                        if (!window.sidewaysDiamondUserHidden) {
-                            ds.hidden = !guppySettings.sidewaysEnabled || !guppySettings.showDiamond;
-                        }
+                    if (ds.label === '振荡菱形') {
+                        const hasManualVisibility = typeof window.sidewaysDiamondVisibilityOverride === 'boolean';
+                        const shouldShow = hasManualVisibility
+                            ? window.sidewaysDiamondVisibilityOverride
+                            : (guppySettings.mainSidewaysEnabled && guppySettings.showDiamond);
+                        ds.hidden = !shouldShow;
                     }
                 });
                 chart.update('none');
@@ -45260,8 +45285,9 @@
                 parseInt(document.getElementById('guppyEma60').value) || 60
             ];
 
-            // 横盘识别参数
+            // 振荡识别参数
             guppySettings.sidewaysEnabled = document.getElementById('guppySidewaysEnabled').checked;
+            guppySettings.mainSidewaysEnabled = guppySettings.sidewaysEnabled;
             guppySettings.showDiamond = document.getElementById('guppyShowDiamond').checked;
             guppySettings.bbLength = parseInt(document.getElementById('guppyBbLength').value) || 20;
             guppySettings.bbMult = parseFloat(document.getElementById('guppyBbMult').value) || 2.0;
@@ -48724,8 +48750,8 @@
             const colors = getThemeColors();
             const theme = document.body.getAttribute('data-theme') || 'dark';
 
-            // 初始化横盘菱形用户手动隐藏标志（渲染新图表时重置）
-            window.sidewaysDiamondUserHidden = false;
+            // 主图振荡菱形的图例手动可见性：null=跟随设置，true/false=用户显式选择
+            window.sidewaysDiamondVisibilityOverride = null;
 
             // 获取涨跌颜色
             const upColor = getComputedStyle(document.body).getPropertyValue('--up-color').trim() || '#ff0000';
@@ -48816,7 +48842,7 @@
             // 保存到全局变量
             window.macdData = macdData;
 
-            // 计算横盘识别数据（用于主图表菱形标记）
+            // 计算振荡识别数据（用于主图表菱形标记）
             const sidewaysData = calculateSidewaysMarket(data, guppySettings);
 
             // 保存ADX数据到全局变量，供tooltip使用
@@ -49145,10 +49171,10 @@
                                     }
                                 }
                             },
-                            // 横盘菱形标记
+                            // 振荡菱形标记
                             {
                                 type: 'scatter',
-                                label: '横盘菱形',
+                                label: '振荡菱形',
                                 data: sidewaysData.sqzOn.map((sqz, i) => sqz && guppySettings.showDiamond ? {
                                     x: data[i].timestamp,
                                     y: data[i].high * 1.002
@@ -49159,7 +49185,7 @@
                                 pointRadius: 6,
                                 yAxisID: 'y',
                                 order: 0,
-                                hidden: true  // 默认隐藏，点击图例可显示
+                                hidden: !guppySettings.mainSidewaysEnabled || !guppySettings.showDiamond  // 主图默认关闭，点击图例可显示
                             }
                         ]
                     },
@@ -49201,11 +49227,19 @@
                                     color: colors.textColor,
                                     usePointStyle: true,
                                     pointStyle: 'circle',
+                                    generateLabels: function(chart) {
+                                        const items = Chart.defaults.plugins.legend.labels.generateLabels(chart);
+                                        // 最高价数据集对应的图例同时代表最高、最低两组价格标记。
+                                        items.forEach(item => {
+                                            if (item.text === '最高价') item.text = '最高最低';
+                                        });
+                                        return items;
+                                    },
                                     filter: function(item) {
-                                        // 过滤掉内部线条，只显示主图例
-                                        const hiddenLabels = ['K线', 'EMA5', 'EMA20', 'SQZ Zero', 'Signal', 'MACD Histogram', 'MACD Zero'];
-                                        // 均线图模式下隐藏横盘菱形图例
-                                        if (hideKLine && item.text === '横盘菱形') {
+                                        // 过滤掉内部线条，只显示主图例；最低价并入“最高最低”开关。
+                                        const hiddenLabels = ['K线', 'EMA5', 'EMA20', '最低价', 'SQZ Zero', 'Signal', 'MACD Histogram', 'MACD Zero'];
+                                        // 均线图模式下隐藏振荡菱形图例
+                                        if (hideKLine && item.text === '振荡菱形') {
                                             return false;
                                         }
                                         return !hiddenLabels.includes(item.text);
@@ -49274,6 +49308,15 @@
                                                 ci.update('none');
                                             }
                                         }
+                                    } else if (label === '最高价') {
+                                        // “最高最低”图例同时控制最高价与最低价两组标记。
+                                        const isVisible = ci.isDatasetVisible(index);
+                                        const lowestIndex = ci.data.datasets.findIndex(ds => ds.label === '最低价');
+                                        ci.setDatasetVisibility(index, !isVisible);
+                                        if (lowestIndex !== -1) {
+                                            ci.setDatasetVisibility(lowestIndex, !isVisible);
+                                        }
+                                        ci.update('none');
                                     } else if (label === 'EMA5' || label === 'EMA20') {
                                         // EMA5/EMA20 图例点击 - 同步控制两条线
                                         const isVisible = ci.isDatasetVisible(index);
@@ -49295,19 +49338,22 @@
                                         // 默认行为 - 使用Chart.js内置的图例点击处理
                                         Chart.defaults.plugins.legend.onClick.call(this, e, legendItem, legend);
 
-                                        // 均线图模式下，确保横盘菱形保持隐藏
+                                        // 均线图模式下，确保振荡菱形保持隐藏
                                         if (hideKLine) {
-                                            const sidewaysDiamondIndex = ci.data.datasets.findIndex(ds => ds.label === '横盘菱形');
+                                            const sidewaysDiamondIndex = ci.data.datasets.findIndex(ds => ds.label === '振荡菱形');
                                             if (sidewaysDiamondIndex !== -1) {
                                                 ci.setDatasetVisibility(sidewaysDiamondIndex, false);
                                                 ci.update('none');
                                             }
                                         }
 
-                                        // 横盘菱形被用户手动切换时，记录状态
-                                        if (label === '横盘菱形') {
-                                            const isHidden = !ci.isDatasetVisible(index);
-                                            window.sidewaysDiamondUserHidden = isHidden;
+                                        // 振荡菱形由图例手动切换后，显式保存目标状态；
+                                        // 后续定时刷新必须沿用该状态，不能再被全局开关立即覆盖。
+                                        if (label === '振荡菱形') {
+                                            const isVisible = ci.isDatasetVisible(index) && !hideKLine;
+                                            window.sidewaysDiamondVisibilityOverride = isVisible;
+                                            ci.setDatasetVisibility(index, isVisible);
+                                            ci.update('none');
                                         }
                                     }
                                 }
@@ -49523,10 +49569,8 @@
                             // 使用 chart.legend.legendItems 来检测图例状态
                             if (chart.legend && chart.legend.legendItems) {
                                 chart.legend.legendItems.forEach((item) => {
-                                    if (item.text === '最高价') {
+                                    if (item.text === '最高最低') {
                                         showHighest = item.hidden !== true;
-                                    }
-                                    if (item.text === '最低价') {
                                         showLowest = item.hidden !== true;
                                     }
                                     if (item.text === '当前价') {
@@ -52984,7 +53028,7 @@
             ema200Width: 1,
             fastPeriods: [3, 6, 9, 12, 15, 18, 21],
             slowPeriods: [24, 27, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60, 63, 66],
-            // 横盘识别设置
+            // 振荡识别设置
             sidewaysEnabled: false,
             bbLength: 20,
             bbMult: 2.0,
@@ -52995,7 +53039,7 @@
             adxLength: 14,
             adxThresh: 20.0,
             showDiamond: true,
-            // 布林带设置（叠加在价格上的上/中/下轨通道，与横盘识别的bbLength/bbMult无关）
+            // 布林带设置（叠加在价格上的上/中/下轨通道，与振荡识别的bbLength/bbMult无关）
             bollEnabled: false,
             bollPeriod: 30,
             bollDeviation: 2.0,
@@ -53046,7 +53090,7 @@
                 document.getElementById('guppywidthSMAUpColor').value = guppywidthSettings.smaUpColor || '#0000FF';
                 document.getElementById('guppywidthSMADownColor').value = guppywidthSettings.smaDownColor || '#FFA500';
                 document.getElementById('guppywidthSMAFillOpacity').value = guppywidthSettings.smaFillOpacity || 30;
-                // 横盘识别设置
+                // 振荡识别设置
                 document.getElementById('guppywidthSidewaysEnabled').checked = guppywidthSettings.sidewaysEnabled;
                 document.getElementById('guppywidthShowDiamond').checked = guppywidthSettings.showDiamond;
                 document.getElementById('guppywidthBbLength').value = guppywidthSettings.bbLength;
@@ -53235,7 +53279,7 @@
             }
         }
 
-        // 切换横盘标识显示/隐藏
+        // 切换振荡标识显示/隐藏
         function toggleGuppywidthSideways() {
             guppywidthSettings.sidewaysEnabled = !guppywidthSettings.sidewaysEnabled;
             const btn = document.getElementById('guppywidthSidewaysBtn');
@@ -53245,7 +53289,7 @@
 
             if (guppywidthChart && guppywidthChart.data && guppywidthChart.data.datasets) {
                 guppywidthChart.data.datasets.forEach(ds => {
-                    if (ds.label === '横盘标识' || ds.label === '横盘菱形') {
+                    if (ds.label === '振荡标识' || ds.label === '振荡菱形') {
                         ds.hidden = !guppywidthSettings.sidewaysEnabled;
                     }
                 });
@@ -53602,7 +53646,7 @@
                 guppywidthChart.update('none');
             }
 
-            // 横盘识别参数
+            // 振荡识别参数
             guppywidthSettings.sidewaysEnabled = document.getElementById('guppywidthSidewaysEnabled').checked;
             guppywidthSettings.showDiamond = document.getElementById('guppywidthShowDiamond').checked;
             guppywidthSettings.bbLength = parseInt(document.getElementById('guppywidthBbLength').value) || 20;
@@ -54161,7 +54205,7 @@
             return result;
         }
 
-        // ========== 横盘识别指标计算函数 ==========
+        // ========== 振荡识别指标计算函数 ==========
         // 计算SMA（简单移动平均线）
         function calculateSMASideways(data, period) {
             const sma = [];
@@ -54309,7 +54353,7 @@
             return { plusDI, minusDI, adx };
         }
 
-        // 计算横盘标识数据
+        // 计算振荡标识数据
         function calculateSidewaysMarket(klines, settings) {
             const { bbLength, bbMult, kcLength, kcMult, aoFast, aoSlow, adxLength, adxThresh } = settings;
 
@@ -54387,9 +54431,9 @@
                 marketState: sqzOn.map((sqz, i) => {
                     if (sqz) {
                         if (sqzBars[i] >= 10) {
-                            return adx[i] < (adxThresh || 20) ? '强横盘整理' : '横盘(趋势弱)';
+                            return adx[i] < (adxThresh || 20) ? '强振荡整理' : '振荡(趋势弱)';
                         }
-                        return '横盘蓄势';
+                        return '振荡蓄势';
                     }
                     return ao[i] > 0 ? '上升趋势' : '下降趋势';
                 })
@@ -54511,7 +54555,7 @@
                 if (labelX + boxWidth > xAxis.right - 5) {
                     labelX = x - boxWidth - 5;
                 }
-                const labelY = y - boxHeight / 2;
+                const labelY = y - 10; // 与平均K线一致：水平虚线对齐第一行当前价格，而非标签框中心
 
                 ctx.fillStyle = currentTheme === 'dark' ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.9)';
                 ctx.fillRect(labelX, labelY, boxWidth, boxHeight);
@@ -54757,10 +54801,10 @@
                 hidden: !guppySettings.candlestickEnabled
             });
 
-            // 计算横盘识别指标
+            // 计算振荡识别指标
             const sidewaysData = calculateSidewaysMarket(displayKlines, guppySettings);
 
-            // 横盘菱形标记（与Pine Script行为一致：sqz_on时显示，结束时立即消失）
+            // 振荡菱形标记（与Pine Script行为一致：sqz_on时显示，结束时立即消失）
             const diamondData = sidewaysData.sqzOn.map((sqz, i) => {
                 const timestamp = displayKlines[i].timestamp;
                 const isCurrentSqz = sqz && guppySettings.showDiamond;
@@ -54772,7 +54816,7 @@
 
             allDatasets.push({
                 type: 'scatter',
-                label: '横盘菱形',
+                label: '振荡菱形',
                 data: diamondData,
                 backgroundColor: 'rgba(255, 165, 0, 0.8)',
                 borderColor: 'rgba(255, 165, 0, 1)',
@@ -55664,7 +55708,7 @@
                 if (labelX + boxWidth > xAxis.right - 5) {
                     labelX = x - boxWidth - 5;
                 }
-                const labelY = y - boxHeight / 2;
+                const labelY = y - 10; // 与平均K线一致：水平虚线对齐第一行当前价格，而非标签框中心
 
                 ctx.fillStyle = currentTheme === 'dark' ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.9)';
                 ctx.fillRect(labelX, labelY, boxWidth, boxHeight);
@@ -56037,11 +56081,11 @@
                 hidden: !guppywidthSettings.candlestickEnabled
             });
 
-            // 计算横盘识别指标
+            // 计算振荡识别指标
             const sidewaysData = calculateSidewaysMarket(displayKlines, guppywidthSettings);
             window.guppywidthSidewaysData = sidewaysData;
 
-            // 横盘菱形标记（与Pine Script行为一致：sqz_on时显示，结束时立即消失）
+            // 振荡菱形标记（与Pine Script行为一致：sqz_on时显示，结束时立即消失）
             const diamondData = sidewaysData.sqzOn.map((sqz, i) => {
                 const timestamp = displayKlines[i].timestamp;
                 const isCurrentSqz = sqz && guppywidthSettings.showDiamond;
@@ -56053,7 +56097,7 @@
 
             allDatasets.push({
                 type: 'scatter',
-                label: '横盘菱形',
+                label: '振荡菱形',
                 data: diamondData,
                 backgroundColor: 'rgba(255, 165, 0, 0.8)',
                 borderColor: 'rgba(255, 165, 0, 1)',
@@ -58054,7 +58098,7 @@
                 }
             }
 
-            // 更新横盘识别数据（用于主图表菱形标记）
+            // 更新振荡识别数据（用于主图表菱形标记）
             const sidewaysData = calculateSidewaysMarket(klines, guppySettings);
 
             // 同步到全局变量：tooltip 用 dataIndex 直接索引 adx 数组，
@@ -58062,7 +58106,7 @@
             // 主图数据集不一致，越靠右（越新的K线）越取不到值而显示「ADX: --」
             window.sidewaysData = sidewaysData;
 
-            // 横盘菱形标记（与Pine Script行为一致：sqz_on时显示，结束时立即消失）
+            // 振荡菱形标记（与Pine Script行为一致：sqz_on时显示，结束时立即消失）
             const diamondData = sidewaysData.sqzOn.map((sqz, i) => {
                 const timestamp = klines[i].timestamp;
                 const isCurrentSqz = sqz && guppySettings.showDiamond;
@@ -58072,15 +58116,24 @@
                 } : null;
             }).filter(d => d !== null);
 
-            // 更新横盘菱形标记数据集
-            const sidewaysDiamondIndex = chart.data.datasets.findIndex(ds => ds.label === '横盘菱形');
+            // 更新振荡菱形标记数据集
+            const sidewaysDiamondIndex = chart.data.datasets.findIndex(ds => ds.label === '振荡菱形');
             if (sidewaysDiamondIndex !== -1) {
                 chart.data.datasets[sidewaysDiamondIndex].data = diamondData;
-                // 保持用户手动设置的可见性状态，不强制覆盖
-                // 默认状态下（初始隐藏）不自动开启，只在已显示状态下同步设置
-                if (chart.isDatasetVisible(sidewaysDiamondIndex) && !window.sidewaysDiamondUserHidden) {
-                    const isLineMode = chartType === 'line';
-                    chart.setDatasetVisibility(sidewaysDiamondIndex, !isLineMode && guppySettings.sidewaysEnabled && guppySettings.showDiamond);
+                const isLineMode = chartType === 'line';
+                const hasManualVisibility = typeof window.sidewaysDiamondVisibilityOverride === 'boolean';
+                if (hasManualVisibility) {
+                    // 用户在图例中显式开启/关闭后，刷新数据时保持该选择。
+                    chart.setDatasetVisibility(
+                        sidewaysDiamondIndex,
+                        !isLineMode && window.sidewaysDiamondVisibilityOverride
+                    );
+                } else if (chart.isDatasetVisible(sidewaysDiamondIndex)) {
+                    // 未手动操作过图例时，才跟随振荡识别设置。
+                    chart.setDatasetVisibility(
+                        sidewaysDiamondIndex,
+                        !isLineMode && guppySettings.mainSidewaysEnabled && guppySettings.showDiamond
+                    );
                 }
             }
 
@@ -61307,6 +61360,50 @@
             } else {
                 adjustTooltipPosition();
             }
+        })();
+    </script>
+    <script>
+        // 页眉自动隐藏：仅在页面顶端、鼠标进入顶部感应区、页眉悬停或持有焦点时显示。
+        (() => {
+            const header = document.querySelector('.header');
+            if (!header) return;
+
+            let pointerNearTop = false;
+            let updateFrame = 0;
+
+            const updateHeaderVisibility = () => {
+                updateFrame = 0;
+                const atPageTop = window.scrollY <= 0;
+                const hovered = header.matches(':hover');
+                const focused = header.contains(document.activeElement);
+                const shouldShow = atPageTop || pointerNearTop || hovered || focused;
+
+                header.classList.toggle('header-auto-hidden', !shouldShow);
+                header.setAttribute('aria-hidden', shouldShow ? 'false' : 'true');
+            };
+
+            const scheduleUpdate = () => {
+                if (!updateFrame) updateFrame = requestAnimationFrame(updateHeaderVisibility);
+            };
+
+            document.addEventListener('mousemove', (event) => {
+                // 感应高度实时读取，兼容窄屏下页眉换行后高度变化。
+                const triggerHeight = header.offsetHeight / 2;
+                pointerNearTop = event.clientY >= 0 && event.clientY <= triggerHeight;
+                scheduleUpdate();
+            }, { passive: true });
+
+            document.documentElement.addEventListener('mouseleave', () => {
+                pointerNearTop = false;
+                scheduleUpdate();
+            });
+            header.addEventListener('focusin', scheduleUpdate);
+            header.addEventListener('focusout', () => setTimeout(scheduleUpdate, 0));
+            window.addEventListener('scroll', scheduleUpdate, { passive: true });
+            window.addEventListener('resize', scheduleUpdate, { passive: true });
+            window.addEventListener('pageshow', scheduleUpdate);
+
+            updateHeaderVisibility();
         })();
     </script>
     <script>
