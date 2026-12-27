@@ -18429,6 +18429,17 @@
             return { nearUp, nearDn, meetX: null, meetY: null, meetN: null };
         }
 
+        const meridianMeetPriceFormatter = new Intl.NumberFormat('en-US', {
+            useGrouping: false,
+            minimumSignificantDigits: 6,
+            maximumSignificantDigits: 6
+        });
+
+        function formatMeridianMeetPrice(price) {
+            const value = Number(price);
+            return Number.isFinite(value) ? meridianMeetPriceFormatter.format(value) : '-';
+        }
+
         function getMeridianCurrentRecommendation() {
             const state = meridianTrendState;
             if (!state) return { key: 'thin', text: '等待指标数据' };
@@ -18717,11 +18728,11 @@
 
                 const lineWord = (t, price) => t ? `${t.touches}次触碰 · 现价 ${formatPrice(price)}` : '当前无';
                 const rows = [
-                    { label: '上升线', value: lineWord(nearUp, upPrice), color: meridianSettings.cUpIn },
-                    { label: '下降线', value: lineWord(nearDn, dnPrice), color: meridianSettings.cDnIn }
+                    { label: '下降线', value: lineWord(nearDn, dnPrice), color: meridianSettings.cDnIn },
+                    { label: '上升线', value: lineWord(nearUp, upPrice), color: meridianSettings.cUpIn }
                 ];
                 if (meetInfo?.meetX !== null && meetInfo?.meetX !== undefined) {
-                    rows.push({ label: '两线交汇', value: `${meetInfo.meetN}根K线后`, color: meridianSettings.cMeetIn });
+                    rows.push({ label: '两线交汇', value: `${meetInfo.meetN}根K线后（${formatMeridianMeetPrice(meetInfo.meetY)}）`, color: meridianSettings.cMeetIn });
                 }
                 const recOk = state.book.heldAll >= 5;
                 rows.push({ label: '破位成立率', value: recOk ? `${state.book.heldYes} / ${state.book.heldAll}` : '图表数据尚不足', color: panelNeutralColor });
@@ -19046,7 +19057,8 @@
                         if (meridianSettings.labelsIn) {
                             ctx.textAlign = 'left';
                             ctx.font = '11px Arial, "Microsoft YaHei", sans-serif';
-                            ctx.fillText(`两线交汇  ${meetInfo.meetN}根K线后`, mx + 8, my - 8);
+                            const meetPriceText = formatMeridianMeetPrice(meetInfo.meetY);
+                            ctx.fillText(`两线交汇  ${meetInfo.meetN}根K线后（${meetPriceText}）`, mx + 8, my);
                         }
                     }
                     ctx.restore();
