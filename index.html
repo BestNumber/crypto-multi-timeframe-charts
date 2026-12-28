@@ -15907,6 +15907,167 @@
             }
         }
 
+        const DYNAMIC_KLINE_LOOKBACK = 192;
+        // 用整次拖动的累计位移识别操作意图，忽略不足3像素的鼠标或触摸抖动。
+        const KLINE_PAN_DIRECTION_THRESHOLD_PX = 3;
+
+        // 所有图表共用同一帧渲染队列：update优先于draw，同一帧内同一图表最多渲染一次。
+        // 避免拖动、实时价格、鼠标价格和倒计时分别清空Canvas而造成闪烁。
+        const sharedChartRenderStates = new WeakMap();
+        function scheduleChartRender(chartInstance, mode = 'draw') {
+            if (!chartInstance || !chartInstance.canvas || !chartInstance.ctx) return;
+            let state = sharedChartRenderStates.get(chartInstance);
+            if (!state) {
+                state = { rafId: null, needsUpdate: false };
+                sharedChartRenderStates.set(chartInstance, state);
+            }
+            if (mode === 'update') state.needsUpdate = true;
+            if (state.rafId !== null) return;
+
+            state.rafId = requestAnimationFrame(() => {
+                state.rafId = null;
+                if (!chartInstance.canvas || !chartInstance.ctx || !chartInstance.canvas.isConnected) return;
+                const needsUpdate = state.needsUpdate;
+                state.needsUpdate = false;
+                if (needsUpdate) chartInstance.update('none');
+                else chartInstance.draw();
+            });
+        }
+
+        // 每次按下都重新识别方向；一旦本次拖动出现明确的Y向位移，锁定到松开为止。
+        function resetKlinePanDirectionLock(event) {
+            const canvas = event.target?.closest?.('canvas');
+            if (canvas) canvas._klineVerticalPanLocked = false;
+        }
+        document.addEventListener('mousedown', resetKlinePanDirectionLock, true);
+        document.addEventListener('touchstart', resetKlinePanDirectionLock, { capture: true, passive: true });
+
+        // 各K线图表共用动态Y轴配置；Key Levels保留其独立实现。
+        function getDynamicKlineYConfig(chartInstance) {
+            const canvasId = chartInstance?.canvas?.id;
+            let data = null;
+            let percentMode = false;
+            let paddingRatio = 0.1;
+            let syncY2 = false;
+
+            switch (canvasId) {
+                case 'mainChart':
+                    data = klineData;
+                    percentMode = mainPercentScaleMode;
+                    paddingRatio = MAIN_KLINE_Y_PADDING_RATIO;
+                    break;
+                case 'meridianChart': data = meridianKlineData; percentMode = meridianSettings.percentScaleMode; break;
+                case 'haikinashiChart': data = haikinashiKlineData; percentMode = haikinashiSettings.percentScaleMode; break;
+                case 'pivotChart': data = pivotKlineData; percentMode = pivotSettings.percentScaleMode; break;
+                case 'vrsiChart': data = vrsiKlineData; percentMode = vrsiSettings.percentScaleMode; break;
+                case 'bbChart': data = bbKlineData; percentMode = bbSettings.percentScaleMode; break;
+                case 'dcChart': data = dcKlineData; percentMode = dcSettings.percentScaleMode; break;
+                case 'volprofileChart': data = volprofileKlineData; percentMode = volprofileSettings.percentScaleMode; break;
+                case 'supplydemandChart': data = supplydemandKlineData; percentMode = supplydemandSettings.percentScaleMode; break;
+                case 'fibonacciChart': data = fibonacciKlineData; percentMode = fibonacciSettings.percentScaleMode; break;
+                case 'ibautoChart': data = ibautoKlineData; percentMode = ibautoSettings.percentScaleMode; break;
+                case 'guppywidthChart': data = guppywidthKlineData; percentMode = guppywidthSettings.percentScaleMode; break;
+                case 'guppyMMAChart':
+                    data = guppyKlineData;
+                    percentMode = guppySettings.percentScaleMode;
+                    syncY2 = true;
+                    break;
+                default: return null;
+            }
+            return { data, percentMode, paddingRatio, syncY2 };
+        }
+
+        // 以最右侧可见K线为终点，向前取最多192根。
+        function getDynamicRollingKlineData(data, rightEdge) {
+            if (!Array.isArray(data) || data.length === 0) return [];
+            const edge = Number(rightEdge);
+            if (!Number.isFinite(edge)) return [];
+
+            let low = 0;
+            let high = data.length;
+            while (low < high) {
+                const mid = (low + high) >> 1;
+                const k = data[mid];
+                const t = Number(k.t ?? k.time ?? k.timestamp);
+                if (Number.isFinite(t) && t <= edge) low = mid + 1;
+                else high = mid;
+            }
+            const lastVisibleIndex = low - 1;
+            if (lastVisibleIndex < 0) return [];
+            return data.slice(Math.max(0, lastVisibleIndex - DYNAMIC_KLINE_LOOKBACK + 1), lastVisibleIndex + 1);
+        }
+
+        // 将本次拖动的纵向位移换算为相对于拖动起始范围的比例，便于叠加到新的动态范围。
+        function getKlineYPanOffsetRatio(yScale, startYMin, startYMax) {
+            const startMin = Number(startYMin);
+            const startRange = Number(startYMax) - startMin;
+            const currentMin = Number(yScale?.options?.min);
+            if (!Number.isFinite(startMin) || !Number.isFinite(startRange) || startRange === 0 || !Number.isFinite(currentMin)) return 0;
+            return (currentMin - startMin) / startRange;
+        }
+
+        // 只调整K线价格轴，不覆盖MACD、MFI、成交量等独立指标轴。
+        function applyDynamicKlineYScale(chartInstance, rightEdge, panOffsetRatio = 0) {
+            const config = getDynamicKlineYConfig(chartInstance);
+            const yScale = chartInstance?.scales?.y;
+            if (!config || config.percentMode || !yScale) return false;
+            const xScale = chartInstance.scales.x;
+            const rollingData = getDynamicRollingKlineData(config.data, rightEdge ?? xScale?.options?.max ?? xScale?.max);
+            if (rollingData.length === 0) return false;
+
+            let minPrice = Infinity;
+            let maxPrice = -Infinity;
+            rollingData.forEach(k => {
+                const values = [k.l ?? k.low, k.h ?? k.high, k.o ?? k.open, k.c ?? k.close];
+                values.forEach(value => {
+                    const price = Number(value);
+                    if (!Number.isFinite(price)) return;
+                    minPrice = Math.min(minPrice, price);
+                    maxPrice = Math.max(maxPrice, price);
+                });
+            });
+            if (minPrice === Infinity || maxPrice === -Infinity) return false;
+
+            const padding = (maxPrice - minPrice) * config.paddingRatio;
+            const baseMin = minPrice - padding;
+            const baseMax = maxPrice + padding;
+            const ratio = Number(panOffsetRatio);
+            const manualOffset = Number.isFinite(ratio) ? (baseMax - baseMin) * ratio : 0;
+            const min = baseMin + manualOffset;
+            const max = baseMax + manualOffset;
+            yScale.options.min = min;
+            yScale.options.max = max;
+            if (config.syncY2 && chartInstance.scales.y2) {
+                chartInstance.scales.y2.options.min = min;
+                chartInstance.scales.y2.options.max = max;
+            }
+            return true;
+        }
+
+        function isPureHorizontalKlinePan(chartInstance, xScale, startXMin, startXMax, deltaX, deltaY) {
+            const horizontalDelta = Number(deltaX);
+            const verticalDelta = Number(deltaY);
+            if (!Number.isFinite(horizontalDelta) || !Number.isFinite(verticalDelta)) return false;
+
+            const absX = Math.abs(horizontalDelta);
+            const absY = Math.abs(verticalDelta);
+            const canvas = chartInstance?.canvas;
+            // 只有Y向占主导且已有明确位移时才锁定，避免横向拖动中的轻微上下抖动误关闭动态Y轴。
+            const hasVerticalIntent = Math.max(absX, absY) >= 6 && absY >= KLINE_PAN_DIRECTION_THRESHOLD_PX && absY > absX;
+            if (hasVerticalIntent && canvas) canvas._klineVerticalPanLocked = true;
+            // 一旦识别出Y向主导操作，本次拖动内即使回到起点附近或斜向移动，也不再自动重算Y轴。
+            if (canvas?._klineVerticalPanLocked) return false;
+            if (!xScale || (xScale.options.min === startXMin && xScale.options.max === startXMax)) return false;
+            // 横向占主导时持续动态适配Y轴，允许存在不大于X位移的纵向抖动。
+            return absX >= KLINE_PAN_DIRECTION_THRESHOLD_PX && absX >= absY;
+        }
+
+        function applyDynamicKlineYScaleOnHorizontalPan(chartInstance, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY) {
+            if (!isPureHorizontalKlinePan(chartInstance, xScale, startXMin, startXMax, deltaX, deltaY)) return false;
+            const panOffsetRatio = getKlineYPanOffsetRatio(yScale, startYMin, startYMax);
+            return applyDynamicKlineYScale(chartInstance, xScale.options.max, panOffsetRatio);
+        }
+
         // 退出比例缩放时只恢复Y轴：原重置函数可能包含X轴重置和末根K线对齐，
         // 因此在同一同步流程结束后还原进入函数前的实际X轴视野，避免画面跳动。
         function resetChartZoomPreservingX(chartInstance, resetZoom) {
@@ -15924,6 +16085,7 @@
             if (!restoredXScale) return;
             restoredXScale.options.min = currentXMin;
             restoredXScale.options.max = currentXMax;
+            applyDynamicKlineYScale(chartInstance, currentXMax);
             chartInstance.update('none');
         }
 
@@ -15937,11 +16099,7 @@
         }
 
         function requestSharedMousePriceDraw(chart, state) {
-            if (state.raf !== null) return;
-            state.raf = requestAnimationFrame(() => {
-                state.raf = null;
-                chart.draw();
-            });
+            scheduleChartRender(chart, 'draw');
         }
 
         const sharedMousePricePlugin = {
@@ -16062,6 +16220,7 @@
         // 主图Y轴范围扩展系数：与容器高度提升比例一致（650→715px），
         // 用于在加高图表后按比例放宽价格区间，保持K线的像素密度不变
         const MAIN_Y_RANGE_SCALE = 1.1;
+        const MAIN_KLINE_Y_PADDING_RATIO = 0.15;  // 主K线默认/重置：以上下各15%留白
 
         // External Tooltip Handler - 自定义HTML tooltip，支持"平均"行深海蓝高亮
         const getOrCreateTooltip = (chart) => {
@@ -17733,7 +17892,13 @@
             return { symbol, interval, dataKey: `${symbol}_${interval}` };
         }
 
+        function isMeridianPanActive() {
+            return Boolean(meridianChart?.canvas?._meridianPanActive);
+        }
+
         function scheduleMeridianBreakSampleCheck(delay = 0) {
+            // 平移期间不启动破位样本补载，松开后由平移结束处理器重新调度。
+            if (isMeridianPanActive()) return;
             if (meridianSampleAutoLoadRunning) {
                 // 历史追加会触发再次计算；合并为当前任务结束后的最后一次检查。
                 meridianSampleAutoLoadQueued = true;
@@ -17747,10 +17912,10 @@
         }
 
         async function ensureMeridianBreakSample() {
-            if (meridianSampleAutoLoadRunning) return;
+            if (meridianSampleAutoLoadRunning || isMeridianPanActive()) return;
             meridianSampleAutoLoadRunning = true;
             try {
-                while (meridianSettings.trendlineEnabled && meridianSettings.showPanel) {
+                while (meridianSettings.trendlineEnabled && meridianSettings.showPanel && !isMeridianPanActive()) {
                     const trendState = meridianTrendState;
                     const data = meridianKlineData || [];
                     if (!trendState || !data.length) break;
@@ -17793,12 +17958,13 @@
                     const currentContext = getMeridianBreakSampleContext();
                     if (currentContext.dataKey !== context.dataKey || historyState.dataKey !== context.dataKey) break;
                     // 历史数据只参与计算，不改变用户正在观察的X/Y可视区间。
-                    if (viewAtStart && meridianChart === chartAtStart) {
+                    // 如果等待请求期间用户开始平移，绝不能用请求前的旧视口覆盖当前拖动位置。
+                    if (viewAtStart && meridianChart === chartAtStart && !isMeridianPanActive()) {
                         chartAtStart.options.scales.x.min = viewAtStart.xMin;
                         chartAtStart.options.scales.x.max = viewAtStart.xMax;
                         chartAtStart.options.scales.y.min = viewAtStart.yMin;
                         chartAtStart.options.scales.y.max = viewAtStart.yMax;
-                        chartAtStart.update('none');
+                        scheduleChartRender(chartAtStart, 'update');
                     }
                     if (!meridianTrendState || meridianTrendState.book.heldAll >= MERIDIAN_MIN_BREAK_SAMPLE) break;
                     if (historyState.exhausted || (meridianKlineData || []).length >= MERIDIAN_MAX_AUTO_KLINES) break;
@@ -17872,7 +18038,7 @@
                 calculateKeyLevelsData();
                 keylevelsChart.data.datasets = buildKeyLevelsDatasets();
                 keylevelsChart.update('none');
-                keylevelsChart.draw();
+                scheduleChartRender(keylevelsChart, 'draw');
             }
         });
 
@@ -18801,6 +18967,32 @@
                 ctx.restore();
             }
 
+            // 数据按时间升序排列。只遍历可视区间及左右各一个补间点，避免历史补载后每帧绘制数千个屏外图元。
+            function getMeridianVisibleIndexRange(chart, data) {
+                const length = data?.length || 0;
+                if (!length) return { start: 0, end: -1 };
+                const xScale = chart.scales.x;
+                const scaleMin = Number(xScale?.min);
+                const scaleMax = Number(xScale?.max);
+                if (!Number.isFinite(scaleMin) || !Number.isFinite(scaleMax)) return { start: 0, end: length - 1 };
+                const minTime = Math.min(scaleMin, scaleMax);
+                const maxTime = Math.max(scaleMin, scaleMax);
+                const lowerBound = value => {
+                    let low = 0;
+                    let high = length;
+                    while (low < high) {
+                        const mid = (low + high) >> 1;
+                        if (Number(data[mid]?.x) < value) low = mid + 1;
+                        else high = mid;
+                    }
+                    return low;
+                };
+                return {
+                    start: Math.max(0, lowerBound(minTime) - 1),
+                    end: Math.min(length - 1, lowerBound(maxTime))
+                };
+            }
+
             const meridianTrendlinePlugin = {
                 id: 'meridianTrendlines',
                 beforeDatasetsDraw(chart) {
@@ -18886,7 +19078,8 @@
                         const meta = dsIndex >= 0 ? chart.getDatasetMeta(dsIndex) : null;
                         const background = getComputedStyle(document.body).getPropertyValue('--bg-secondary').trim() || '#0a0a0a';
                         const points = chart.data.datasets[dsIndex]?.data || [];
-                        for (let q = 0; q < points.length; q++) {
+                        const visibleRange = getMeridianVisibleIndexRange(chart, points);
+                        for (let q = visibleRange.start; q <= visibleRange.end; q++) {
                             const shade = state.candleShades[q];
                             const raw = points[q];
                             const el = meta?.data?.[q];
@@ -19234,7 +19427,8 @@
                     const __smaFillOpacity = (meridianSettings.smaFillOpacity || 30) / 100;
 
                     ctx.save();
-                    for (let i = 0; i < sma20Ds.length - 1; i++) {
+                    const visibleRange = getMeridianVisibleIndexRange(chart, sma20Ds);
+                    for (let i = visibleRange.start; i < visibleRange.end; i++) {
                         const s0 = sma20Ds[i].y;
                         const s1 = sma20Ds[i + 1].y;
                         const e0 = ema50Ds[i].y;
@@ -19363,7 +19557,8 @@
                     const __emaFillOpacity = (meridianSettings.emaFillOpacity || 45) / 100;
 
                     ctx.save();
-                    for (let i = 0; i < ema9Ds.length - 1; i++) {
+                    const visibleRange = getMeridianVisibleIndexRange(chart, ema9Ds);
+                    for (let i = visibleRange.start; i < visibleRange.end; i++) {
                         const s0 = ema9Ds[i].y;
                         const s1 = ema9Ds[i + 1].y;
                         const e0 = ema21Ds[i].y;
@@ -19494,7 +19689,8 @@
                         ctx.lineCap = 'round';
                         ctx.lineWidth = 1;
 
-                        for (let i = 0; i < data.length - 1; i++) {
+                        const visibleRange = getMeridianVisibleIndexRange(chart, data);
+                        for (let i = visibleRange.start; i < visibleRange.end; i++) {
                             if (data[i].y === null || data[i + 1].y === null) continue;
                             const x0 = xScale.getPixelForValue(data[i].x);
                             const y0 = yScale.getPixelForValue(data[i].y);
@@ -19588,7 +19784,8 @@
                     const __macdFillOpacity = (meridianSettings.macdFillOpacity || 45) / 100;
 
                     ctx.save();
-                    for (let i = 0; i < macdDs.length - 1; i++) {
+                    const visibleRange = getMeridianVisibleIndexRange(chart, macdDs);
+                    for (let i = visibleRange.start; i < visibleRange.end; i++) {
                         const m0 = macdDs[i].y;
                         const m1 = macdDs[i + 1].y;
                         const s0 = signalDs[i].y;
@@ -20133,7 +20330,7 @@
             }
             window.meridianPriceLabelInterval = setInterval(() => {
                 if (meridianChart) {
-                    meridianChart.draw();
+                    scheduleChartRender(meridianChart, 'draw');
                 }
             }, 1000);
 
@@ -20186,6 +20383,11 @@
                 if (!meridianChart || !meridianChart.scales || !meridianChart.scales.x || !meridianChart.scales.y) return;
 
                 isPanning = true;
+                canvas._meridianPanActive = true;
+                if (meridianSampleAutoLoadTimer) {
+                    clearTimeout(meridianSampleAutoLoadTimer);
+                    meridianSampleAutoLoadTimer = null;
+                }
                 startX = e.clientX;
                 startY = e.clientY;
                 startXMin = meridianChart.scales.x.min;
@@ -20228,7 +20430,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                meridianChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(meridianChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(meridianChart, 'update');
                 maybeLoadSubchartHistory('meridian');
                 e.preventDefault();
             };
@@ -20236,12 +20439,16 @@
             // 鼠标释放 - 结束平移
             canvas._meridianPanMouseUp = () => {
                 isPanning = false;
+                canvas._meridianPanActive = false;
                 canvas.style.cursor = 'grab';
+                scheduleMeridianBreakSampleCheck(100);
             };
 
             canvas._meridianPanMouseLeave = () => {
                 isPanning = false;
+                canvas._meridianPanActive = false;
                 canvas.style.cursor = 'grab';
+                scheduleMeridianBreakSampleCheck(100);
             };
 
             // 移除旧的监听器（防止重复绑定）
@@ -20601,6 +20808,9 @@
                         y2Scale.options.max = 100;
                     }
 
+                    if (preserveXPosition) {
+                        applyDynamicKlineYScale(meridianChart, xScale.max);
+                    }
                     meridianChart.update('none');
                     if (!preserveXPosition) {
                         alignLastCandleAfterReset(meridianChart);
@@ -20643,7 +20853,7 @@
             }
             if (meridianChart) {
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
         }
 
@@ -20654,7 +20864,7 @@
             if (btn) btn.classList.toggle('active', meridianSettings.trendlineEnabled);
             if (meridianChart) {
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
             if (meridianSettings.trendlineEnabled) scheduleMeridianBreakSampleCheck();
         }
@@ -20670,7 +20880,7 @@
                 if (sma20Ds) sma20Ds.hidden = !meridianSettings.smaEnabled;
                 if (ema50Ds) ema50Ds.hidden = !meridianSettings.smaEnabled;
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
         }
 
@@ -20685,7 +20895,7 @@
                 if (ema9Ds) ema9Ds.hidden = !meridianSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !meridianSettings.emaEnabled;
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
         }
 
@@ -20700,7 +20910,7 @@
                 if (macdDs) macdDs.hidden = !meridianSettings.macdEnabled;
                 if (signalDs) signalDs.hidden = !meridianSettings.macdEnabled;
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
         }
 
@@ -20716,7 +20926,7 @@
                     meridianChart.scales.y2.display = meridianSettings.mfiEnabled;
                 }
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
         }
 
@@ -21055,8 +21265,8 @@
                     meridianChart.scales.y2.display = meridianSettings.mfiEnabled;
                 }
 
-                meridianChart.update('none');
-                if (meridianChart.canvas) meridianChart.draw();
+                scheduleChartRender(meridianChart, 'update');
+                if (meridianChart.canvas) scheduleChartRender(meridianChart, 'draw');
             }
             scheduleMeridianBreakSampleCheck();
         }
@@ -21064,6 +21274,8 @@
         // 仅刷新趋势线大师数据（不重新初始化图表）
         async function refreshMeridianOnly(symbol) {
             if (!meridianChart) return;
+            // 自动刷新会重算整套趋势线状态；平移期间跳过，实时价格仍照常更新。
+            if (isMeridianPanActive()) return;
             if (meridianLoading) return;
             meridianLoading = true;
 
@@ -21375,7 +21587,7 @@
                     if (ds) ds.hidden = !keylevelsSettings.bbEnabled;
                 });
                 keylevelsChart.update('none');
-                keylevelsChart.draw();
+                scheduleChartRender(keylevelsChart, 'draw');
             }
         }
 
@@ -21416,7 +21628,7 @@
             }
             if (keylevelsChart) {
                 keylevelsChart.update('none');
-                keylevelsChart.draw();
+                scheduleChartRender(keylevelsChart, 'draw');
             }
         }
 
@@ -21637,7 +21849,7 @@
             }
             if (fibonacciChart) {
                 fibonacciChart.update('none');
-                fibonacciChart.draw();
+                scheduleChartRender(fibonacciChart, 'draw');
             }
         }
 
@@ -21680,7 +21892,7 @@
                 const ema21Ds = fibonacciChart.data.datasets.find(ds => ds.label === 'EMA21');
                 if (ema9Ds) ema9Ds.hidden = !fibonacciSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !fibonacciSettings.emaEnabled;
-                fibonacciChart.draw();
+                scheduleChartRender(fibonacciChart, 'draw');
             }
         }
 
@@ -22707,11 +22919,11 @@
             if (haikinashiChart.scales.y2) {
                 haikinashiChart.scales.y2.options.max = volYMax;
             }
-            haikinashiChart.update('none');
+            scheduleChartRender(haikinashiChart, 'update');
 
             // 强制重绘以更新价格标签
             if (haikinashiChart.canvas) {
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
 
             // 数据刷新后同步VOL成交量解读弹窗高亮
@@ -23929,7 +24141,7 @@
             }
             window.haikinashiPriceLabelInterval = setInterval(() => {
                 if (haikinashiChart) {
-                    haikinashiChart.draw();
+                    scheduleChartRender(haikinashiChart, 'draw');
                 }
             }, 1000);
 
@@ -24004,7 +24216,8 @@
                     // 成交量Y轴保持固定，不随价格Y轴平移
                 }
 
-                haikinashiChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(haikinashiChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(haikinashiChart, 'update');
                 maybeLoadSubchartHistory('haikinashi');
                 e.preventDefault();
             };
@@ -24174,7 +24387,8 @@
                     yScale.options.max = touchStartYMax - yValueDelta;
                 }
 
-                haikinashiChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(haikinashiChart, xScale, touchStartXMin, touchStartXMax, yScale, touchStartYMin, touchStartYMax, deltaX, deltaY);
+                scheduleChartRender(haikinashiChart, 'update');
                 maybeLoadSubchartHistory('haikinashi');
                 e.preventDefault();
             };
@@ -24490,7 +24704,7 @@
                     haikinashiChart.scales.y.options.display = haikinashiSettings.candlestickEnabled;
                 }
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24505,7 +24719,7 @@
             }
             if (haikinashiChart) {
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24539,7 +24753,7 @@
                     haikinashiChart.scales.y2.options.display = haikinashiSettings.volEnabled;
                 }
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24561,7 +24775,7 @@
                     ema50Dataset.hidden = !haikinashiSettings.smaEnabled;
                 }
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24583,7 +24797,7 @@
                     ema21Dataset.hidden = !haikinashiSettings.emaEnabled;
                 }
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24605,7 +24819,7 @@
                     signalDs.hidden = !haikinashiSettings.macdEnabled;
                 }
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24624,7 +24838,7 @@
                     }
                 });
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24695,7 +24909,7 @@
                     if (ds) ds.hidden = !haikinashiSettings.bbEnabled;
                 });
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -25960,7 +26174,7 @@
             }
             window.pivotPriceLabelInterval = setInterval(() => {
                 if (pivotChart) {
-                    pivotChart.draw();
+                    scheduleChartRender(pivotChart, 'draw');
                 }
             }, 1000);
 
@@ -26028,7 +26242,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                pivotChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(pivotChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(pivotChart, 'update');
                 maybeLoadSubchartHistory('pivot');
                 e.preventDefault();
             };
@@ -26553,7 +26768,7 @@
                     if (ds) ds.hidden = !pivotSettings.bbEnabled;
                 });
                 pivotChart.update('none');
-                pivotChart.draw();
+                scheduleChartRender(pivotChart, 'draw');
             }
         }
 
@@ -26634,7 +26849,7 @@
                 const ema21Ds = pivotChart.data.datasets.find(ds => ds.label === 'EMA21');
                 if (ema9Ds) ema9Ds.hidden = !pivotSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !pivotSettings.emaEnabled;
-                pivotChart.draw();
+                scheduleChartRender(pivotChart, 'draw');
             }
         }
 
@@ -26653,7 +26868,7 @@
                     }
                 });
                 pivotChart.update('none');
-                pivotChart.draw();
+                scheduleChartRender(pivotChart, 'draw');
             }
         }
 
@@ -26887,10 +27102,10 @@
             ].filter(ds => ds !== null);
             pivotChart.data.datasets.push(...newPivotTrendlineDatasets);
 
-            pivotChart.update('none');
+            scheduleChartRender(pivotChart, 'update');
 
             if (pivotChart.canvas) {
-                pivotChart.draw();
+                scheduleChartRender(pivotChart, 'draw');
             }
 
             console.log('枢轴点数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', pivotKlineData[pivotKlineData.length - 1].c);
@@ -28306,7 +28521,7 @@
             }
             window.vrsiPriceLabelInterval = setInterval(() => {
                 if (vrsiChart) {
-                    vrsiChart.draw();
+                    scheduleChartRender(vrsiChart, 'draw');
                 }
             }, 1000);
 
@@ -28375,7 +28590,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                vrsiChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(vrsiChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(vrsiChart, 'update');
                 maybeLoadSubchartHistory('vrsi');
                 e.preventDefault();
             };
@@ -28638,7 +28854,7 @@
                 if (bbLowerDataset) bbLowerDataset.data = refreshBbBands.lower.map((v, i) => ({ x: refreshBbTs[i], y: v }));
             }
 
-            vrsiChart.update('none');
+            scheduleChartRender(vrsiChart, 'update');
         }
 
         function getVrsiPercentScaleRange() {
@@ -28930,7 +29146,7 @@
                     if (ds) ds.hidden = !vrsiSettings.bbEnabled;
                 });
                 vrsiChart.update('none');
-                vrsiChart.draw();
+                scheduleChartRender(vrsiChart, 'draw');
             }
         }
 
@@ -29045,7 +29261,7 @@
                 const ema21Ds = vrsiChart.data.datasets.find(ds => ds.label === 'EMA21');
                 if (ema9Ds) ema9Ds.hidden = !vrsiSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !vrsiSettings.emaEnabled;
-                vrsiChart.draw();
+                scheduleChartRender(vrsiChart, 'draw');
             }
         }
 
@@ -29064,7 +29280,7 @@
                     }
                 });
                 vrsiChart.update('none');
-                vrsiChart.draw();
+                scheduleChartRender(vrsiChart, 'draw');
             }
         }
 
@@ -29352,7 +29568,7 @@
             }
 
             if (vrsiChart.canvas) {
-                vrsiChart.draw();
+                scheduleChartRender(vrsiChart, 'draw');
             }
 
             console.log('Visual RSI 数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', vrsiKlineData[vrsiKlineData.length - 1].c);
@@ -30592,7 +30808,7 @@
             }
             window.bbPriceLabelInterval = setInterval(() => {
                 if (bbChart) {
-                    bbChart.draw();
+                    scheduleChartRender(bbChart, 'draw');
                 }
             }, 1000);
 
@@ -30660,7 +30876,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                bbChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(bbChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(bbChart, 'update');
                 maybeLoadSubchartHistory('bb');
                 e.preventDefault();
             };
@@ -31289,7 +31506,7 @@
                 const ema21Ds = bbChart.data.datasets.find(ds => ds.label === 'EMA21');
                 if (ema9Ds) ema9Ds.hidden = !bbSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !bbSettings.emaEnabled;
-                bbChart.draw();
+                scheduleChartRender(bbChart, 'draw');
             }
         }
 
@@ -31560,10 +31777,10 @@
                 }
             }
 
-            bbChart.update('none');
+            scheduleChartRender(bbChart, 'update');
 
             if (bbChart.canvas) {
-                bbChart.draw();
+                scheduleChartRender(bbChart, 'draw');
             }
 
             console.log('布林带数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', bbKlineData[bbKlineData.length - 1].c);
@@ -32832,7 +33049,7 @@
             }
             window.dcPriceLabelInterval = setInterval(() => {
                 if (dcChart) {
-                    dcChart.draw();
+                    scheduleChartRender(dcChart, 'draw');
                 }
             }, 1000);
 
@@ -32900,7 +33117,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                dcChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(dcChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(dcChart, 'update');
                 maybeLoadSubchartHistory('dc');
                 e.preventDefault();
             };
@@ -33577,7 +33795,7 @@
                 const ema21Ds = dcChart.data.datasets.find(ds => ds.label === 'EMA21');
                 if (ema9Ds) ema9Ds.hidden = !dcSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !dcSettings.emaEnabled;
-                dcChart.draw();
+                scheduleChartRender(dcChart, 'draw');
             }
         }
 
@@ -33869,10 +34087,10 @@
                 }
             }
 
-            dcChart.update('none');
+            scheduleChartRender(dcChart, 'update');
 
             if (dcChart.canvas) {
-                dcChart.draw();
+                scheduleChartRender(dcChart, 'draw');
             }
 
             console.log('唐奇安通道数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', dcKlineData[dcKlineData.length - 1].c);
@@ -34996,7 +35214,7 @@
             }
             window.volprofilePriceLabelInterval = setInterval(() => {
                 if (volprofileChart) {
-                    volprofileChart.draw();
+                    scheduleChartRender(volprofileChart, 'draw');
                 }
             }, 1000);
 
@@ -35144,7 +35362,8 @@
                 volprofileChart.options.scales.y.min = startYMin + priceDelta;
                 volprofileChart.options.scales.y.max = startYMax + priceDelta;
 
-                volprofileChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(volprofileChart, { options: volprofileChart.options.scales.x }, startXMin, startXMax, { options: volprofileChart.options.scales.y }, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(volprofileChart, 'update');
                 maybeLoadSubchartHistory('volprofile');
             };
 
@@ -35249,7 +35468,8 @@
                 volprofileChart.options.scales.y.min = startYMin + priceDelta;
                 volprofileChart.options.scales.y.max = startYMax + priceDelta;
 
-                volprofileChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(volprofileChart, { options: volprofileChart.options.scales.x }, startXMin, startXMax, { options: volprofileChart.options.scales.y }, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(volprofileChart, 'update');
                 maybeLoadSubchartHistory('volprofile');
                 e.preventDefault();
             };
@@ -35537,7 +35757,7 @@
             }
             if (volprofileChart) {
                 volprofileChart.update('none');
-                volprofileChart.draw();
+                scheduleChartRender(volprofileChart, 'draw');
             }
         }
 
@@ -35549,7 +35769,7 @@
                 btn.classList.toggle('active', volprofileSettings.volumeEnabled);
             }
             if (volprofileChart) {
-                volprofileChart.draw();
+                scheduleChartRender(volprofileChart, 'draw');
             }
         }
 
@@ -35721,7 +35941,7 @@
             }
             if (supplydemandChart) {
                 supplydemandChart.update('none');
-                supplydemandChart.draw();
+                scheduleChartRender(supplydemandChart, 'draw');
             }
         }
 
@@ -35733,7 +35953,7 @@
                 btn.classList.toggle('active', supplydemandSettings.supplyDemandEnabled);
             }
             if (supplydemandChart) {
-                supplydemandChart.draw();
+                scheduleChartRender(supplydemandChart, 'draw');
             }
         }
 
@@ -35785,7 +36005,7 @@
                     if (ds) ds.hidden = !supplydemandSettings.bbEnabled;
                 });
                 supplydemandChart.update('none');
-                supplydemandChart.draw();
+                scheduleChartRender(supplydemandChart, 'draw');
             }
         }
 
@@ -37140,7 +37360,7 @@
             }
             window.supplydemandPriceLabelInterval = setInterval(() => {
                 if (supplydemandChart) {
-                    supplydemandChart.draw();
+                    scheduleChartRender(supplydemandChart, 'draw');
                 }
             }, 1000);
 
@@ -37271,7 +37491,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                supplydemandChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(supplydemandChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(supplydemandChart, 'update');
                 maybeLoadSubchartHistory('supplydemand');
                 e.preventDefault();
             };
@@ -37362,7 +37583,8 @@
                 yScale.options.min = startYMin - yValueDelta;
                 yScale.options.max = startYMax - yValueDelta;
 
-                supplydemandChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(supplydemandChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(supplydemandChart, 'update');
                 maybeLoadSubchartHistory('supplydemand');
                 e.preventDefault();
             };
@@ -37679,7 +37901,7 @@
             if (sdBbBasisDs) sdBbBasisDs.data = sdRefreshBbBands.basis.map((v, i) => ({ x: sdRefreshBbTs[i], y: v }));
             if (sdBbLowerDs) sdBbLowerDs.data = sdRefreshBbBands.lower.map((v, i) => ({ x: sdRefreshBbTs[i], y: v }));
 
-            supplydemandChart.update('none');
+            scheduleChartRender(supplydemandChart, 'update');
         }
 
         // 仅刷新动态供需区数据（不重新初始化图表）
@@ -38813,7 +39035,7 @@
             }
             window.fibonacciPriceLabelInterval = setInterval(() => {
                 if (fibonacciChart) {
-                    fibonacciChart.draw();
+                    scheduleChartRender(fibonacciChart, 'draw');
                 }
             }, 1000);
 
@@ -38892,7 +39114,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                fibonacciChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(fibonacciChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(fibonacciChart, 'update');
                 maybeLoadSubchartHistory('fibonacci');
                 e.preventDefault();
             };
@@ -39447,7 +39670,7 @@
                     if (ds) ds.hidden = !ibautoSettings.bbEnabled;
                 });
                 ibautoChart.update('none');
-                ibautoChart.draw();
+                scheduleChartRender(ibautoChart, 'draw');
             }
         }
 
@@ -39488,7 +39711,7 @@
             }
             if (ibautoChart) {
                 ibautoChart.update('none');
-                ibautoChart.draw();
+                scheduleChartRender(ibautoChart, 'draw');
             }
         }
 
@@ -40136,11 +40359,11 @@
             ].filter(ds => ds !== null);
             ibautoChart.data.datasets.push(...newTrendlineDatasets);
 
-            ibautoChart.update('none');
+            scheduleChartRender(ibautoChart, 'update');
 
             // 强制重绘以更新价格标签
             if (ibautoChart.canvas) {
-                ibautoChart.draw();
+                scheduleChartRender(ibautoChart, 'draw');
             }
 
             console.log('IB Auto数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', ibautoKlineData[ibautoKlineData.length - 1].c);
@@ -40374,11 +40597,11 @@
                     ].filter(ds => ds !== null);
                     keylevelsChart.data.datasets.push(...newTrendlineDatasets);
 
-                    keylevelsChart.update('none');
+                    scheduleChartRender(keylevelsChart, 'update');
 
                     // 强制重绘以更新价格标签
                     if (keylevelsChart.canvas) {
-                        keylevelsChart.draw();
+                        scheduleChartRender(keylevelsChart, 'draw');
                     }
 
                     console.log('Key Levels数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', keylevelsKlineData[keylevelsKlineData.length - 1].c);
@@ -40509,11 +40732,11 @@
                 }
             }
 
-            volprofileChart.update('none');
+            scheduleChartRender(volprofileChart, 'update');
 
             // 强制重绘以更新价格标签和成交量分布
             if (volprofileChart.canvas) {
-                volprofileChart.draw();
+                scheduleChartRender(volprofileChart, 'draw');
             }
 
             console.log('动态成交量分布数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', volprofileKlineData[volprofileKlineData.length - 1].c);
@@ -40990,11 +41213,67 @@
             if (keylevelsSettings.percentScaleMode) {
                 applyKeylevelsPercentScale();
             } else {
-                resetChartZoomPreservingX(keylevelsChart, resetKeyLevelsChartZoom);
+                // 退出比例缩放时保留当前X轴，并按最右侧可见K线向前192根恢复Y轴。
+                resetKeyLevelsChartZoom(true);
             }
         }
 
-        function resetKeyLevelsChartZoom() {
+        // 以最右侧可见K线为终点，向前取最多192根；数据按时间升序排列，可使用二分查找。
+        function getKeylevelsRolling192Data(rightEdge) {
+            if (!keylevelsChart?.scales?.x || !Array.isArray(keylevelsKlineData) || keylevelsKlineData.length === 0) return [];
+            const xScale = keylevelsChart.scales.x;
+            const edge = Number(rightEdge ?? xScale.options.max ?? xScale.max);
+            if (!Number.isFinite(edge)) return [];
+
+            let low = 0;
+            let high = keylevelsKlineData.length;
+            while (low < high) {
+                const mid = (low + high) >> 1;
+                const k = keylevelsKlineData[mid];
+                const t = Number(k.t ?? k.time ?? k.timestamp);
+                if (Number.isFinite(t) && t <= edge) low = mid + 1;
+                else high = mid;
+            }
+
+            const lastVisibleIndex = low - 1;
+            if (lastVisibleIndex < 0) return [];
+            return keylevelsKlineData.slice(Math.max(0, lastVisibleIndex - 191), lastVisibleIndex + 1);
+        }
+
+        // 根据滚动192根K线的高低开收计算Y轴，供横向平移和退出比例缩放共用。
+        function applyKeylevelsDynamicYScale(rightEdge, panOffsetRatio = 0) {
+            if (!keylevelsChart?.scales?.y || keylevelsSettings.percentScaleMode) return false;
+            const recentData = getKeylevelsRolling192Data(rightEdge);
+            if (recentData.length === 0) return false;
+
+            let minPrice = Infinity;
+            let maxPrice = -Infinity;
+            recentData.forEach(d => {
+                const l = d.l ?? d.low;
+                const h = d.h ?? d.high;
+                const o = d.o ?? d.open;
+                const c = d.c ?? d.close;
+                [l, h, o, c].forEach(value => {
+                    const price = Number(value);
+                    if (!Number.isFinite(price)) return;
+                    minPrice = Math.min(minPrice, price);
+                    maxPrice = Math.max(maxPrice, price);
+                });
+            });
+            if (minPrice === Infinity || maxPrice === -Infinity) return false;
+
+            const padding = (maxPrice - minPrice) * 0.1;
+            const baseMin = minPrice - padding;
+            const baseMax = maxPrice + padding;
+            const ratio = Number(panOffsetRatio);
+            const manualOffset = Number.isFinite(ratio) ? (baseMax - baseMin) * ratio : 0;
+            const yScale = keylevelsChart.scales.y;
+            yScale.options.min = baseMin + manualOffset;
+            yScale.options.max = baseMax + manualOffset;
+            return true;
+        }
+
+        function resetKeyLevelsChartZoom(preserveXPosition = false) {
             if (keylevelsSettings.percentScaleMode) {
                 keylevelsSettings.percentScaleMode = false;
                 const btn = document.getElementById('keylevelsPercentScaleBtn');
@@ -41007,50 +41286,32 @@
             }
 
             const xScale = keylevelsChart.scales.x;
-            const yScale = keylevelsChart.scales.y;
 
             try {
-                // 只使用最近96个数据点
-                const recentData = keylevelsKlineData.slice(-96);
-
+                // 普通重置的X轴仍使用最新96根；保留X轴时，Y轴以当前最右侧可见K线为终点。
+                const latestData = keylevelsKlineData.slice(-96);
                 let minTimestamp = Infinity;
                 let maxTimestamp = -Infinity;
-                let minPrice = Infinity;
-                let maxPrice = -Infinity;
-
-                recentData.forEach(d => {
-                    const t = d.t || d.time;
-                    if (t !== undefined) {
-                        minTimestamp = Math.min(minTimestamp, t);
-                        maxTimestamp = Math.max(maxTimestamp, t);
-                    }
-                    const l = d.l || d.low;
-                    const h = d.h || d.high;
-                    if (l !== undefined && h !== undefined) {
-                        minPrice = Math.min(minPrice, l);
-                        maxPrice = Math.max(maxPrice, h);
-                    }
-                    const o = d.o || d.open;
-                    const c = d.c || d.close;
-                    if (o !== undefined && c !== undefined) {
-                        minPrice = Math.min(minPrice, o, c);
-                        maxPrice = Math.max(maxPrice, o, c);
-                    }
+                latestData.forEach(d => {
+                    const t = Number(d.t ?? d.time ?? d.timestamp);
+                    if (!Number.isFinite(t)) return;
+                    minTimestamp = Math.min(minTimestamp, t);
+                    maxTimestamp = Math.max(maxTimestamp, t);
                 });
 
                 if (minTimestamp !== Infinity && maxTimestamp !== -Infinity) {
-                    xScale.options.min = minTimestamp;
-                    xScale.options.max = maxTimestamp;
-
-                    if (minPrice !== Infinity && maxPrice !== -Infinity) {
-                        const padding = (maxPrice - minPrice) * 0.1;
-                        yScale.options.min = minPrice - padding;
-                        yScale.options.max = maxPrice + padding;
+                    const rightEdge = preserveXPosition ? xScale.max : maxTimestamp;
+                    if (!preserveXPosition) {
+                        xScale.options.min = minTimestamp;
+                        xScale.options.max = maxTimestamp;
                     }
+                    applyKeylevelsDynamicYScale(rightEdge);
 
-                    keylevelsChart.update();
-                    alignLastCandleAfterReset(keylevelsChart);
-                    console.log('Key Levels图表缩放已重置');
+                    keylevelsChart.update(preserveXPosition ? 'none' : undefined);
+                    if (!preserveXPosition) {
+                        alignLastCandleAfterReset(keylevelsChart);
+                    }
+                    console.log(preserveXPosition ? 'Key Levels已按最右侧可见K线动态恢复Y轴' : 'Key Levels图表缩放已重置');
                 } else {
                     console.warn('无法计算Key Levels图表的重置范围');
                 }
@@ -42272,7 +42533,7 @@
             }
             window.keylevelsPriceLabelInterval = setInterval(() => {
                 if (keylevelsChart) {
-                    keylevelsChart.draw();
+                    scheduleChartRender(keylevelsChart, 'draw');
                 }
             }, 1000);
 
@@ -42465,7 +42726,7 @@
                 if (keylevelsMousePrice.raf) return;
                 keylevelsMousePrice.raf = requestAnimationFrame(() => {
                     keylevelsMousePrice.raf = null;
-                    if (keylevelsChart) keylevelsChart.draw();
+                    if (keylevelsChart) scheduleChartRender(keylevelsChart, 'draw');
                 });
             };
 
@@ -42555,7 +42816,12 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                keylevelsChart.update('none');
+                // 只有横向位置改变时才自动适配Y轴，纯纵向拖动仍可手动平移。
+                if (isPureHorizontalKlinePan(keylevelsChart, xScale, startXMin, startXMax, deltaX, deltaY)) {
+                    applyKeylevelsDynamicYScale(xScale.options.max, getKlineYPanOffsetRatio(yScale, startYMin, startYMax));
+                }
+
+                scheduleChartRender(keylevelsChart, 'update');
                 maybeLoadSubchartHistory('keylevels');
                 e.preventDefault();
             };
@@ -42695,7 +42961,11 @@
                 yScale.options.min = startYMin - yValueDelta;
                 yScale.options.max = startYMax - yValueDelta;
 
-                keylevelsChart.update('none');
+                if (isPureHorizontalKlinePan(keylevelsChart, xScale, startXMin, startXMax, deltaX, deltaY)) {
+                    applyKeylevelsDynamicYScale(xScale.options.max, getKlineYPanOffsetRatio(yScale, startYMin, startYMax));
+                }
+
+                scheduleChartRender(keylevelsChart, 'update');
                 maybeLoadSubchartHistory('keylevels');
                 e.preventDefault();
             };
@@ -42906,9 +43176,9 @@
                 }
             }
 
-            fibonacciChart.update('none');
+            scheduleChartRender(fibonacciChart, 'update');
             if (fibonacciChart.canvas) {
-                fibonacciChart.draw();
+                scheduleChartRender(fibonacciChart, 'draw');
             }
 
             console.log('斐波那契数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', fibonacciKlineData[fibonacciKlineData.length - 1].c);
@@ -44353,7 +44623,7 @@
             }
             window.ibautoPriceLabelInterval = setInterval(() => {
                 if (ibautoChart) {
-                    ibautoChart.draw();
+                    scheduleChartRender(ibautoChart, 'draw');
                 }
             }, 1000);
 
@@ -44426,7 +44696,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                ibautoChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(ibautoChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(ibautoChart, 'update');
                 maybeLoadSubchartHistory('ibauto');
                 e.preventDefault();
             };
@@ -44585,7 +44856,8 @@
                     yScale.options.max = touchStartYMax - yValueDelta;
                 }
 
-                ibautoChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(ibautoChart, xScale, touchStartXMin, touchStartXMax, yScale, touchStartYMin, touchStartYMax, deltaX, deltaY);
+                scheduleChartRender(ibautoChart, 'update');
                 maybeLoadSubchartHistory('ibauto');
                 e.preventDefault();
             };
@@ -44826,7 +45098,7 @@
             }
             if (guppyChart) {
                 guppyChart.update('none');
-                guppyChart.draw();
+                scheduleChartRender(guppyChart, 'draw');
             }
         }
 
@@ -45195,7 +45467,7 @@
                     }
                 });
                 guppyChart.update('none');
-                guppyChart.draw();
+                scheduleChartRender(guppyChart, 'draw');
             }
         }
 
@@ -49743,7 +50015,7 @@
                         chart.canvas.id === 'mainChart' &&
                         chart.config.type === 'candlestick' &&
                         chart.canvas.offsetParent !== null) {
-                        chart.draw();
+                        scheduleChartRender(chart, 'draw');
                     }
                 }, 1000);
 
@@ -49869,7 +50141,8 @@
                 yScale.options.min = startYMin - yValueDelta;
                 yScale.options.max = startYMax - yValueDelta;
 
-                chart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(chart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(chart, 'update');
                 maybeLoadSubchartHistory('main');
                 e.preventDefault();
             };
@@ -49931,7 +50204,8 @@
                 yScale.options.min = startYMin - yValueDelta;
                 yScale.options.max = startYMax - yValueDelta;
 
-                chart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(chart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(chart, 'update');
                 maybeLoadSubchartHistory('main');
                 e.preventDefault();
             };
@@ -50493,13 +50767,20 @@
                         return;
                     }
 
-                    // 容器加高后按比例扩展Y轴价格范围，保持K线像素密度不变
-                    const yCenterPrice = (minPrice + maxPrice) / 2;
-                    const yHalfRange = ((maxPrice - minPrice) / 2) * MAIN_Y_RANGE_SCALE;
                     xScale.options.min = minTimestamp;
                     xScale.options.max = maxTimestamp;
-                    yScale.options.min = yCenterPrice - yHalfRange;
-                    yScale.options.max = yCenterPrice + yHalfRange;
+                    if (chart.config.type === 'candlestick') {
+                        // 与Key Levels的计算方式一致：按价格区间在上方和下方各增加15%留白。
+                        const yPadding = (maxPrice - minPrice) * MAIN_KLINE_Y_PADDING_RATIO;
+                        yScale.options.min = minPrice - yPadding;
+                        yScale.options.max = maxPrice + yPadding;
+                    } else {
+                        // 其他主图类型保留原有范围扩展逻辑。
+                        const yCenterPrice = (minPrice + maxPrice) / 2;
+                        const yHalfRange = ((maxPrice - minPrice) / 2) * MAIN_Y_RANGE_SCALE;
+                        yScale.options.min = yCenterPrice - yHalfRange;
+                        yScale.options.max = yCenterPrice + yHalfRange;
+                    }
 
                     // 重置Y1轴（SQZ Momentum轴）为建议值，恢复默认缩放，让0值居中
                     if (chart.scales.y1) {
@@ -52970,7 +53251,7 @@
 
                 // 强制重绘以更新价格标签
                 if (guppyChart && guppyChart.canvas) {
-                    guppyChart.draw();
+                    scheduleChartRender(guppyChart, 'draw');
                 }
 
                 console.log('Guppy MMA数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', guppyKlineData[guppyKlineData.length - 1].close);
@@ -53196,7 +53477,7 @@
             }
             if (guppywidthChart) {
                 guppywidthChart.update('none');
-                guppywidthChart.draw();
+                scheduleChartRender(guppywidthChart, 'draw');
             }
         }
 
@@ -53295,7 +53576,7 @@
                     if (ds) ds.hidden = !guppywidthSettings.bollEnabled;
                 });
                 guppywidthChart.update('none');
-                guppywidthChart.draw();
+                scheduleChartRender(guppywidthChart, 'draw');
             }
         }
 
@@ -53972,7 +54253,7 @@
 
                 // 强制重绘以更新价格标签
                 if (guppywidthChart && guppywidthChart.canvas) {
-                    guppywidthChart.draw();
+                    scheduleChartRender(guppywidthChart, 'draw');
                 }
 
                 console.log('CM Super Guppy Width数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', guppywidthKlineData[guppywidthKlineData.length - 1].close);
@@ -55418,7 +55699,7 @@
                 }
                 window.guppyPriceLabelInterval = setInterval(() => {
                     if (guppyChart) {
-                        guppyChart.draw();
+                        scheduleChartRender(guppyChart, 'draw');
                     }
                 }, 1000);
             } else {
@@ -55673,12 +55954,12 @@
                     }
                     window.guppyPriceLabelInterval = setInterval(() => {
                         if (guppyChart) {
-                            guppyChart.draw();
+                            scheduleChartRender(guppyChart, 'draw');
                         }
                     }, 1000);
                 } else {
                     guppyChart.data.datasets = allDatasets;
-                    guppyChart.update('none');
+                    scheduleChartRender(guppyChart, 'update');
                 }
             }
         }
@@ -56668,7 +56949,7 @@
                 }
                 window.guppywidthPriceLabelInterval = setInterval(() => {
                     if (guppywidthChart) {
-                        guppywidthChart.draw();
+                        scheduleChartRender(guppywidthChart, 'draw');
                     }
                 }, 1000);
             } else {
@@ -56890,12 +57171,12 @@
                     }
                     window.guppywidthPriceLabelInterval = setInterval(() => {
                         if (guppywidthChart) {
-                            guppywidthChart.draw();
+                            scheduleChartRender(guppywidthChart, 'draw');
                         }
                     }, 1000);
                 } else {
                     guppywidthChart.data.datasets = allDatasets;
-                    guppywidthChart.update('none');
+                    scheduleChartRender(guppywidthChart, 'update');
                 }
             }
         }
@@ -57089,7 +57370,8 @@
                     // 分离度Y轴(y2)保持不变
                 }
 
-                guppywidthChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(guppywidthChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(guppywidthChart, 'update');
                 maybeLoadSubchartHistory('guppywidth');
                 e.preventDefault();
             };
@@ -57240,7 +57522,8 @@
                 yScale.options.min = startYMin - yValueDelta;
                 yScale.options.max = startYMax - yValueDelta;
 
-                guppywidthChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(guppywidthChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(guppywidthChart, 'update');
                 maybeLoadSubchartHistory('guppywidth');
                 e.preventDefault();
             };
@@ -57623,7 +57906,8 @@
                     }
                 }
 
-                guppyChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(guppyChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(guppyChart, 'update');
                 maybeLoadSubchartHistory('guppy');
                 e.preventDefault();
             };
@@ -57823,7 +58107,8 @@
                     }
                 }
 
-                guppyChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(guppyChart, xScale, touchStartXMin, touchStartXMax, yScale, touchStartYMin, touchStartYMax, deltaX, deltaY);
+                scheduleChartRender(guppyChart, 'update');
                 maybeLoadSubchartHistory('guppy');
                 e.preventDefault();
             };
@@ -58175,7 +58460,7 @@
                 }
             }
 
-            chart.update('none'); // 使用'none'模式避免动画
+            scheduleChartRender(chart, 'update'); // 使用'none'模式避免动画
         }
 
         // 刷新K线数据（用于定时刷新，不显示loading）
@@ -60984,7 +61269,7 @@
                                 // 只处理可见图表，跳过隐藏标签页里的图表节省性能
                                 if (c && c.canvas && c.canvas.offsetParent !== null) {
                                     rtGrowLastCandle(c, p);
-                                    c.draw();
+                                    scheduleChartRender(c, 'draw');
                                 }
                             } catch (e) {}
                         }
