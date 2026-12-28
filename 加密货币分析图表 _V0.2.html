@@ -15907,7 +15907,6 @@
             }
         }
 
-        const DYNAMIC_KLINE_LOOKBACK = 192;
         // 用整次拖动的累计位移识别操作意图，忽略不足3像素的鼠标或触摸抖动。
         const KLINE_PAN_DIRECTION_THRESHOLD_PX = 3;
 
@@ -15977,24 +15976,37 @@
             return { data, percentMode, paddingRatio, syncY2 };
         }
 
-        // 以最右侧可见K线为终点，向前取最多192根。
-        function getDynamicRollingKlineData(data, rightEdge) {
+        // 只取当前X轴视野内实际可见的K线，避免固定回看窗口把视野外的极值纳入Y轴。
+        function getVisibleDynamicKlineData(data, leftEdge, rightEdge) {
             if (!Array.isArray(data) || data.length === 0) return [];
-            const edge = Number(rightEdge);
-            if (!Number.isFinite(edge)) return [];
+            const left = Number(leftEdge);
+            const right = Number(rightEdge);
+            if (!Number.isFinite(left) || !Number.isFinite(right) || left > right) return [];
 
+            // 数据按时间升序排列，用两次二分查找定位可见区间，避免拖动时遍历全部历史数据。
             let low = 0;
             let high = data.length;
             while (low < high) {
                 const mid = (low + high) >> 1;
                 const k = data[mid];
                 const t = Number(k.t ?? k.time ?? k.timestamp);
-                if (Number.isFinite(t) && t <= edge) low = mid + 1;
+                if (Number.isFinite(t) && t < left) low = mid + 1;
                 else high = mid;
             }
-            const lastVisibleIndex = low - 1;
-            if (lastVisibleIndex < 0) return [];
-            return data.slice(Math.max(0, lastVisibleIndex - DYNAMIC_KLINE_LOOKBACK + 1), lastVisibleIndex + 1);
+            const firstVisibleIndex = low;
+
+            low = firstVisibleIndex;
+            high = data.length;
+            while (low < high) {
+                const mid = (low + high) >> 1;
+                const k = data[mid];
+                const t = Number(k.t ?? k.time ?? k.timestamp);
+                if (Number.isFinite(t) && t <= right) low = mid + 1;
+                else high = mid;
+            }
+            const lastVisibleIndexExclusive = low;
+            if (lastVisibleIndexExclusive <= firstVisibleIndex) return [];
+            return data.slice(firstVisibleIndex, lastVisibleIndexExclusive);
         }
 
         // 将本次拖动的纵向位移换算为相对于拖动起始范围的比例，便于叠加到新的动态范围。
@@ -16012,12 +16024,17 @@
             const yScale = chartInstance?.scales?.y;
             if (!config || config.percentMode || !yScale) return false;
             const xScale = chartInstance.scales.x;
-            const rollingData = getDynamicRollingKlineData(config.data, rightEdge ?? xScale?.options?.max ?? xScale?.max);
-            if (rollingData.length === 0) return false;
+            const leftEdge = xScale?.options?.min ?? xScale?.min;
+            const visibleData = getVisibleDynamicKlineData(
+                config.data,
+                leftEdge,
+                rightEdge ?? xScale?.options?.max ?? xScale?.max
+            );
+            if (visibleData.length === 0) return false;
 
             let minPrice = Infinity;
             let maxPrice = -Infinity;
-            rollingData.forEach(k => {
+            visibleData.forEach(k => {
                 const values = [k.l ?? k.low, k.h ?? k.high, k.o ?? k.open, k.c ?? k.close];
                 values.forEach(value => {
                     const price = Number(value);
@@ -50848,6 +50865,11 @@
                         applyMainPercentScale();
                     }
                     alignLastCandleAfterReset(chart);
+                    // X轴定位完成后，与横向平移共用同一套“实际可见K线”Y轴规则，避免首次拖动时范围跳变。
+                    if (chart.config.type === 'candlestick') {
+                        applyDynamicKlineYScale(chart, chart.scales.x.options.max);
+                        chart.update('none');
+                    }
                     console.log('Chart zoom reset to full data range');
                 } else {
                     console.warn('No chart data available for reset');
