@@ -515,8 +515,9 @@
             letter-spacing: 0.5px;
         }
 
-        /* 主图表比例缩放按钮激活态 */
-        #mainPercentScaleBtn.active {
+        /* 主图表Y轴缩放按钮激活态 */
+        #mainPercentScaleBtn.active,
+        #mainDynamicYScaleBtn.active {
             background: var(--accent-primary);
             color: var(--bg-primary);
             border-color: var(--accent-primary);
@@ -6200,7 +6201,6 @@
         .meridian-legend-ema21 { background: #1abc9c; width: 8px; height: 2px; border-radius: 0; }
         .meridian-legend-macd { background: #2196F3; width: 8px; height: 2px; border-radius: 0; }
         .meridian-legend-signal { background: #ff6d00; width: 8px; height: 2px; border-radius: 0; }
-        .meridian-legend-mfi { background: #7E57C2; width: 8px; height: 2px; border-radius: 0; }
 
         /* 趋势线大师 图表控制栏样式 */
         .meridian-subchart-controls {
@@ -8031,23 +8031,17 @@
 
         .guppywidth-subchart-header {
             display: flex;
-            justify-content: space-between;
-            align-items: center;
+            flex-direction: column;
+            align-items: flex-start;
             margin-bottom: 15px;
-            flex-wrap: wrap;
             gap: 10px;
         }
 
         .guppywidth-subchart-title-wrapper {
-            flex-basis: 100%;
             display: flex;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .guppywidth-subchart-controls {
-            margin-left: auto;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
         }
 
         .guppywidth-subchart-title {
@@ -8061,6 +8055,7 @@
             display: flex;
             gap: 20px;
             font-size: 12px;
+            flex-wrap: wrap;
         }
 
         .guppywidth-legend-short,
@@ -8486,22 +8481,10 @@
             }
 
             .guppywidth-subchart-controls {
-                flex-direction: column;
-                gap: 8px;
                 width: 100%;
-            }
-
-            .guppywidth-control-group {
-                width: 100%;
-            }
-
-            .guppywidth-control-group select {
-                width: 100%;
-            }
-
-            .guppywidth-reset-zoom-btn {
-                width: 100%;
-                justify-content: center;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+                padding-bottom: 8px;
             }
 
             .guppywidth-subchart-container {
@@ -10085,36 +10068,31 @@
                     </div>
                 </div>
                 <div class="inner-control-group" id="mainEmaControl">
-                    <label>EMA5/20</label>
-                    <button class="btn btn-small active" id="mainEmaBtn" onclick="toggleMainEMA()" title="显示/隐藏EMA5/EMA20">EMA</button>
+                    <button class="btn btn-small active" id="mainEmaBtn" onclick="toggleMainEMA()" title="EMA5/20">EMA</button>
                 </div>
                 <div class="inner-control-group" id="swingCpControl">
-                    <label>摆动CP</label>
-                    <button class="btn btn-small active" id="swingCpBtn" onclick="toggleSwingCp()">CP</button>
+                    <button class="btn btn-small active" id="swingCpBtn" onclick="toggleSwingCp()" title="摆动CP">摆动CP</button>
                     <div class="swingcp-hover-card" id="swingCpHoverCard"></div>
                 </div>
                 <div class="inner-control-group" id="trend2KQueryControl">
-                    <label>2K趋势</label>
                     <button class="btn btn-secondary btn-small" id="trend2KQueryBtnInner" onclick="toggle2KTrendQueryMode()" title="点击查询2K趋势">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
                             <path d="M3 3v18h18"/>
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
                         </svg>
-                        查询
+                        2K查询
                     </button>
                 </div>
                 <div class="inner-control-group" id="trendQueryControl">
-                    <label>3K趋势</label>
                     <button class="btn btn-secondary btn-small" id="trendQueryBtnInner" onclick="toggleTrendQueryMode()" title="点击查询3K趋势">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
                             <path d="M3 3v18h18"/>
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
                         </svg>
-                        查询
+                        3K查询
                     </button>
                 </div>
                 <div class="inner-control-group" id="macdControl">
-                    <label>MACD</label>
                     <div class="macd-inline-params">
                         <button class="macd-btn" id="macdToggleBtn" onclick="toggleMacdSettings()" title="配置MACD参数">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -10129,12 +10107,11 @@
                                 <path d="M6.34 17.66l-1.41 1.41"/>
                                 <path d="M19.07 4.93l-1.41 1.41"/>
                             </svg>
-                            设置
+                            MACD设置
                         </button>
                     </div>
                 </div>
                 <div class="inner-control-group" id="sidewaysControl">
-                    <label>振荡</label>
                     <div class="sideways-inline-params">
                         <button class="sideways-btn" id="sidewaysToggleBtn" onclick="toggleSidewaysSettings()" title="配置振荡参数">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -10149,14 +10126,17 @@
                                 <path d="M6.34 17.66l-1.41 1.41"/>
                                 <path d="M19.07 4.93l-1.41 1.41"/>
                             </svg>
-                            设置
+                            振荡设置
                         </button>
                     </div>
                 </div>
                 <div class="inner-control-group">
-                    <label>缩放</label>
                     <div style="display: flex; gap: 6px;">
-                        <button class="btn btn-secondary btn-small" id="mainPercentScaleBtn" onclick="toggleMainPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                        <button type="button" class="btn btn-secondary btn-small" id="mainDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(chart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                            动态Y
+                        </button>
+<button class="btn btn-secondary btn-small" id="mainPercentScaleBtn" onclick="toggleMainPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 4px;">
                                 <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                                 <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -10487,8 +10467,8 @@
                         <span class="meridian-legend-item"><span class="meridian-legend-dot meridian-legend-third"></span>第三触碰</span>
                         <span class="meridian-legend-item"><span class="meridian-legend-dot meridian-legend-meet"></span>两线交汇</span>
                         <span class="meridian-legend-item"><span class="meridian-legend-dot meridian-legend-ema9"></span><span class="meridian-legend-dot meridian-legend-ema21"></span>EMA9/EMA21</span>
+                        <span class="meridian-legend-item"><span class="meridian-legend-dot" style="background:#FF00A2"></span><span class="meridian-legend-dot" style="background:#869F09"></span><span class="meridian-legend-dot" style="background:#035C6D"></span>布林带</span>
                         <span class="meridian-legend-item"><span class="meridian-legend-dot meridian-legend-macd"></span><span class="meridian-legend-dot meridian-legend-signal"></span>MACD</span>
-                        <span class="meridian-legend-item"><span class="meridian-legend-dot meridian-legend-mfi"></span>MFI</span>
                     </div>
                 </div>
                 <div class="meridian-subchart-controls">
@@ -10543,13 +10523,13 @@
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="8" x2="22" y2="8"/><circle cx="6" cy="8" r="2"/><circle cx="18" cy="8" r="2"/><line x1="2" y1="16" x2="22" y2="16"/><circle cx="6" cy="16" r="2"/><circle cx="18" cy="16" r="2"/></svg>
                         EMA
                     </button>
+                    <button class="meridian-settings-btn" id="meridianBollingerBtn" onclick="toggleMeridianBollinger()" title="显示/隐藏布林带">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18l6-6 4 4 8-8"/><path d="M3 12l6-6 4 4 8-8" stroke-opacity="0.4"/></svg>
+                        布林带
+                    </button>
                     <button class="meridian-settings-btn" id="meridianMacdBtn" onclick="toggleMeridianMACD()" title="显示/隐藏MACD">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="2" y1="12" x2="22" y2="12"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg>
                         MACD
-                    </button>
-                    <button class="meridian-settings-btn" id="meridianMfiBtn" onclick="toggleMeridianMFI()" title="显示/隐藏MFI">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M6 6l12 12M18 6L6 18"/></svg>
-                        MFI
                     </button>
                     <div class="meridian-control-group">
                         <label>K线周期</label>
@@ -10559,7 +10539,11 @@
                             <option value="1d">1天</option><option value="1w">1周</option><option value="1M">1月</option>
                         </select>
                     </div>
-                    <button class="meridian-settings-btn" id="meridianPercentScaleBtn" onclick="toggleMeridianPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="meridian-settings-btn" id="meridianDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(meridianChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="meridian-settings-btn" id="meridianPercentScaleBtn" onclick="toggleMeridianPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"/><line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/><line x1="2" y1="12" x2="22" y2="12" stroke-dasharray="2 2"/></svg>
                         比例
                     </button>
@@ -10650,21 +10634,6 @@
                         </svg>
                         RSI
                     </button>
-                    <button class="guppy-settings-btn" id="guppyRsiSettingsBtn" onclick="toggleRSISettings()" title="RSI参数设置">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z"/>
-                            <path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>
-                            <path d="M12 2v2"/>
-                            <path d="M12 20v2"/>
-                            <path d="M4.93 4.93l1.41 1.41"/>
-                            <path d="M17.66 17.66l1.41 1.41"/>
-                            <path d="M2 12h2"/>
-                            <path d="M20 12h2"/>
-                            <path d="M6.34 17.66l-1.41 1.41"/>
-                            <path d="M19.07 4.93l-1.41 1.41"/>
-                        </svg>
-                        RSI设置
-                    </button>
                     <button class="guppy-settings-btn" id="guppyEmaBtn" onclick="toggleGuppyEMA()" title="显示/隐藏EMA9/EMA21">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M3 12h4l2-6 3 12 2-6h4"/>
@@ -10676,13 +10645,6 @@
                             <path d="M2 12c0-3 2-6 5-6s4 3 5 3 2-3 5-3 5 3 5 6"/>
                         </svg>
                         Guppy
-                    </button>
-                    <button class="guppy-settings-btn" id="guppySupertrendQueryBtn" onclick="toggleGuppySupertrendQueryMode()" title="Supertrend趋势查询">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 3v18h18"/>
-                            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
-                        </svg>
-                        ST查询
                     </button>
                     <button class="guppy-settings-btn" id="guppyTrendlineBtn" onclick="toggleGuppyTrendline()" title="显示/隐藏趋势线">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -10707,7 +10669,11 @@
                     </div>
                     <div class="guppy-control-group">
                     </div>
-                    <button class="guppy-settings-btn" id="guppyPercentScaleBtn" onclick="toggleGuppyPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="guppy-settings-btn" id="guppyDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(guppyChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="guppy-settings-btn" id="guppyPercentScaleBtn" onclick="toggleGuppyPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -10916,6 +10882,61 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- RSI 参数设置 -->
+                    <div class="guppy-line-section">
+                        <div class="guppy-line-header">
+                            <span class="guppy-line-title">
+                                <span class="guppy-line-color" style="background: #7E57C2;"></span>
+                                RSI 参数
+                            </span>
+                        </div>
+                        <div class="guppy-input-group">
+                            <div class="guppy-input-item">
+                                <label>RSI 周期</label>
+                                <input type="number" id="rsiLengthInput" value="14" min="1" max="100">
+                            </div>
+                            <div class="guppy-input-item">
+                                <label>数据源</label>
+                                <select id="rsiSourceInput" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc;">
+                                    <option value="close">收盘价 (close)</option>
+                                    <option value="open">开盘价 (open)</option>
+                                    <option value="high">最高价 (high)</option>
+                                    <option value="low">最低价 (low)</option>
+                                    <option value="hl2">平均价 (hl2)</option>
+                                    <option value="ohlc4">OHLC4</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="guppy-line-section">
+                        <div class="guppy-line-header">
+                            <span class="guppy-line-title">
+                                <span class="guppy-line-color" style="background: #00AA00;"></span>
+                                RSI 平滑均线 (MA)
+                            </span>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="rsiMaEnabledInput">
+                                <span>显示</span>
+                            </label>
+                        </div>
+                        <div class="guppy-input-group">
+                            <div class="guppy-input-item">
+                                <label>均线类型</label>
+                                <select id="rsiMaTypeInput" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc;">
+                                    <option value="SMA">SMA (简单移动平均)</option>
+                                    <option value="EMA">EMA (指数移动平均)</option>
+                                    <option value="SMMA">SMMA (平滑移动平均)</option>
+                                    <option value="WMA">WMA (加权移动平均)</option>
+                                    <option value="VWMA">VWMA (成交量加权平均)</option>
+                                </select>
+                            </div>
+                            <div class="guppy-input-item">
+                                <label>MA 周期</label>
+                                <input type="number" id="rsiMaLengthInput" value="14" min="1" max="100">
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="guppy-modal-footer">
                     <button class="guppy-btn-cancel" onclick="closeGuppySettings()">取消</button>
@@ -10996,44 +11017,6 @@
                 <div class="guppy-modal-footer">
                     <button class="guppy-btn-cancel" onclick="closeSidewaysSettings()">取消</button>
                     <button class="guppy-btn-apply" onclick="applySidewaysSettings()">应用设置</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Guppy MMA Supertrend查询结果弹窗 -->
-        <div class="trend-query-modal-overlay" id="guppySupertrendQueryModalOverlay" style="display: none;" onclick="closeGuppySupertrendQueryPanel()">
-            <div class="trend-query-modal" onclick="event.stopPropagation()">
-                <div class="trend-query-modal-header">
-                    <div class="trend-query-modal-title-section">
-                        <span class="trend-query-modal-title">📊 Supertrend趋势查询</span>
-                        <span class="trend-query-modal-subtitle" id="queryGuppySupertrendSelectedTime">--</span>
-                    </div>
-                    <button class="trend-query-modal-close" onclick="closeGuppySupertrendQueryPanel()">×</button>
-                </div>
-                <div class="trend-query-modal-content">
-                    <!-- 左侧：K线价格信息 -->
-                    <div class="trend-query-kline-section-compact">
-                        <div class="trend-query-section-title">📈 K线价格</div>
-                        <div class="trend-query-kline-table" id="queryGuppySupertrendPriceInfo">
-                            <!-- 动态填充 -->
-                        </div>
-                    </div>
-
-                    <!-- 右侧：Supertrend指标（垂直排列） -->
-                    <div class="trend-query-metrics-compact">
-                        <div class="trend-query-metric-item">
-                            <div class="trend-query-metric-label">趋势方向</div>
-                            <div class="trend-query-metric-value" id="queryGuppySupertrendTrendResult">--</div>
-                        </div>
-                        <div class="trend-query-metric-item">
-                            <div class="trend-query-metric-label">趋势强度</div>
-                            <div class="trend-query-metric-value" id="queryGuppySupertrendStrengthResult">--</div>
-                        </div>
-                        <div class="trend-query-metric-item">
-                            <div class="trend-query-metric-label">ATR值</div>
-                            <div class="trend-query-metric-value" id="queryGuppySupertrendAtrResult">--</div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -11144,7 +11127,11 @@
                     </div>
                     <div class="keylevels-control-group">
                     </div>
-                    <button class="keylevels-settings-btn" id="keylevelsPercentScaleBtn" onclick="toggleKeylevelsPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="keylevels-settings-btn" id="keylevelsDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(keylevelsChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="keylevels-settings-btn" id="keylevelsPercentScaleBtn" onclick="toggleKeylevelsPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -11696,7 +11683,11 @@
                     </div>
                     <div class="ibauto-control-group">
                     </div>
-                    <button class="ibauto-settings-btn" id="ibautoPercentScaleBtn" onclick="toggleIBAutoPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="ibauto-settings-btn" id="ibautoDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(ibautoChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="ibauto-settings-btn" id="ibautoPercentScaleBtn" onclick="toggleIBAutoPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -11823,7 +11814,7 @@
                         MACD
                     </button>
                     <span class="haikinashi-vol-tooltip-wrapper">
-                        <button class="haikinashi-settings-btn active" id="haikinashiVolBtn" onclick="toggleHaikinashiVol()" title="显示/隐藏成交量">
+                        <button class="haikinashi-settings-btn" id="haikinashiVolBtn" onclick="toggleHaikinashiVol()" title="显示/隐藏成交量">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <rect x="3" y="12" width="4" height="9"/>
                                 <rect x="10" y="8" width="4" height="13"/>
@@ -11862,7 +11853,11 @@
                     </div>
                     <div class="haikinashi-control-group">
                     </div>
-                    <button class="haikinashi-settings-btn" id="haikinashiPercentScaleBtn" onclick="toggleHaikinashiPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="haikinashi-settings-btn" id="haikinashiDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(haikinashiChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="haikinashi-settings-btn" id="haikinashiPercentScaleBtn" onclick="toggleHaikinashiPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -12203,7 +12198,11 @@
                     </div>
                     <div class="pivot-control-group">
                     </div>
-                    <button class="pivot-settings-btn" id="pivotPercentScaleBtn" onclick="togglePivotPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="pivot-settings-btn" id="pivotDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(pivotChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="pivot-settings-btn" id="pivotPercentScaleBtn" onclick="togglePivotPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -12509,7 +12508,11 @@
                     </div>
                     <div class="vrsi-control-group">
                     </div>
-                    <button class="vrsi-settings-btn" id="vrsiPercentScaleBtn" onclick="toggleVrsiPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="vrsi-settings-btn" id="vrsiDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(vrsiChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="vrsi-settings-btn" id="vrsiPercentScaleBtn" onclick="toggleVrsiPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -12618,7 +12621,11 @@
                     </div>
                     <div class="bb-control-group">
                     </div>
-                    <button class="bb-settings-btn" id="bbPercentScaleBtn" onclick="toggleBbPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="bb-settings-btn" id="bbDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(bbChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="bb-settings-btn" id="bbPercentScaleBtn" onclick="toggleBbPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -13062,7 +13069,11 @@
                     </div>
                     <div class="dc-control-group">
                     </div>
-                    <button class="dc-settings-btn" id="dcPercentScaleBtn" onclick="toggleDcPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="dc-settings-btn" id="dcDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(dcChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="dc-settings-btn" id="dcPercentScaleBtn" onclick="toggleDcPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -13484,17 +13495,18 @@
                         <div class="meridian-input-group" style="margin-top: 10px;"><div class="meridian-input-item"><label>填充透明度</label><input type="number" id="meridianMacdFillOpacity" value="45" min="0" max="100"></div></div>
                     </div>
                     <div class="meridian-line-section">
-                        <div class="meridian-line-header"><span class="meridian-line-title">MFI</span></div>
-                        <div class="meridian-checkbox-item"><input type="checkbox" id="meridianMfiEnabled"><label for="meridianMfiEnabled">显示MFI指标（默认关闭）</label></div>
+                        <div class="meridian-line-header"><span class="meridian-line-title">布林带</span></div>
+                        <div class="meridian-checkbox-item"><input type="checkbox" id="meridianBbEnabled"><label for="meridianBbEnabled">显示布林带（默认关闭）</label></div>
                         <div class="meridian-input-group" style="margin-top: 10px;">
-                            <div class="meridian-input-item"><label>MFI长度</label><input type="number" id="meridianMfiLength" value="14" min="1" max="200"></div>
-                            <div class="meridian-input-item"><label>超买阈值</label><input type="number" id="meridianMfiOverBought" value="80" min="1" max="100"></div>
-                            <div class="meridian-input-item"><label>超卖阈值</label><input type="number" id="meridianMfiOverSold" value="20" min="1" max="100"></div>
+                            <div class="meridian-input-item"><label>布林带周期</label><input type="number" id="meridianBbPeriod" value="30" min="1" max="500"></div>
+                            <div class="meridian-input-item"><label>布林带偏差</label><input type="number" id="meridianBbDeviation" value="2.0" min="0.1" max="10" step="0.1"></div>
                         </div>
                         <div class="meridian-input-group" style="margin-top: 10px;">
-                            <div class="meridian-input-item"><label>MFI线颜色</label><input type="color" id="meridianMfiColor" value="#7E57C2"></div>
-                            <div class="meridian-input-item"><label>背景填充透明度(%)</label><input type="number" id="meridianMfiFillOpacity" value="8" min="0" max="100"></div>
+                            <div class="meridian-input-item"><label>上轨颜色</label><input type="color" id="meridianBbUpperColor" value="#FF00A2"></div>
+                            <div class="meridian-input-item"><label>中轨颜色</label><input type="color" id="meridianBbBasisColor" value="#869F09"></div>
+                            <div class="meridian-input-item"><label>下轨颜色</label><input type="color" id="meridianBbLowerColor" value="#035C6D"></div>
                         </div>
+                        <div class="meridian-input-group" style="margin-top: 10px;"><div class="meridian-input-item"><label>通道填充透明度(%)</label><input type="number" id="meridianBbFillOpacity" value="6" min="0" max="100"></div></div>
                     </div>
                 </div>
                 <div class="meridian-modal-footer">
@@ -13597,7 +13609,11 @@
                     </div>
                     <div class="fibonacci-control-group">
                     </div>
-                    <button class="fibonacci-settings-btn" id="fibonacciPercentScaleBtn" onclick="toggleFibonacciPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="fibonacci-settings-btn" id="fibonacciDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(fibonacciChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="fibonacci-settings-btn" id="fibonacciPercentScaleBtn" onclick="toggleFibonacciPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -14255,7 +14271,11 @@
                     </div>
                     <div class="volprofile-control-group">
                     </div>
-                    <button class="volprofile-settings-btn" id="volprofilePercentScaleBtn" onclick="toggleVolprofilePercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="volprofile-settings-btn" id="volprofileDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(volprofileChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="volprofile-settings-btn" id="volprofilePercentScaleBtn" onclick="toggleVolprofilePercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -14574,7 +14594,11 @@
                     </div>
                     <div class="supplydemand-control-group">
                     </div>
-                    <button class="supplydemand-settings-btn" id="supplydemandPercentScaleBtn" onclick="toggleSupplydemandPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="supplydemand-settings-btn" id="supplydemandDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(supplydemandChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="supplydemand-settings-btn" id="supplydemandPercentScaleBtn" onclick="toggleSupplydemandPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -14985,21 +15009,6 @@
                         </svg>
                         总分离度
                     </button>
-                    <button class="guppywidth-settings-btn" id="guppywidthSupertrendQueryBtn" onclick="toggleGuppywidthSupertrendQueryMode()" title="Supertrend趋势查询">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 3v18h18"/>
-                            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
-                        </svg>
-                        ST查询
-                    </button>
-                    <div class="guppywidth-control-group">
-                        <label>归一化类型</label>
-                        <select id="guppywidthNormType" onchange="onGuppywidthNormTypeChange()">
-                            <option value="相对价格" selected>相对价格</option>
-                            <option value="历史极值">历史极值</option>
-                            <option value="波动率调整">波动率调整</option>
-                        </select>
-                    </div>
                     <div class="guppywidth-control-group">
                         <label>K线周期</label>
                         <select id="guppywidthInterval" onchange="onGuppywidthIntervalChange()">
@@ -15016,7 +15025,11 @@
                     </div>
                     <div class="guppywidth-control-group">
                     </div>
-                    <button class="guppywidth-settings-btn" id="guppywidthPercentScaleBtn" onclick="toggleGuppywidthPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
+                    <button type="button" class="guppywidth-settings-btn" id="guppywidthDynamicYScaleBtn" onclick="toggleDynamicKlineYScale(guppywidthChart)" aria-pressed="false" title="动态Y轴缩放：平移后按视野内K线自动调整Y轴">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/><path d="M3 12h4M17 12h4"/></svg>
+                        动态Y
+                    </button>
+<button class="guppywidth-settings-btn" id="guppywidthPercentScaleBtn" onclick="toggleGuppywidthPercentScale()" title="比例缩放：固定Y轴范围为7.5%">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect x="2" y="2" width="20" height="20" rx="2" stroke="currentColor"/>
                             <line x1="12" y1="2" x2="12" y2="22" stroke-dasharray="2 2"/>
@@ -15163,6 +15176,26 @@
                             <div class="guppywidth-input-item">
                                 <label>EMA 15</label>
                                 <input type="number" id="guppywidthSlowLen15" value="66" min="1" max="200">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 归一化设置 -->
+                    <div class="guppywidth-line-section">
+                        <div class="guppywidth-line-header">
+                            <span class="guppywidth-line-title">
+                                <span class="guppywidth-line-color" style="background: #7E57C2;"></span>
+                                归一化设置
+                            </span>
+                        </div>
+                        <div class="guppywidth-input-group">
+                            <div class="guppywidth-input-item">
+                                <label>归一化类型</label>
+                                <select id="guppywidthNormType">
+                                    <option value="相对价格" selected>相对价格</option>
+                                    <option value="历史极值">历史极值</option>
+                                    <option value="波动率调整">波动率调整</option>
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -15373,117 +15406,6 @@
                 <div class="guppywidth-modal-footer">
                     <button class="guppywidth-btn-cancel" onclick="closeGuppywidthSettings()">取消</button>
                     <button class="guppywidth-btn-apply" onclick="applyGuppywidthSettings()">应用设置</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- CM Super Guppy Width Supertrend查询结果弹窗 -->
-        <div class="trend-query-modal-overlay" id="guppywidthSupertrendQueryModalOverlay" style="display: none;" onclick="closeGuppywidthSupertrendQueryPanel()">
-            <div class="trend-query-modal" onclick="event.stopPropagation()">
-                <div class="trend-query-modal-header">
-                    <div class="trend-query-modal-title-section">
-                        <span class="trend-query-modal-title">📊 Supertrend趋势查询</span>
-                        <span class="trend-query-modal-subtitle" id="queryGuppywidthSupertrendSelectedTime">--</span>
-                    </div>
-                    <button class="trend-query-modal-close" onclick="closeGuppywidthSupertrendQueryPanel()">×</button>
-                </div>
-                <div class="trend-query-modal-content">
-                    <!-- 左侧：K线价格信息 -->
-                    <div class="trend-query-kline-section-compact">
-                        <div class="trend-query-section-title">📈 K线价格</div>
-                        <div class="trend-query-kline-table" id="queryGuppywidthSupertrendPriceInfo">
-                            <!-- 动态填充 -->
-                        </div>
-                    </div>
-
-                    <!-- 右侧：Supertrend指标（垂直排列） -->
-                    <div class="trend-query-metrics-compact">
-                        <div class="trend-query-metric-item">
-                            <div class="trend-query-metric-label">趋势方向</div>
-                            <div class="trend-query-metric-value" id="queryGuppywidthSupertrendTrendResult">--</div>
-                        </div>
-                        <div class="trend-query-metric-item">
-                            <div class="trend-query-metric-label">趋势强度</div>
-                            <div class="trend-query-metric-value" id="queryGuppywidthSupertrendStrengthResult">--</div>
-                        </div>
-                        <div class="trend-query-metric-item">
-                            <div class="trend-query-metric-label">ATR值</div>
-                            <div class="trend-query-metric-value" id="queryGuppywidthSupertrendAtrResult">--</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- RSI 设置弹窗 -->
-        <div class="guppy-modal-overlay" id="rsiModalOverlay" onclick="closeRSISettings()">
-            <div class="guppy-modal" onclick="event.stopPropagation()">
-                <div class="guppy-modal-header">
-                    <span class="guppy-modal-title">⚙️ RSI 参数设置</span>
-                    <button class="guppy-modal-close" onclick="closeRSISettings()">×</button>
-                </div>
-                <div class="guppy-modal-body">
-                    <div class="guppy-line-section">
-                        <div class="guppy-line-header">
-                            <span class="guppy-line-title">
-                                <span class="guppy-line-color" style="background: #7E57C2;"></span>
-                                RSI 参数
-                            </span>
-                        </div>
-                        <div class="guppy-input-group">
-                            <div class="guppy-input-item">
-                                <label>RSI 周期</label>
-                                <input type="number" id="rsiLengthInput" value="14" min="1" max="100">
-                            </div>
-                        </div>
-                        <div class="guppy-input-group" style="margin-top: 10px;">
-                            <div class="guppy-input-item">
-                                <label>数据源</label>
-                                <select id="rsiSourceInput" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc;">
-                                    <option value="close">收盘价 (close)</option>
-                                    <option value="open">开盘价 (open)</option>
-                                    <option value="high">最高价 (high)</option>
-                                    <option value="low">最低价 (low)</option>
-                                    <option value="hl2">平均价 (hl2)</option>
-                                    <option value="ohlc4">OHLC4</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="guppy-line-section" style="margin-top: 15px;">
-                        <div class="guppy-line-header">
-                            <span class="guppy-line-title">
-                                <span class="guppy-line-color" style="background: #00AA00;"></span>
-                                RSI 平滑均线 (MA)
-                            </span>
-                            <label class="checkbox-label">
-                                <input type="checkbox" id="rsiMaEnabledInput">
-                                <span>显示</span>
-                            </label>
-                        </div>
-                        <div class="guppy-input-group">
-                            <div class="guppy-input-item">
-                                <label>均线类型</label>
-                                <select id="rsiMaTypeInput" style="width: 100%; padding: 6px; border-radius: 4px; border: 1px solid #ccc;">
-                                    <option value="SMA">SMA (简单移动平均)</option>
-                                    <option value="EMA">EMA (指数移动平均)</option>
-                                    <option value="SMMA">SMMA (平滑移动平均)</option>
-                                    <option value="WMA">WMA (加权移动平均)</option>
-                                    <option value="VWMA">VWMA (成交量加权平均)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="guppy-input-group" style="margin-top: 10px;">
-                            <div class="guppy-input-item">
-                                <label>MA 周期</label>
-                                <input type="number" id="rsiMaLengthInput" value="14" min="1" max="100">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="guppy-modal-footer">
-                    <button class="guppy-btn-cancel" onclick="closeRSISettings()">取消</button>
-                    <button class="guppy-btn-apply" onclick="applyRSISettings()">应用设置</button>
                 </div>
             </div>
         </div>
@@ -15907,6 +15829,354 @@
             }
         }
 
+        // 用整次拖动的累计位移识别操作意图，忽略不足3像素的鼠标或触摸抖动。
+        const KLINE_PAN_DIRECTION_THRESHOLD_PX = 3;
+
+        // 所有图表共用同一帧渲染队列：update优先于draw，同一帧内同一图表最多渲染一次。
+        // 避免拖动、实时价格、鼠标价格和倒计时分别清空Canvas而造成闪烁。
+        const sharedChartRenderStates = new WeakMap();
+        function scheduleChartRender(chartInstance, mode = 'draw') {
+            if (!chartInstance || !chartInstance.canvas || !chartInstance.ctx) return;
+            let state = sharedChartRenderStates.get(chartInstance);
+            if (!state) {
+                state = { rafId: null, needsUpdate: false };
+                sharedChartRenderStates.set(chartInstance, state);
+            }
+            if (mode === 'update') state.needsUpdate = true;
+            if (state.rafId !== null) return;
+
+            state.rafId = requestAnimationFrame(() => {
+                state.rafId = null;
+                if (!chartInstance.canvas || !chartInstance.ctx || !chartInstance.canvas.isConnected) return;
+                const needsUpdate = state.needsUpdate;
+                state.needsUpdate = false;
+                if (needsUpdate) chartInstance.update('none');
+                else chartInstance.draw();
+            });
+        }
+
+        // 每次按下都重新识别方向；一旦本次拖动出现明确的Y向位移，锁定到松开为止。
+        function resetKlinePanDirectionLock(event) {
+            const canvas = event.target?.closest?.('canvas');
+            if (canvas) canvas._klineVerticalPanLocked = false;
+        }
+        document.addEventListener('mousedown', resetKlinePanDirectionLock, true);
+        document.addEventListener('touchstart', resetKlinePanDirectionLock, { capture: true, passive: true });
+
+        // 各K线图表的动态Y轴开关状态；默认关闭，图表重建后仍按canvas id保留状态。
+        const dynamicKlineYScaleModes = Object.create(null);
+        const dynamicKlineYScaleButtonIds = {
+            mainChart: 'mainDynamicYScaleBtn',
+            meridianChart: 'meridianDynamicYScaleBtn',
+            haikinashiChart: 'haikinashiDynamicYScaleBtn',
+            pivotChart: 'pivotDynamicYScaleBtn',
+            vrsiChart: 'vrsiDynamicYScaleBtn',
+            bbChart: 'bbDynamicYScaleBtn',
+            dcChart: 'dcDynamicYScaleBtn',
+            volprofileChart: 'volprofileDynamicYScaleBtn',
+            supplydemandChart: 'supplydemandDynamicYScaleBtn',
+            fibonacciChart: 'fibonacciDynamicYScaleBtn',
+            ibautoChart: 'ibautoDynamicYScaleBtn',
+            keylevelsChart: 'keylevelsDynamicYScaleBtn',
+            guppywidthChart: 'guppywidthDynamicYScaleBtn',
+            guppyMMAChart: 'guppyDynamicYScaleBtn'
+        };
+        const percentScaleButtonIds = {
+            mainChart: 'mainPercentScaleBtn',
+            meridianChart: 'meridianPercentScaleBtn',
+            haikinashiChart: 'haikinashiPercentScaleBtn',
+            pivotChart: 'pivotPercentScaleBtn',
+            vrsiChart: 'vrsiPercentScaleBtn',
+            bbChart: 'bbPercentScaleBtn',
+            dcChart: 'dcPercentScaleBtn',
+            volprofileChart: 'volprofilePercentScaleBtn',
+            supplydemandChart: 'supplydemandPercentScaleBtn',
+            fibonacciChart: 'fibonacciPercentScaleBtn',
+            ibautoChart: 'ibautoPercentScaleBtn',
+            keylevelsChart: 'keylevelsPercentScaleBtn',
+            guppywidthChart: 'guppywidthPercentScaleBtn',
+            guppyMMAChart: 'guppyPercentScaleBtn'
+        };
+
+        function isDynamicKlineYScaleEnabled(chartInstance) {
+            const canvasId = chartInstance?.canvas?.id;
+            return Boolean(canvasId && dynamicKlineYScaleModes[canvasId] === true);
+        }
+
+        function updateScaleButtonState(buttonId, enabled) {
+            const btn = document.getElementById(buttonId);
+            if (!btn) return;
+            btn.classList.toggle('active', enabled);
+            btn.setAttribute('aria-pressed', String(enabled));
+        }
+
+        // 开启动态Y时直接退出比例模式，不调用比例开关，避免触发额外重置。
+        function disablePercentScaleForDynamicY(chartInstance) {
+            const canvasId = chartInstance?.canvas?.id;
+            switch (canvasId) {
+                case 'mainChart': mainPercentScaleMode = false; break;
+                case 'meridianChart': meridianSettings.percentScaleMode = false; break;
+                case 'haikinashiChart': haikinashiSettings.percentScaleMode = false; break;
+                case 'pivotChart': pivotSettings.percentScaleMode = false; break;
+                case 'vrsiChart': vrsiSettings.percentScaleMode = false; break;
+                case 'bbChart': bbSettings.percentScaleMode = false; break;
+                case 'dcChart': dcSettings.percentScaleMode = false; break;
+                case 'volprofileChart': volprofileSettings.percentScaleMode = false; break;
+                case 'supplydemandChart': supplydemandSettings.percentScaleMode = false; break;
+                case 'fibonacciChart': fibonacciSettings.percentScaleMode = false; break;
+                case 'ibautoChart': ibautoSettings.percentScaleMode = false; break;
+                case 'keylevelsChart': keylevelsSettings.percentScaleMode = false; break;
+                case 'guppywidthChart': guppywidthSettings.percentScaleMode = false; break;
+                case 'guppyMMAChart': guppySettings.percentScaleMode = false; break;
+                default: return;
+            }
+            updateScaleButtonState(percentScaleButtonIds[canvasId], false);
+        }
+
+        // 手动关闭动态Y时，沿用各图“退出比例缩放”的恢复路径：保留X轴，仅恢复默认Y轴。
+        function resetKlineYScaleAfterDynamicDisable(chartInstance) {
+            const canvasId = chartInstance?.canvas?.id;
+            if (canvasId === 'meridianChart') {
+                resetMeridianChartZoom(true);
+                return;
+            }
+            if (canvasId === 'keylevelsChart') {
+                resetKeyLevelsChartZoom(true);
+                return;
+            }
+            const resetZoomByCanvas = {
+                mainChart: resetChartZoom,
+                haikinashiChart: resetHaikinashiChartZoom,
+                pivotChart: resetPivotChartZoom,
+                vrsiChart: resetVrsiChartZoom,
+                bbChart: resetBbChartZoom,
+                dcChart: resetDcChartZoom,
+                volprofileChart: resetVolprofileChartZoom,
+                supplydemandChart: resetSupplydemandChartZoom,
+                fibonacciChart: resetFibonacciChartZoom,
+                ibautoChart: resetIBAutoChartZoom,
+                guppywidthChart: resetGuppywidthChartZoom,
+                guppyMMAChart: resetGuppyChartZoom
+            };
+            const resetZoom = resetZoomByCanvas[canvasId];
+            if (resetZoom) resetChartZoomPreservingX(chartInstance, resetZoom);
+        }
+
+        function setDynamicKlineYScaleMode(chartInstance, enabled, applyScale = false, restoreYOnDisable = false) {
+            const canvasId = chartInstance?.canvas?.id;
+            if (!canvasId || !dynamicKlineYScaleButtonIds[canvasId]) return;
+            dynamicKlineYScaleModes[canvasId] = enabled;
+            updateScaleButtonState(dynamicKlineYScaleButtonIds[canvasId], enabled);
+
+            // 关闭时清除尚未结算的拖动，防止鼠标松开后又自动改Y轴。
+            if (!enabled) {
+                pendingDynamicKlineYPanStates.delete(chartInstance);
+                if (restoreYOnDisable) resetKlineYScaleAfterDynamicDisable(chartInstance);
+                return;
+            }
+            if (!applyScale) return;
+
+            disablePercentScaleForDynamicY(chartInstance);
+            const xScale = chartInstance.scales?.x;
+            const rightEdge = xScale?.options?.max ?? xScale?.max;
+            const applied = canvasId === 'keylevelsChart'
+                ? applyKeylevelsDynamicYScale(rightEdge)
+                : applyDynamicKlineYScale(chartInstance, rightEdge);
+            if (applied) chartInstance.update('none');
+        }
+
+        function toggleDynamicKlineYScale(chartInstance) {
+            if (!chartInstance) return;
+            setDynamicKlineYScaleMode(chartInstance, !isDynamicKlineYScaleEnabled(chartInstance), true, true);
+        }
+
+        // 各K线图表共用动态Y轴配置；Key Levels保留其独立实现。
+        function getDynamicKlineYConfig(chartInstance) {
+            const canvasId = chartInstance?.canvas?.id;
+            let data = null;
+            let percentMode = false;
+            let paddingRatio = 0.1;
+            let syncY2 = false;
+
+            switch (canvasId) {
+                case 'mainChart':
+                    data = klineData;
+                    percentMode = mainPercentScaleMode;
+                    paddingRatio = MAIN_KLINE_Y_PADDING_RATIO;
+                    break;
+                case 'meridianChart': data = meridianKlineData; percentMode = meridianSettings.percentScaleMode; break;
+                case 'haikinashiChart': data = haikinashiKlineData; percentMode = haikinashiSettings.percentScaleMode; break;
+                case 'pivotChart': data = pivotKlineData; percentMode = pivotSettings.percentScaleMode; break;
+                case 'vrsiChart': data = vrsiKlineData; percentMode = vrsiSettings.percentScaleMode; break;
+                case 'bbChart': data = bbKlineData; percentMode = bbSettings.percentScaleMode; break;
+                case 'dcChart': data = dcKlineData; percentMode = dcSettings.percentScaleMode; break;
+                case 'volprofileChart': data = volprofileKlineData; percentMode = volprofileSettings.percentScaleMode; break;
+                case 'supplydemandChart': data = supplydemandKlineData; percentMode = supplydemandSettings.percentScaleMode; break;
+                case 'fibonacciChart': data = fibonacciKlineData; percentMode = fibonacciSettings.percentScaleMode; break;
+                case 'ibautoChart': data = ibautoKlineData; percentMode = ibautoSettings.percentScaleMode; break;
+                case 'guppywidthChart': data = guppywidthKlineData; percentMode = guppywidthSettings.percentScaleMode; break;
+                case 'guppyMMAChart':
+                    data = guppyKlineData;
+                    percentMode = guppySettings.percentScaleMode;
+                    syncY2 = true;
+                    break;
+                default: return null;
+            }
+            return { data, percentMode, paddingRatio, syncY2 };
+        }
+
+        // 只取当前X轴视野内实际可见的K线，避免固定回看窗口把视野外的极值纳入Y轴。
+        function getVisibleDynamicKlineData(data, leftEdge, rightEdge) {
+            if (!Array.isArray(data) || data.length === 0) return [];
+            const left = Number(leftEdge);
+            const right = Number(rightEdge);
+            if (!Number.isFinite(left) || !Number.isFinite(right) || left > right) return [];
+
+            // 数据按时间升序排列，用两次二分查找定位可见区间，避免拖动时遍历全部历史数据。
+            let low = 0;
+            let high = data.length;
+            while (low < high) {
+                const mid = (low + high) >> 1;
+                const k = data[mid];
+                const t = Number(k.t ?? k.time ?? k.timestamp);
+                if (Number.isFinite(t) && t < left) low = mid + 1;
+                else high = mid;
+            }
+            const firstVisibleIndex = low;
+
+            low = firstVisibleIndex;
+            high = data.length;
+            while (low < high) {
+                const mid = (low + high) >> 1;
+                const k = data[mid];
+                const t = Number(k.t ?? k.time ?? k.timestamp);
+                if (Number.isFinite(t) && t <= right) low = mid + 1;
+                else high = mid;
+            }
+            const lastVisibleIndexExclusive = low;
+            if (lastVisibleIndexExclusive <= firstVisibleIndex) return [];
+            return data.slice(firstVisibleIndex, lastVisibleIndexExclusive);
+        }
+
+        // 将本次拖动的纵向位移换算为相对于拖动起始范围的比例，便于叠加到新的动态范围。
+        function getKlineYPanOffsetRatio(yScale, startYMin, startYMax) {
+            const startMin = Number(startYMin);
+            const startRange = Number(startYMax) - startMin;
+            const currentMin = Number(yScale?.options?.min);
+            if (!Number.isFinite(startMin) || !Number.isFinite(startRange) || startRange === 0 || !Number.isFinite(currentMin)) return 0;
+            return (currentMin - startMin) / startRange;
+        }
+
+        // 只调整K线价格轴，不覆盖MACD、MFI、成交量等独立指标轴。
+        function applyDynamicKlineYScale(chartInstance, rightEdge, panOffsetRatio = 0) {
+            if (!isDynamicKlineYScaleEnabled(chartInstance)) return false;
+            const config = getDynamicKlineYConfig(chartInstance);
+            const yScale = chartInstance?.scales?.y;
+            if (!config || config.percentMode || !yScale) return false;
+            const xScale = chartInstance.scales.x;
+            const leftEdge = xScale?.options?.min ?? xScale?.min;
+            const visibleData = getVisibleDynamicKlineData(
+                config.data,
+                leftEdge,
+                rightEdge ?? xScale?.options?.max ?? xScale?.max
+            );
+            if (visibleData.length === 0) return false;
+
+            let minPrice = Infinity;
+            let maxPrice = -Infinity;
+            visibleData.forEach(k => {
+                const values = [k.l ?? k.low, k.h ?? k.high, k.o ?? k.open, k.c ?? k.close];
+                values.forEach(value => {
+                    const price = Number(value);
+                    if (!Number.isFinite(price)) return;
+                    minPrice = Math.min(minPrice, price);
+                    maxPrice = Math.max(maxPrice, price);
+                });
+            });
+            if (minPrice === Infinity || maxPrice === -Infinity) return false;
+
+            const padding = (maxPrice - minPrice) * config.paddingRatio;
+            const baseMin = minPrice - padding;
+            const baseMax = maxPrice + padding;
+            const ratio = Number(panOffsetRatio);
+            const manualOffset = Number.isFinite(ratio) ? (baseMax - baseMin) * ratio : 0;
+            const min = baseMin + manualOffset;
+            const max = baseMax + manualOffset;
+            yScale.options.min = min;
+            yScale.options.max = max;
+            if (config.syncY2 && chartInstance.scales.y2) {
+                chartInstance.scales.y2.options.min = min;
+                chartInstance.scales.y2.options.max = max;
+            }
+            return true;
+        }
+
+        function isPureHorizontalKlinePan(chartInstance, xScale, startXMin, startXMax, deltaX, deltaY) {
+            const horizontalDelta = Number(deltaX);
+            const verticalDelta = Number(deltaY);
+            if (!Number.isFinite(horizontalDelta) || !Number.isFinite(verticalDelta)) return false;
+
+            const absX = Math.abs(horizontalDelta);
+            const absY = Math.abs(verticalDelta);
+            const canvas = chartInstance?.canvas;
+            // 只有Y向占主导且已有明确位移时才锁定，避免横向拖动中的轻微上下抖动误关闭动态Y轴。
+            const hasVerticalIntent = Math.max(absX, absY) >= 6 && absY >= KLINE_PAN_DIRECTION_THRESHOLD_PX && absY > absX;
+            if (hasVerticalIntent && canvas) canvas._klineVerticalPanLocked = true;
+            // 一旦识别出Y向主导操作，本次拖动内即使回到起点附近或斜向移动，也不再自动重算Y轴。
+            if (canvas?._klineVerticalPanLocked) return false;
+            if (!xScale || (xScale.options.min === startXMin && xScale.options.max === startXMax)) return false;
+            // 识别横向主导操作，允许存在不大于X位移的纵向抖动。
+            return absX >= KLINE_PAN_DIRECTION_THRESHOLD_PX && absX >= absY;
+        }
+
+        // 横向拖动期间只暂存最终视野，松开后统一计算一次Y轴，避免反复改范围造成跳动或闪烁。
+        const pendingDynamicKlineYPanStates = new Map();
+
+        function applyDynamicKlineYScaleOnHorizontalPan(chartInstance, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY) {
+            const isHorizontalPan = isPureHorizontalKlinePan(chartInstance, xScale, startXMin, startXMax, deltaX, deltaY);
+            const pending = pendingDynamicKlineYPanStates.get(chartInstance);
+
+            // 即使最后一点点移回起点，也更新已暂存的右边界，确保结算使用最终视野。
+            if (!isHorizontalPan) {
+                if (pending && !chartInstance?.canvas?._klineVerticalPanLocked) {
+                    pending.rightEdge = xScale?.options?.max ?? xScale?.max;
+                    pending.panOffsetRatio = getKlineYPanOffsetRatio(yScale, startYMin, startYMax);
+                }
+                return false;
+            }
+
+            pendingDynamicKlineYPanStates.set(chartInstance, {
+                rightEdge: xScale?.options?.max ?? xScale?.max,
+                panOffsetRatio: getKlineYPanOffsetRatio(yScale, startYMin, startYMax)
+            });
+            return false;
+        }
+
+        function flushPendingDynamicKlineYScales() {
+            if (pendingDynamicKlineYPanStates.size === 0) return;
+            const entries = Array.from(pendingDynamicKlineYPanStates.entries());
+            pendingDynamicKlineYPanStates.clear();
+
+            entries.forEach(([chartInstance, state]) => {
+                // 一旦本次拖动识别为纵向操作，完全保留用户手动Y向位置。
+                if (!chartInstance?.canvas || chartInstance.canvas._klineVerticalPanLocked) return;
+                const applied = applyDynamicKlineYScale(chartInstance, state.rightEdge, state.panOffsetRatio);
+                if (applied) scheduleChartRender(chartInstance, 'update');
+            });
+        }
+
+        document.addEventListener('mouseup', flushPendingDynamicKlineYScales, true);
+        document.addEventListener('mouseleave', (event) => {
+            const canvas = event.target?.closest?.('canvas');
+            if (!canvas) return;
+            const belongsToPendingChart = Array.from(pendingDynamicKlineYPanStates.keys())
+                .some(chartInstance => chartInstance.canvas === canvas);
+            if (belongsToPendingChart) flushPendingDynamicKlineYScales();
+        }, true);
+        document.addEventListener('touchend', flushPendingDynamicKlineYScales, { capture: true, passive: true });
+        document.addEventListener('touchcancel', flushPendingDynamicKlineYScales, { capture: true, passive: true });
+        window.addEventListener('blur', flushPendingDynamicKlineYScales);
+
         // 退出比例缩放时只恢复Y轴：原重置函数可能包含X轴重置和末根K线对齐，
         // 因此在同一同步流程结束后还原进入函数前的实际X轴视野，避免画面跳动。
         function resetChartZoomPreservingX(chartInstance, resetZoom) {
@@ -15924,6 +16194,7 @@
             if (!restoredXScale) return;
             restoredXScale.options.min = currentXMin;
             restoredXScale.options.max = currentXMax;
+            applyDynamicKlineYScale(chartInstance, currentXMax);
             chartInstance.update('none');
         }
 
@@ -15937,11 +16208,7 @@
         }
 
         function requestSharedMousePriceDraw(chart, state) {
-            if (state.raf !== null) return;
-            state.raf = requestAnimationFrame(() => {
-                state.raf = null;
-                chart.draw();
-            });
+            scheduleChartRender(chart, 'draw');
         }
 
         const sharedMousePricePlugin = {
@@ -16059,10 +16326,10 @@
         let klineData = [];
         let mainEmaEnabled = true;
         let mainPercentScaleMode = false;  // 主图表比例缩放模式（固定Y轴范围为8.25%）
-        // 主图比例缩放模式的Y轴范围扩展系数：与容器高度提升比例一致（650→715px）
+        // 主图Y轴范围扩展系数：与容器高度提升比例一致（650→715px），
+        // 用于在加高图表后按比例放宽价格区间，保持K线的像素密度不变
         const MAIN_Y_RANGE_SCALE = 1.1;
-        // 默认缩放与重置缩放时，K线价格区间之外，上下各保留绘图区高度的15%
-        const MAIN_DEFAULT_Y_PADDING_RATIO = 0.15;
+        const MAIN_KLINE_Y_PADDING_RATIO = 0.15;  // 主K线默认/重置：以上下各15%留白
 
         // External Tooltip Handler - 自定义HTML tooltip，支持"平均"行深海蓝高亮
         const getOrCreateTooltip = (chart) => {
@@ -17280,12 +17547,13 @@
             macdUpColor: '#1EFF00',
             macdDownColor: '#FBA7E0',
             macdFillOpacity: 45,
-            mfiEnabled: false,
-            mfiLength: 14,
-            mfiOverBought: 80,
-            mfiOverSold: 20,
-            mfiColor: '#7E57C2',
-            mfiFillOpacity: 8
+            bbEnabled: false,
+            bbPeriod: 30,
+            bbDeviation: 2.0,
+            bbUpperColor: '#FF00A2',
+            bbBasisColor: '#869F09',
+            bbLowerColor: '#035C6D',
+            bbFillOpacity: 6
         };
 
         function onMeridianIntervalChange() {
@@ -17734,7 +18002,13 @@
             return { symbol, interval, dataKey: `${symbol}_${interval}` };
         }
 
+        function isMeridianPanActive() {
+            return Boolean(meridianChart?.canvas?._meridianPanActive);
+        }
+
         function scheduleMeridianBreakSampleCheck(delay = 0) {
+            // 平移期间不启动破位样本补载，松开后由平移结束处理器重新调度。
+            if (isMeridianPanActive()) return;
             if (meridianSampleAutoLoadRunning) {
                 // 历史追加会触发再次计算；合并为当前任务结束后的最后一次检查。
                 meridianSampleAutoLoadQueued = true;
@@ -17748,10 +18022,10 @@
         }
 
         async function ensureMeridianBreakSample() {
-            if (meridianSampleAutoLoadRunning) return;
+            if (meridianSampleAutoLoadRunning || isMeridianPanActive()) return;
             meridianSampleAutoLoadRunning = true;
             try {
-                while (meridianSettings.trendlineEnabled && meridianSettings.showPanel) {
+                while (meridianSettings.trendlineEnabled && meridianSettings.showPanel && !isMeridianPanActive()) {
                     const trendState = meridianTrendState;
                     const data = meridianKlineData || [];
                     if (!trendState || !data.length) break;
@@ -17794,12 +18068,13 @@
                     const currentContext = getMeridianBreakSampleContext();
                     if (currentContext.dataKey !== context.dataKey || historyState.dataKey !== context.dataKey) break;
                     // 历史数据只参与计算，不改变用户正在观察的X/Y可视区间。
-                    if (viewAtStart && meridianChart === chartAtStart) {
+                    // 如果等待请求期间用户开始平移，绝不能用请求前的旧视口覆盖当前拖动位置。
+                    if (viewAtStart && meridianChart === chartAtStart && !isMeridianPanActive()) {
                         chartAtStart.options.scales.x.min = viewAtStart.xMin;
                         chartAtStart.options.scales.x.max = viewAtStart.xMax;
                         chartAtStart.options.scales.y.min = viewAtStart.yMin;
                         chartAtStart.options.scales.y.max = viewAtStart.yMax;
-                        chartAtStart.update('none');
+                        scheduleChartRender(chartAtStart, 'update');
                     }
                     if (!meridianTrendState || meridianTrendState.book.heldAll >= MERIDIAN_MIN_BREAK_SAMPLE) break;
                     if (historyState.exhausted || (meridianKlineData || []).length >= MERIDIAN_MAX_AUTO_KLINES) break;
@@ -17873,7 +18148,7 @@
                 calculateKeyLevelsData();
                 keylevelsChart.data.datasets = buildKeyLevelsDatasets();
                 keylevelsChart.update('none');
-                keylevelsChart.draw();
+                scheduleChartRender(keylevelsChart, 'draw');
             }
         });
 
@@ -18802,6 +19077,32 @@
                 ctx.restore();
             }
 
+            // 数据按时间升序排列。只遍历可视区间及左右各一个补间点，避免历史补载后每帧绘制数千个屏外图元。
+            function getMeridianVisibleIndexRange(chart, data) {
+                const length = data?.length || 0;
+                if (!length) return { start: 0, end: -1 };
+                const xScale = chart.scales.x;
+                const scaleMin = Number(xScale?.min);
+                const scaleMax = Number(xScale?.max);
+                if (!Number.isFinite(scaleMin) || !Number.isFinite(scaleMax)) return { start: 0, end: length - 1 };
+                const minTime = Math.min(scaleMin, scaleMax);
+                const maxTime = Math.max(scaleMin, scaleMax);
+                const lowerBound = value => {
+                    let low = 0;
+                    let high = length;
+                    while (low < high) {
+                        const mid = (low + high) >> 1;
+                        if (Number(data[mid]?.x) < value) low = mid + 1;
+                        else high = mid;
+                    }
+                    return low;
+                };
+                return {
+                    start: Math.max(0, lowerBound(minTime) - 1),
+                    end: Math.min(length - 1, lowerBound(maxTime))
+                };
+            }
+
             const meridianTrendlinePlugin = {
                 id: 'meridianTrendlines',
                 beforeDatasetsDraw(chart) {
@@ -18887,7 +19188,8 @@
                         const meta = dsIndex >= 0 ? chart.getDatasetMeta(dsIndex) : null;
                         const background = getComputedStyle(document.body).getPropertyValue('--bg-secondary').trim() || '#0a0a0a';
                         const points = chart.data.datasets[dsIndex]?.data || [];
-                        for (let q = 0; q < points.length; q++) {
+                        const visibleRange = getMeridianVisibleIndexRange(chart, points);
+                        for (let q = visibleRange.start; q <= visibleRange.end; q++) {
                             const shade = state.candleShades[q];
                             const raw = points[q];
                             const el = meta?.data?.[q];
@@ -19090,6 +19392,7 @@
             const meridianDrawPlugin = {
                 id: 'meridianDraw',
                 afterDraw: function(chart) {
+                    drawBollingerPriceLabels(chart, meridianKlineData, meridianSettings);
                     if (!meridianSettings.candlestickEnabled || !meridianKlineData || meridianKlineData.length === 0) return;
                     const ctx = chart.ctx;
                     const yAxis = chart.scales.y;
@@ -19235,7 +19538,8 @@
                     const __smaFillOpacity = (meridianSettings.smaFillOpacity || 30) / 100;
 
                     ctx.save();
-                    for (let i = 0; i < sma20Ds.length - 1; i++) {
+                    const visibleRange = getMeridianVisibleIndexRange(chart, sma20Ds);
+                    for (let i = visibleRange.start; i < visibleRange.end; i++) {
                         const s0 = sma20Ds[i].y;
                         const s1 = sma20Ds[i + 1].y;
                         const e0 = ema50Ds[i].y;
@@ -19364,7 +19668,8 @@
                     const __emaFillOpacity = (meridianSettings.emaFillOpacity || 45) / 100;
 
                     ctx.save();
-                    for (let i = 0; i < ema9Ds.length - 1; i++) {
+                    const visibleRange = getMeridianVisibleIndexRange(chart, ema9Ds);
+                    for (let i = visibleRange.start; i < visibleRange.end; i++) {
                         const s0 = ema9Ds[i].y;
                         const s1 = ema9Ds[i + 1].y;
                         const e0 = ema21Ds[i].y;
@@ -19495,7 +19800,8 @@
                         ctx.lineCap = 'round';
                         ctx.lineWidth = 1;
 
-                        for (let i = 0; i < data.length - 1; i++) {
+                        const visibleRange = getMeridianVisibleIndexRange(chart, data);
+                        for (let i = visibleRange.start; i < visibleRange.end; i++) {
                             if (data[i].y === null || data[i + 1].y === null) continue;
                             const x0 = xScale.getPixelForValue(data[i].x);
                             const y0 = yScale.getPixelForValue(data[i].y);
@@ -19589,7 +19895,8 @@
                     const __macdFillOpacity = (meridianSettings.macdFillOpacity || 45) / 100;
 
                     ctx.save();
-                    for (let i = 0; i < macdDs.length - 1; i++) {
+                    const visibleRange = getMeridianVisibleIndexRange(chart, macdDs);
+                    for (let i = visibleRange.start; i < visibleRange.end; i++) {
                         const m0 = macdDs[i].y;
                         const m1 = macdDs[i + 1].y;
                         const s0 = signalDs[i].y;
@@ -19617,102 +19924,6 @@
                         ctx.fill();
                     }
                     ctx.restore();
-                }
-            };
-
-            // 计算MFI
-            const mfiValues = calculateMFI(meridianKlineData, meridianSettings.mfiLength || 14);
-            const mfiTimestamps = meridianKlineData.map(k => k.t || k.time);
-            const mfiData = mfiValues.map((v, i) => v !== null ? { x: mfiTimestamps[i], y: v } : { x: mfiTimestamps[i], y: null });
-
-            // MFI绘制插件（水平线80/50/20 + 背景填充）
-            const meridianMfiDrawPlugin = {
-                id: 'meridianMfiDraw',
-                beforeDatasetsDraw(chart) {
-                    if (!meridianSettings.mfiEnabled) return;
-                    const ctx = chart.ctx;
-                    const xAxis = chart.scales.x;
-                    const y2Axis = chart.scales.y2;
-                    const chartArea = chart.chartArea;
-                    if (!y2Axis) return;
-
-                    const leftX = chartArea.left;
-                    const rightX = chartArea.right;
-                    const topY = chartArea.top;
-                    const bottomY = chartArea.bottom;
-
-                    const overBought = meridianSettings.mfiOverBought || 80;
-                    const overSold = meridianSettings.mfiOverSold || 20;
-                    const yOb = y2Axis.getPixelForValue(overBought);
-                    const yOs = y2Axis.getPixelForValue(overSold);
-                    const yMid = y2Axis.getPixelForValue(50);
-
-                    // 超买超卖区域背景填充（只填充到最后一根K线位置）
-                    if (yOb > topY && yOs < bottomY) {
-                        ctx.save();
-                        const mfiOpacity = (meridianSettings.mfiFillOpacity || 10) / 100;
-                        ctx.fillStyle = `rgba(126, 87, 194, ${mfiOpacity})`;
-                        const mfiDataset = chart.data.datasets.find(ds => ds.label === 'MFI');
-                        const lastTimestamp = (mfiDataset && mfiDataset.data.length > 0) ? mfiDataset.data[mfiDataset.data.length - 1].x : null;
-                        const lastX = lastTimestamp ? xAxis.getPixelForValue(lastTimestamp) : rightX;
-                        const fillRightX = Math.min(rightX, lastX);
-                        ctx.fillRect(leftX, Math.max(topY, yOb), fillRightX - leftX, Math.min(bottomY, yOs) - Math.max(topY, yOb));
-                        ctx.restore();
-                    }
-
-                    // 超买线80
-                    if (yOb >= topY && yOb <= bottomY) {
-                        ctx.save();
-                        ctx.strokeStyle = 'rgba(120, 123, 134, 0.6)';
-                        ctx.lineWidth = 1;
-                        ctx.setLineDash([4, 4]);
-                        ctx.beginPath();
-                        ctx.moveTo(leftX, yOb);
-                        ctx.lineTo(rightX, yOb);
-                        ctx.stroke();
-                        ctx.fillStyle = 'rgba(120, 123, 134, 0.8)';
-                        ctx.font = '11px Arial';
-                        ctx.textAlign = 'right';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(overBought.toString(), rightX - 4, yOb - 8);
-                        ctx.restore();
-                    }
-
-                    // 中轴线50
-                    if (yMid >= topY && yMid <= bottomY) {
-                        ctx.save();
-                        ctx.strokeStyle = 'rgb(19, 154, 35)';
-                        ctx.lineWidth = 2;
-                        ctx.setLineDash([4, 4]);
-                        ctx.beginPath();
-                        ctx.moveTo(leftX, yMid);
-                        ctx.lineTo(rightX, yMid);
-                        ctx.stroke();
-                        ctx.fillStyle = 'rgb(19, 154, 35)';
-                        ctx.font = '11px Arial';
-                        ctx.textAlign = 'right';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText('50', rightX - 4, yMid - 8);
-                        ctx.restore();
-                    }
-
-                    // 超卖线20
-                    if (yOs >= topY && yOs <= bottomY) {
-                        ctx.save();
-                        ctx.strokeStyle = 'rgba(120, 123, 134, 0.6)';
-                        ctx.lineWidth = 1;
-                        ctx.setLineDash([4, 4]);
-                        ctx.beginPath();
-                        ctx.moveTo(leftX, yOs);
-                        ctx.lineTo(rightX, yOs);
-                        ctx.stroke();
-                        ctx.fillStyle = 'rgba(120, 123, 134, 0.8)';
-                        ctx.font = '11px Arial';
-                        ctx.textAlign = 'right';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(overSold.toString(), rightX - 4, yOs - 8);
-                        ctx.restore();
-                    }
                 }
             };
 
@@ -19855,21 +20066,50 @@
                         return ds?._trendColors?.[ctx.p0DataIndex] || ds?.borderColor || 'rgba(128,128,128,0.2)';
                     }
                 }
-            },
-            {
+            }];
+
+            const meridianBbBands = calculateBB(meridianKlineData, meridianSettings.bbPeriod || 30, meridianSettings.bbDeviation || 2.0);
+            const meridianBbTimestamps = meridianKlineData.map(k => k.t || k.time);
+            allDatasets.push({
                 type: 'line',
-                label: 'MFI',
-                data: mfiData,
-                yAxisID: 'y2',
-                borderColor: meridianSettings.mfiColor || '#7E57C2',
+                label: '布林上轨',
+                data: meridianBbBands.upper.map((v, i) => ({ x: meridianBbTimestamps[i], y: v })),
+                yAxisID: 'y',
+                borderColor: meridianSettings.bbUpperColor || '#FF00A2',
                 backgroundColor: 'transparent',
-                borderWidth: 1.5,
+                borderWidth: 1,
                 pointRadius: 0,
                 tension: 0,
                 fill: false,
-                hidden: !meridianSettings.mfiEnabled,
-                order: 2
-            }];
+                hidden: !meridianSettings.bbEnabled,
+                order: 3
+            }, {
+                type: 'line',
+                label: '布林中轨',
+                data: meridianBbBands.basis.map((v, i) => ({ x: meridianBbTimestamps[i], y: v })),
+                yAxisID: 'y',
+                borderColor: meridianSettings.bbBasisColor || '#869F09',
+                backgroundColor: 'transparent',
+                borderWidth: 1,
+                pointRadius: 0,
+                tension: 0,
+                fill: false,
+                hidden: !meridianSettings.bbEnabled,
+                order: 3
+            }, {
+                type: 'line',
+                label: '布林下轨',
+                data: meridianBbBands.lower.map((v, i) => ({ x: meridianBbTimestamps[i], y: v })),
+                yAxisID: 'y',
+                borderColor: meridianSettings.bbLowerColor || '#035C6D',
+                backgroundColor: `rgba(0, 120, 255, ${(meridianSettings.bbFillOpacity || 6) / 100})`,
+                borderWidth: 1,
+                pointRadius: 0,
+                tension: 0,
+                fill: '-2',
+                hidden: !meridianSettings.bbEnabled,
+                order: 3
+            });
 
             meridianChart = new Chart(ctx, {
                 type: 'candlestick',
@@ -19956,7 +20196,6 @@
                                     let ema50Value = null;
                                     let macdText = '';
                                     let signalText = '';
-                                    let mfiText = '';
                                     if (meridianChart && meridianChart.data && meridianChart.data.datasets) {
                                         const ema9Dataset = meridianChart.data.datasets.find(ds => ds.label === 'EMA9');
                                         const ema21Dataset = meridianChart.data.datasets.find(ds => ds.label === 'EMA21');
@@ -19964,7 +20203,6 @@
                                         const ema50Dataset = meridianChart.data.datasets.find(ds => ds.label === 'EMA50');
                                         const macdDataset = meridianChart.data.datasets.find(ds => ds.label === 'MACD');
                                         const signalDataset = meridianChart.data.datasets.find(ds => ds.label === 'Signal');
-                                        const mfiDataset = meridianChart.data.datasets.find(ds => ds.label === 'MFI');
                                         if (ema9Dataset && ema9Dataset.data && ema9Dataset.data[hoveredIndex]) {
                                             const v = ema9Dataset.data[hoveredIndex].y;
                                             if (v !== null && v !== undefined) ema9Value = v;
@@ -19993,12 +20231,6 @@
                                                 signalText = `Signal: ${signalValue.toFixed(4)}`;
                                             }
                                         }
-                                        if (mfiDataset && mfiDataset.data && mfiDataset.data[hoveredIndex]) {
-                                            const mfiValue = mfiDataset.data[hoveredIndex].y;
-                                            if (mfiValue !== null && mfiValue !== undefined) {
-                                                mfiText = `MFI: ${mfiValue.toFixed(2)}`;
-                                            }
-                                        }
                                     }
 
                                     const avgHighLow = (high + low) / 2;
@@ -20018,7 +20250,18 @@
                                     maLines.forEach(item => result.push(`${item.label}: ${formatPrice(item.value)}`));
                                     if (meridianSettings.macdEnabled && macdText) result.push(macdText);
                                     if (meridianSettings.macdEnabled && signalText) result.push(signalText);
-                                    if (meridianSettings.mfiEnabled && mfiText) result.push(mfiText);
+                                    if (meridianSettings.bbEnabled) {
+                                        const bbUpperDataset = meridianChart.data.datasets.find(ds => ds.label === '布林上轨');
+                                        const bbLowerDataset = meridianChart.data.datasets.find(ds => ds.label === '布林下轨');
+                                        if (bbUpperDataset?.data?.[hoveredIndex]) {
+                                            const v = bbUpperDataset.data[hoveredIndex].y;
+                                            if (v !== null && v !== undefined) result.push(`布林上轨: ${formatPrice(v)}`);
+                                        }
+                                        if (bbLowerDataset?.data?.[hoveredIndex]) {
+                                            const v = bbLowerDataset.data[hoveredIndex].y;
+                                            if (v !== null && v !== undefined) result.push(`布林下轨: ${formatPrice(v)}`);
+                                        }
+                                    }
                                     result.push('');
                                     result.push(`涨跌: ${changeSymbol}${formatPrice(Math.abs(change))} (${changeSymbol}${changePercent}%)`);
                                     result.push(`振幅: ${formatPrice(high - low)} (${amplitude}%)`);
@@ -20104,25 +20347,9 @@
                                 scale.min = center - newRange / 2;
                             }
                         },
-                        y2: {
-                            position: 'right',
-                            display: meridianSettings.mfiEnabled,
-                            grid: {
-                                drawOnChartArea: false
-                            },
-                            ticks: {
-                                color: 'rgba(126, 87, 194, 0.8)',
-                                stepSize: 20
-                            },
-                            title: {
-                                display: true,
-                                text: 'MFI',
-                                color: 'rgba(126, 87, 194, 0.8)'
-                            }
-                        }
                     }
                 },
-                plugins: [meridianSmaFillPlugin, meridianEmaFillPlugin, meridianMAGlowPlugin, meridianMacdFillPlugin, meridianMfiDrawPlugin, meridianTrendlinePlugin, meridianDrawPlugin, meridianPriceMarkersPlugin]
+                plugins: [meridianSmaFillPlugin, meridianEmaFillPlugin, meridianMAGlowPlugin, meridianMacdFillPlugin, meridianTrendlinePlugin, meridianDrawPlugin, meridianPriceMarkersPlugin]
             });
 
             // 初始化趋势线大师图表的自定义平移功能
@@ -20134,7 +20361,7 @@
             }
             window.meridianPriceLabelInterval = setInterval(() => {
                 if (meridianChart) {
-                    meridianChart.draw();
+                    scheduleChartRender(meridianChart, 'draw');
                 }
             }, 1000);
 
@@ -20157,8 +20384,6 @@
             if (emaBtn) emaBtn.classList.toggle('active', meridianSettings.emaEnabled);
             const macdBtn = document.getElementById('meridianMacdBtn');
             if (macdBtn) macdBtn.classList.toggle('active', meridianSettings.macdEnabled);
-            const mfiBtn = document.getElementById('meridianMfiBtn');
-            if (mfiBtn) mfiBtn.classList.toggle('active', meridianSettings.mfiEnabled);
             initMeridianTrendHelp();
             updateMeridianTrendHelp();
             // 等初始缩放完成后再取样，避免补载保存到尚未稳定的视图范围。
@@ -20187,6 +20412,11 @@
                 if (!meridianChart || !meridianChart.scales || !meridianChart.scales.x || !meridianChart.scales.y) return;
 
                 isPanning = true;
+                canvas._meridianPanActive = true;
+                if (meridianSampleAutoLoadTimer) {
+                    clearTimeout(meridianSampleAutoLoadTimer);
+                    meridianSampleAutoLoadTimer = null;
+                }
                 startX = e.clientX;
                 startY = e.clientY;
                 startXMin = meridianChart.scales.x.min;
@@ -20229,7 +20459,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                meridianChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(meridianChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(meridianChart, 'update');
                 maybeLoadSubchartHistory('meridian');
                 e.preventDefault();
             };
@@ -20237,12 +20468,16 @@
             // 鼠标释放 - 结束平移
             canvas._meridianPanMouseUp = () => {
                 isPanning = false;
+                canvas._meridianPanActive = false;
                 canvas.style.cursor = 'grab';
+                scheduleMeridianBreakSampleCheck(100);
             };
 
             canvas._meridianPanMouseLeave = () => {
                 isPanning = false;
+                canvas._meridianPanActive = false;
                 canvas.style.cursor = 'grab';
+                scheduleMeridianBreakSampleCheck(100);
             };
 
             // 移除旧的监听器（防止重复绑定）
@@ -20325,21 +20560,6 @@
                 const yNewMax = yNewMin + yNewRange;
                 yScale.options.min = yNewMin;
                 yScale.options.max = yNewMax;
-
-                // 同步缩放MFI的Y轴（y2）
-                const y2Scale = meridianChart.scales.y2;
-                if (y2Scale && meridianSettings.mfiEnabled) {
-                    const y2CurrentMin = y2Scale.min;
-                    const y2CurrentMax = y2Scale.max;
-                    const y2Range = y2CurrentMax - y2CurrentMin;
-                    const y2MouseValue = y2Scale.getValueForPixel(mouseY);
-                    const y2MousePercent = (y2MouseValue - y2CurrentMin) / y2Range;
-                    const y2NewRange = y2Range * zoomFactor;
-                    const y2NewMin = y2MouseValue - y2MousePercent * y2NewRange;
-                    const y2NewMax = y2NewMin + y2NewRange;
-                    y2Scale.options.min = y2NewMin;
-                    y2Scale.options.max = y2NewMax;
-                }
 
                 meridianChart.update('none');
                 maybeLoadSubchartHistory('meridian');
@@ -20499,18 +20719,26 @@
                 ema50Ds._trendColors = refreshSmaTrendColors;
             }
 
-            // 更新MFI数据
-            const mfiValues = calculateMFI(meridianKlineData, meridianSettings.mfiLength || 14);
-            const mfiTimestamps = meridianKlineData.map(k => k.t || k.time);
-            const mfiData = mfiValues.map((v, i) => v !== null ? { x: mfiTimestamps[i], y: v } : { x: mfiTimestamps[i], y: null });
-            const mfiDataset = meridianChart.data.datasets.find(d => d.label === 'MFI');
-            if (mfiDataset) {
-                mfiDataset.data = mfiData;
-                mfiDataset.hidden = !meridianSettings.mfiEnabled;
-                mfiDataset.borderColor = meridianSettings.mfiColor || '#7E57C2';
+            const meridianRefreshBbBands = calculateBB(meridianKlineData, meridianSettings.bbPeriod || 30, meridianSettings.bbDeviation || 2.0);
+            const meridianRefreshBbTimestamps = meridianKlineData.map(k => k.t || k.time);
+            const meridianBbUpperDs = meridianChart.data.datasets.find(ds => ds.label === '布林上轨');
+            const meridianBbBasisDs = meridianChart.data.datasets.find(ds => ds.label === '布林中轨');
+            const meridianBbLowerDs = meridianChart.data.datasets.find(ds => ds.label === '布林下轨');
+            if (meridianBbUpperDs) {
+                meridianBbUpperDs.data = meridianRefreshBbBands.upper.map((v, i) => ({ x: meridianRefreshBbTimestamps[i], y: v }));
+                meridianBbUpperDs.borderColor = meridianSettings.bbUpperColor || '#FF00A2';
+                meridianBbUpperDs.hidden = !meridianSettings.bbEnabled;
             }
-            if (meridianChart.scales.y2) {
-                meridianChart.scales.y2.display = meridianSettings.mfiEnabled;
+            if (meridianBbBasisDs) {
+                meridianBbBasisDs.data = meridianRefreshBbBands.basis.map((v, i) => ({ x: meridianRefreshBbTimestamps[i], y: v }));
+                meridianBbBasisDs.borderColor = meridianSettings.bbBasisColor || '#869F09';
+                meridianBbBasisDs.hidden = !meridianSettings.bbEnabled;
+            }
+            if (meridianBbLowerDs) {
+                meridianBbLowerDs.data = meridianRefreshBbBands.lower.map((v, i) => ({ x: meridianRefreshBbTimestamps[i], y: v }));
+                meridianBbLowerDs.borderColor = meridianSettings.bbLowerColor || '#035C6D';
+                meridianBbLowerDs.backgroundColor = `rgba(0, 120, 255, ${(meridianSettings.bbFillOpacity || 6) / 100})`;
+                meridianBbLowerDs.hidden = !meridianSettings.bbEnabled;
             }
 
             meridianChart.update();
@@ -20552,6 +20780,7 @@
             const btn = document.getElementById('meridianPercentScaleBtn');
             if (btn) btn.classList.toggle('active', meridianSettings.percentScaleMode);
             if (meridianSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(meridianChart, false);
                 applyMeridianPercentScale();
             } else {
                 // 退出比例缩放只恢复Y轴，保留当前X轴位置和缩放级别。
@@ -20586,7 +20815,6 @@
 
                 const xScale = meridianChart.scales.x;
                 const yScale = meridianChart.scales.y;
-                const y2Scale = meridianChart.scales.y2;
 
                 if (xScale && yScale) {
                     if (!preserveXPosition) {
@@ -20596,12 +20824,9 @@
                     yScale.options.min = minPrice - pricePadding;
                     yScale.options.max = maxPrice + pricePadding;
 
-                    // 重置MFI的Y轴（y2）为默认范围
-                    if (y2Scale && meridianSettings.mfiEnabled) {
-                        y2Scale.options.min = 0;
-                        y2Scale.options.max = 100;
+                    if (preserveXPosition) {
+                        applyDynamicKlineYScale(meridianChart, xScale.max);
                     }
-
                     meridianChart.update('none');
                     if (!preserveXPosition) {
                         alignLastCandleAfterReset(meridianChart);
@@ -20644,7 +20869,7 @@
             }
             if (meridianChart) {
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
         }
 
@@ -20655,7 +20880,7 @@
             if (btn) btn.classList.toggle('active', meridianSettings.trendlineEnabled);
             if (meridianChart) {
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
             if (meridianSettings.trendlineEnabled) scheduleMeridianBreakSampleCheck();
         }
@@ -20671,7 +20896,7 @@
                 if (sma20Ds) sma20Ds.hidden = !meridianSettings.smaEnabled;
                 if (ema50Ds) ema50Ds.hidden = !meridianSettings.smaEnabled;
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
         }
 
@@ -20686,7 +20911,7 @@
                 if (ema9Ds) ema9Ds.hidden = !meridianSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !meridianSettings.emaEnabled;
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
         }
 
@@ -20701,23 +20926,22 @@
                 if (macdDs) macdDs.hidden = !meridianSettings.macdEnabled;
                 if (signalDs) signalDs.hidden = !meridianSettings.macdEnabled;
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
         }
 
-        // 切换趋势线大师MFI显示/隐藏
-        function toggleMeridianMFI() {
-            meridianSettings.mfiEnabled = !meridianSettings.mfiEnabled;
-            const btn = document.getElementById('meridianMfiBtn');
-            if (btn) btn.classList.toggle('active', meridianSettings.mfiEnabled);
+        // 切换趋势线大师布林带显示/隐藏
+        function toggleMeridianBollinger() {
+            meridianSettings.bbEnabled = !meridianSettings.bbEnabled;
+            const btn = document.getElementById('meridianBollingerBtn');
+            if (btn) btn.classList.toggle('active', meridianSettings.bbEnabled);
             if (meridianChart && meridianChart.data && meridianChart.data.datasets) {
-                const mfiDs = meridianChart.data.datasets.find(ds => ds.label === 'MFI');
-                if (mfiDs) mfiDs.hidden = !meridianSettings.mfiEnabled;
-                if (meridianChart.scales.y2) {
-                    meridianChart.scales.y2.display = meridianSettings.mfiEnabled;
-                }
+                ['布林上轨', '布林中轨', '布林下轨'].forEach(label => {
+                    const ds = meridianChart.data.datasets.find(d => d.label === label);
+                    if (ds) ds.hidden = !meridianSettings.bbEnabled;
+                });
                 meridianChart.update('none');
-                meridianChart.draw();
+                scheduleChartRender(meridianChart, 'draw');
             }
         }
 
@@ -20750,18 +20974,19 @@
                 document.getElementById('meridianEmaUpColor').value = meridianSettings.emaUpColor;
                 document.getElementById('meridianEmaDownColor').value = meridianSettings.emaDownColor;
                 document.getElementById('meridianEmaFillOpacity').value = meridianSettings.emaFillOpacity;
+                document.getElementById('meridianBbEnabled').checked = meridianSettings.bbEnabled;
+                document.getElementById('meridianBbPeriod').value = meridianSettings.bbPeriod;
+                document.getElementById('meridianBbDeviation').value = meridianSettings.bbDeviation;
+                document.getElementById('meridianBbUpperColor').value = meridianSettings.bbUpperColor;
+                document.getElementById('meridianBbBasisColor').value = meridianSettings.bbBasisColor;
+                document.getElementById('meridianBbLowerColor').value = meridianSettings.bbLowerColor;
+                document.getElementById('meridianBbFillOpacity').value = meridianSettings.bbFillOpacity;
                 document.getElementById('meridianMacdFastLength').value = meridianSettings.macdFastLength;
                 document.getElementById('meridianMacdSlowLength').value = meridianSettings.macdSlowLength;
                 document.getElementById('meridianMacdSignalLength').value = meridianSettings.macdSignalLength;
                 document.getElementById('meridianMacdUpColor').value = meridianSettings.macdUpColor;
                 document.getElementById('meridianMacdDownColor').value = meridianSettings.macdDownColor;
                 document.getElementById('meridianMacdFillOpacity').value = meridianSettings.macdFillOpacity;
-                document.getElementById('meridianMfiEnabled').checked = meridianSettings.mfiEnabled;
-                document.getElementById('meridianMfiLength').value = meridianSettings.mfiLength;
-                document.getElementById('meridianMfiOverBought').value = meridianSettings.mfiOverBought;
-                document.getElementById('meridianMfiOverSold').value = meridianSettings.mfiOverSold;
-                document.getElementById('meridianMfiColor').value = meridianSettings.mfiColor;
-                document.getElementById('meridianMfiFillOpacity').value = meridianSettings.mfiFillOpacity;
             } else {
                 overlay.style.display = 'none';
             }
@@ -20791,6 +21016,15 @@
             meridianSettings.emaUpColor = document.getElementById('meridianEmaUpColor').value;
             meridianSettings.emaDownColor = document.getElementById('meridianEmaDownColor').value;
             meridianSettings.emaFillOpacity = parseInt(document.getElementById('meridianEmaFillOpacity').value) || 45;
+            meridianSettings.bbEnabled = document.getElementById('meridianBbEnabled').checked;
+            meridianSettings.bbPeriod = parseInt(document.getElementById('meridianBbPeriod').value) || 30;
+            meridianSettings.bbDeviation = parseFloat(document.getElementById('meridianBbDeviation').value) || 2.0;
+            meridianSettings.bbUpperColor = document.getElementById('meridianBbUpperColor').value;
+            meridianSettings.bbBasisColor = document.getElementById('meridianBbBasisColor').value;
+            meridianSettings.bbLowerColor = document.getElementById('meridianBbLowerColor').value;
+            meridianSettings.bbFillOpacity = parseInt(document.getElementById('meridianBbFillOpacity').value) || 6;
+            const meridianBbBtn = document.getElementById('meridianBollingerBtn');
+            if (meridianBbBtn) meridianBbBtn.classList.toggle('active', meridianSettings.bbEnabled);
             meridianSettings.smaLength = parseInt(document.getElementById('meridianSmaLength').value) || 20;
             meridianSettings.ema50Length = parseInt(document.getElementById('meridianEma50Length').value) || 50;
             meridianSettings.smaUpColor = document.getElementById('meridianSmaUpColor').value;
@@ -20802,12 +21036,6 @@
             meridianSettings.macdUpColor = document.getElementById('meridianMacdUpColor').value;
             meridianSettings.macdDownColor = document.getElementById('meridianMacdDownColor').value;
             meridianSettings.macdFillOpacity = parseInt(document.getElementById('meridianMacdFillOpacity').value) || 45;
-            meridianSettings.mfiEnabled = document.getElementById('meridianMfiEnabled').checked;
-            meridianSettings.mfiLength = parseInt(document.getElementById('meridianMfiLength').value) || 14;
-            meridianSettings.mfiOverBought = parseInt(document.getElementById('meridianMfiOverBought').value) || 80;
-            meridianSettings.mfiOverSold = parseInt(document.getElementById('meridianMfiOverSold').value) || 20;
-            meridianSettings.mfiColor = document.getElementById('meridianMfiColor').value;
-            meridianSettings.mfiFillOpacity = parseInt(document.getElementById('meridianMfiFillOpacity').value) || 8;
             closeMeridianSettings();
             if (meridianKlineData && meridianKlineData.length > 0) initMeridianChart();
         }
@@ -21042,22 +21270,8 @@
                     signalDs._trendColors = refreshMacdTrendColors;
                 }
 
-                // 更新MFI数据
-                const refreshMfiValues = calculateMFI(meridianKlineData, meridianSettings.mfiLength || 14);
-                const refreshMfiTimestamps = meridianKlineData.map(k => k.t || k.time);
-                const refreshMfiData = refreshMfiValues.map((v, i) => v !== null ? { x: refreshMfiTimestamps[i], y: v } : { x: refreshMfiTimestamps[i], y: null });
-                const refreshMfiDataset = meridianChart.data.datasets.find(d => d.label === 'MFI');
-                if (refreshMfiDataset) {
-                    refreshMfiDataset.data = refreshMfiData;
-                    refreshMfiDataset.hidden = !meridianSettings.mfiEnabled;
-                    refreshMfiDataset.borderColor = meridianSettings.mfiColor || '#7E57C2';
-                }
-                if (meridianChart.scales.y2) {
-                    meridianChart.scales.y2.display = meridianSettings.mfiEnabled;
-                }
-
-                meridianChart.update('none');
-                if (meridianChart.canvas) meridianChart.draw();
+                scheduleChartRender(meridianChart, 'update');
+                if (meridianChart.canvas) scheduleChartRender(meridianChart, 'draw');
             }
             scheduleMeridianBreakSampleCheck();
         }
@@ -21065,6 +21279,8 @@
         // 仅刷新趋势线大师数据（不重新初始化图表）
         async function refreshMeridianOnly(symbol) {
             if (!meridianChart) return;
+            // 自动刷新会重算整套趋势线状态；平移期间跳过，实时价格仍照常更新。
+            if (isMeridianPanActive()) return;
             if (meridianLoading) return;
             meridianLoading = true;
 
@@ -21376,7 +21592,7 @@
                     if (ds) ds.hidden = !keylevelsSettings.bbEnabled;
                 });
                 keylevelsChart.update('none');
-                keylevelsChart.draw();
+                scheduleChartRender(keylevelsChart, 'draw');
             }
         }
 
@@ -21417,7 +21633,7 @@
             }
             if (keylevelsChart) {
                 keylevelsChart.update('none');
-                keylevelsChart.draw();
+                scheduleChartRender(keylevelsChart, 'draw');
             }
         }
 
@@ -21638,7 +21854,7 @@
             }
             if (fibonacciChart) {
                 fibonacciChart.update('none');
-                fibonacciChart.draw();
+                scheduleChartRender(fibonacciChart, 'draw');
             }
         }
 
@@ -21681,7 +21897,7 @@
                 const ema21Ds = fibonacciChart.data.datasets.find(ds => ds.label === 'EMA21');
                 if (ema9Ds) ema9Ds.hidden = !fibonacciSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !fibonacciSettings.emaEnabled;
-                fibonacciChart.draw();
+                scheduleChartRender(fibonacciChart, 'draw');
             }
         }
 
@@ -22089,7 +22305,7 @@
             candlestickEnabled: true,
             priceMarkersEnabled: true,
             percentScaleMode: false,
-            volEnabled: true,
+            volEnabled: false,
             smaEnabled: true,
             emaEnabled: true,
             trendlineEnabled: false,
@@ -22708,11 +22924,11 @@
             if (haikinashiChart.scales.y2) {
                 haikinashiChart.scales.y2.options.max = volYMax;
             }
-            haikinashiChart.update('none');
+            scheduleChartRender(haikinashiChart, 'update');
 
             // 强制重绘以更新价格标签
             if (haikinashiChart.canvas) {
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
 
             // 数据刷新后同步VOL成交量解读弹窗高亮
@@ -23930,7 +24146,7 @@
             }
             window.haikinashiPriceLabelInterval = setInterval(() => {
                 if (haikinashiChart) {
-                    haikinashiChart.draw();
+                    scheduleChartRender(haikinashiChart, 'draw');
                 }
             }, 1000);
 
@@ -24005,7 +24221,8 @@
                     // 成交量Y轴保持固定，不随价格Y轴平移
                 }
 
-                haikinashiChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(haikinashiChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(haikinashiChart, 'update');
                 maybeLoadSubchartHistory('haikinashi');
                 e.preventDefault();
             };
@@ -24175,7 +24392,8 @@
                     yScale.options.max = touchStartYMax - yValueDelta;
                 }
 
-                haikinashiChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(haikinashiChart, xScale, touchStartXMin, touchStartXMax, yScale, touchStartYMin, touchStartYMax, deltaX, deltaY);
+                scheduleChartRender(haikinashiChart, 'update');
                 maybeLoadSubchartHistory('haikinashi');
                 e.preventDefault();
             };
@@ -24395,6 +24613,7 @@
             const btn = document.getElementById('haikinashiPercentScaleBtn');
             if (btn) btn.classList.toggle('active', haikinashiSettings.percentScaleMode);
             if (haikinashiSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(haikinashiChart, false);
                 applyHaikinashiPercentScale();
             } else {
                 resetChartZoomPreservingX(haikinashiChart, resetHaikinashiChartZoom);
@@ -24491,7 +24710,7 @@
                     haikinashiChart.scales.y.options.display = haikinashiSettings.candlestickEnabled;
                 }
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24506,7 +24725,7 @@
             }
             if (haikinashiChart) {
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24540,7 +24759,7 @@
                     haikinashiChart.scales.y2.options.display = haikinashiSettings.volEnabled;
                 }
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24562,7 +24781,7 @@
                     ema50Dataset.hidden = !haikinashiSettings.smaEnabled;
                 }
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24584,7 +24803,7 @@
                     ema21Dataset.hidden = !haikinashiSettings.emaEnabled;
                 }
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24606,7 +24825,7 @@
                     signalDs.hidden = !haikinashiSettings.macdEnabled;
                 }
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24625,7 +24844,7 @@
                     }
                 });
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -24696,7 +24915,7 @@
                     if (ds) ds.hidden = !haikinashiSettings.bbEnabled;
                 });
                 haikinashiChart.update('none');
-                haikinashiChart.draw();
+                scheduleChartRender(haikinashiChart, 'draw');
             }
         }
 
@@ -25961,7 +26180,7 @@
             }
             window.pivotPriceLabelInterval = setInterval(() => {
                 if (pivotChart) {
-                    pivotChart.draw();
+                    scheduleChartRender(pivotChart, 'draw');
                 }
             }, 1000);
 
@@ -26029,7 +26248,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                pivotChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(pivotChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(pivotChart, 'update');
                 maybeLoadSubchartHistory('pivot');
                 e.preventDefault();
             };
@@ -26329,6 +26549,7 @@
             const btn = document.getElementById('pivotPercentScaleBtn');
             if (btn) btn.classList.toggle('active', pivotSettings.percentScaleMode);
             if (pivotSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(pivotChart, false);
                 applyPivotPercentScale();
             } else {
                 resetChartZoomPreservingX(pivotChart, resetPivotChartZoom);
@@ -26554,7 +26775,7 @@
                     if (ds) ds.hidden = !pivotSettings.bbEnabled;
                 });
                 pivotChart.update('none');
-                pivotChart.draw();
+                scheduleChartRender(pivotChart, 'draw');
             }
         }
 
@@ -26635,7 +26856,7 @@
                 const ema21Ds = pivotChart.data.datasets.find(ds => ds.label === 'EMA21');
                 if (ema9Ds) ema9Ds.hidden = !pivotSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !pivotSettings.emaEnabled;
-                pivotChart.draw();
+                scheduleChartRender(pivotChart, 'draw');
             }
         }
 
@@ -26654,7 +26875,7 @@
                     }
                 });
                 pivotChart.update('none');
-                pivotChart.draw();
+                scheduleChartRender(pivotChart, 'draw');
             }
         }
 
@@ -26888,10 +27109,10 @@
             ].filter(ds => ds !== null);
             pivotChart.data.datasets.push(...newPivotTrendlineDatasets);
 
-            pivotChart.update('none');
+            scheduleChartRender(pivotChart, 'update');
 
             if (pivotChart.canvas) {
-                pivotChart.draw();
+                scheduleChartRender(pivotChart, 'draw');
             }
 
             console.log('枢轴点数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', pivotKlineData[pivotKlineData.length - 1].c);
@@ -28307,7 +28528,7 @@
             }
             window.vrsiPriceLabelInterval = setInterval(() => {
                 if (vrsiChart) {
-                    vrsiChart.draw();
+                    scheduleChartRender(vrsiChart, 'draw');
                 }
             }, 1000);
 
@@ -28376,7 +28597,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                vrsiChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(vrsiChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(vrsiChart, 'update');
                 maybeLoadSubchartHistory('vrsi');
                 e.preventDefault();
             };
@@ -28639,7 +28861,7 @@
                 if (bbLowerDataset) bbLowerDataset.data = refreshBbBands.lower.map((v, i) => ({ x: refreshBbTs[i], y: v }));
             }
 
-            vrsiChart.update('none');
+            scheduleChartRender(vrsiChart, 'update');
         }
 
         function getVrsiPercentScaleRange() {
@@ -28676,6 +28898,7 @@
             const btn = document.getElementById('vrsiPercentScaleBtn');
             if (btn) btn.classList.toggle('active', vrsiSettings.percentScaleMode);
             if (vrsiSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(vrsiChart, false);
                 applyVrsiPercentScale();
             } else {
                 resetChartZoomPreservingX(vrsiChart, resetVrsiChartZoom);
@@ -28931,7 +29154,7 @@
                     if (ds) ds.hidden = !vrsiSettings.bbEnabled;
                 });
                 vrsiChart.update('none');
-                vrsiChart.draw();
+                scheduleChartRender(vrsiChart, 'draw');
             }
         }
 
@@ -29046,7 +29269,7 @@
                 const ema21Ds = vrsiChart.data.datasets.find(ds => ds.label === 'EMA21');
                 if (ema9Ds) ema9Ds.hidden = !vrsiSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !vrsiSettings.emaEnabled;
-                vrsiChart.draw();
+                scheduleChartRender(vrsiChart, 'draw');
             }
         }
 
@@ -29065,7 +29288,7 @@
                     }
                 });
                 vrsiChart.update('none');
-                vrsiChart.draw();
+                scheduleChartRender(vrsiChart, 'draw');
             }
         }
 
@@ -29353,7 +29576,7 @@
             }
 
             if (vrsiChart.canvas) {
-                vrsiChart.draw();
+                scheduleChartRender(vrsiChart, 'draw');
             }
 
             console.log('Visual RSI 数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', vrsiKlineData[vrsiKlineData.length - 1].c);
@@ -30593,7 +30816,7 @@
             }
             window.bbPriceLabelInterval = setInterval(() => {
                 if (bbChart) {
-                    bbChart.draw();
+                    scheduleChartRender(bbChart, 'draw');
                 }
             }, 1000);
 
@@ -30661,7 +30884,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                bbChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(bbChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(bbChart, 'update');
                 maybeLoadSubchartHistory('bb');
                 e.preventDefault();
             };
@@ -31011,6 +31235,7 @@
             const btn = document.getElementById('bbPercentScaleBtn');
             if (btn) btn.classList.toggle('active', bbSettings.percentScaleMode);
             if (bbSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(bbChart, false);
                 applyBbPercentScale();
             } else {
                 resetChartZoomPreservingX(bbChart, resetBbChartZoom);
@@ -31290,7 +31515,7 @@
                 const ema21Ds = bbChart.data.datasets.find(ds => ds.label === 'EMA21');
                 if (ema9Ds) ema9Ds.hidden = !bbSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !bbSettings.emaEnabled;
-                bbChart.draw();
+                scheduleChartRender(bbChart, 'draw');
             }
         }
 
@@ -31561,10 +31786,10 @@
                 }
             }
 
-            bbChart.update('none');
+            scheduleChartRender(bbChart, 'update');
 
             if (bbChart.canvas) {
-                bbChart.draw();
+                scheduleChartRender(bbChart, 'draw');
             }
 
             console.log('布林带数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', bbKlineData[bbKlineData.length - 1].c);
@@ -32833,7 +33058,7 @@
             }
             window.dcPriceLabelInterval = setInterval(() => {
                 if (dcChart) {
-                    dcChart.draw();
+                    scheduleChartRender(dcChart, 'draw');
                 }
             }, 1000);
 
@@ -32901,7 +33126,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                dcChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(dcChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(dcChart, 'update');
                 maybeLoadSubchartHistory('dc');
                 e.preventDefault();
             };
@@ -33276,6 +33502,7 @@
             const btn = document.getElementById('dcPercentScaleBtn');
             if (btn) btn.classList.toggle('active', dcSettings.percentScaleMode);
             if (dcSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(dcChart, false);
                 applyDcPercentScale();
             } else {
                 resetChartZoomPreservingX(dcChart, resetDcChartZoom);
@@ -33578,7 +33805,7 @@
                 const ema21Ds = dcChart.data.datasets.find(ds => ds.label === 'EMA21');
                 if (ema9Ds) ema9Ds.hidden = !dcSettings.emaEnabled;
                 if (ema21Ds) ema21Ds.hidden = !dcSettings.emaEnabled;
-                dcChart.draw();
+                scheduleChartRender(dcChart, 'draw');
             }
         }
 
@@ -33870,10 +34097,10 @@
                 }
             }
 
-            dcChart.update('none');
+            scheduleChartRender(dcChart, 'update');
 
             if (dcChart.canvas) {
-                dcChart.draw();
+                scheduleChartRender(dcChart, 'draw');
             }
 
             console.log('唐奇安通道数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', dcKlineData[dcKlineData.length - 1].c);
@@ -34997,7 +35224,7 @@
             }
             window.volprofilePriceLabelInterval = setInterval(() => {
                 if (volprofileChart) {
-                    volprofileChart.draw();
+                    scheduleChartRender(volprofileChart, 'draw');
                 }
             }, 1000);
 
@@ -35145,7 +35372,8 @@
                 volprofileChart.options.scales.y.min = startYMin + priceDelta;
                 volprofileChart.options.scales.y.max = startYMax + priceDelta;
 
-                volprofileChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(volprofileChart, { options: volprofileChart.options.scales.x }, startXMin, startXMax, { options: volprofileChart.options.scales.y }, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(volprofileChart, 'update');
                 maybeLoadSubchartHistory('volprofile');
             };
 
@@ -35250,7 +35478,8 @@
                 volprofileChart.options.scales.y.min = startYMin + priceDelta;
                 volprofileChart.options.scales.y.max = startYMax + priceDelta;
 
-                volprofileChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(volprofileChart, { options: volprofileChart.options.scales.x }, startXMin, startXMax, { options: volprofileChart.options.scales.y }, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(volprofileChart, 'update');
                 maybeLoadSubchartHistory('volprofile');
                 e.preventDefault();
             };
@@ -35353,6 +35582,7 @@
             const btn = document.getElementById('volprofilePercentScaleBtn');
             if (btn) btn.classList.toggle('active', volprofileSettings.percentScaleMode);
             if (volprofileSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(volprofileChart, false);
                 applyVolprofilePercentScale();
             } else {
                 resetChartZoomPreservingX(volprofileChart, resetVolprofileChartZoom);
@@ -35538,7 +35768,7 @@
             }
             if (volprofileChart) {
                 volprofileChart.update('none');
-                volprofileChart.draw();
+                scheduleChartRender(volprofileChart, 'draw');
             }
         }
 
@@ -35550,7 +35780,7 @@
                 btn.classList.toggle('active', volprofileSettings.volumeEnabled);
             }
             if (volprofileChart) {
-                volprofileChart.draw();
+                scheduleChartRender(volprofileChart, 'draw');
             }
         }
 
@@ -35722,7 +35952,7 @@
             }
             if (supplydemandChart) {
                 supplydemandChart.update('none');
-                supplydemandChart.draw();
+                scheduleChartRender(supplydemandChart, 'draw');
             }
         }
 
@@ -35734,7 +35964,7 @@
                 btn.classList.toggle('active', supplydemandSettings.supplyDemandEnabled);
             }
             if (supplydemandChart) {
-                supplydemandChart.draw();
+                scheduleChartRender(supplydemandChart, 'draw');
             }
         }
 
@@ -35786,7 +36016,7 @@
                     if (ds) ds.hidden = !supplydemandSettings.bbEnabled;
                 });
                 supplydemandChart.update('none');
-                supplydemandChart.draw();
+                scheduleChartRender(supplydemandChart, 'draw');
             }
         }
 
@@ -37141,7 +37371,7 @@
             }
             window.supplydemandPriceLabelInterval = setInterval(() => {
                 if (supplydemandChart) {
-                    supplydemandChart.draw();
+                    scheduleChartRender(supplydemandChart, 'draw');
                 }
             }, 1000);
 
@@ -37272,7 +37502,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                supplydemandChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(supplydemandChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(supplydemandChart, 'update');
                 maybeLoadSubchartHistory('supplydemand');
                 e.preventDefault();
             };
@@ -37363,7 +37594,8 @@
                 yScale.options.min = startYMin - yValueDelta;
                 yScale.options.max = startYMax - yValueDelta;
 
-                supplydemandChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(supplydemandChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(supplydemandChart, 'update');
                 maybeLoadSubchartHistory('supplydemand');
                 e.preventDefault();
             };
@@ -37466,6 +37698,7 @@
             const btn = document.getElementById('supplydemandPercentScaleBtn');
             if (btn) btn.classList.toggle('active', supplydemandSettings.percentScaleMode);
             if (supplydemandSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(supplydemandChart, false);
                 applySupplydemandPercentScale();
             } else {
                 resetChartZoomPreservingX(supplydemandChart, resetSupplydemandChartZoom);
@@ -37680,7 +37913,7 @@
             if (sdBbBasisDs) sdBbBasisDs.data = sdRefreshBbBands.basis.map((v, i) => ({ x: sdRefreshBbTs[i], y: v }));
             if (sdBbLowerDs) sdBbLowerDs.data = sdRefreshBbBands.lower.map((v, i) => ({ x: sdRefreshBbTs[i], y: v }));
 
-            supplydemandChart.update('none');
+            scheduleChartRender(supplydemandChart, 'update');
         }
 
         // 仅刷新动态供需区数据（不重新初始化图表）
@@ -38814,7 +39047,7 @@
             }
             window.fibonacciPriceLabelInterval = setInterval(() => {
                 if (fibonacciChart) {
-                    fibonacciChart.draw();
+                    scheduleChartRender(fibonacciChart, 'draw');
                 }
             }, 1000);
 
@@ -38893,7 +39126,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                fibonacciChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(fibonacciChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(fibonacciChart, 'update');
                 maybeLoadSubchartHistory('fibonacci');
                 e.preventDefault();
             };
@@ -39197,6 +39431,7 @@
             const btn = document.getElementById('fibonacciPercentScaleBtn');
             if (btn) btn.classList.toggle('active', fibonacciSettings.percentScaleMode);
             if (fibonacciSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(fibonacciChart, false);
                 applyFibonacciPercentScale();
             } else {
                 resetChartZoomPreservingX(fibonacciChart, resetFibonacciChartZoom);
@@ -39448,7 +39683,7 @@
                     if (ds) ds.hidden = !ibautoSettings.bbEnabled;
                 });
                 ibautoChart.update('none');
-                ibautoChart.draw();
+                scheduleChartRender(ibautoChart, 'draw');
             }
         }
 
@@ -39489,7 +39724,7 @@
             }
             if (ibautoChart) {
                 ibautoChart.update('none');
-                ibautoChart.draw();
+                scheduleChartRender(ibautoChart, 'draw');
             }
         }
 
@@ -39692,6 +39927,7 @@
             if (btn) btn.classList.toggle('active', ibautoSettings.percentScaleMode);
 
             if (ibautoSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(ibautoChart, false);
                 applyIBAutoPercentScale();
             } else {
                 resetChartZoomPreservingX(ibautoChart, resetIBAutoChartZoom);
@@ -40137,11 +40373,11 @@
             ].filter(ds => ds !== null);
             ibautoChart.data.datasets.push(...newTrendlineDatasets);
 
-            ibautoChart.update('none');
+            scheduleChartRender(ibautoChart, 'update');
 
             // 强制重绘以更新价格标签
             if (ibautoChart.canvas) {
-                ibautoChart.draw();
+                scheduleChartRender(ibautoChart, 'draw');
             }
 
             console.log('IB Auto数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', ibautoKlineData[ibautoKlineData.length - 1].c);
@@ -40375,11 +40611,11 @@
                     ].filter(ds => ds !== null);
                     keylevelsChart.data.datasets.push(...newTrendlineDatasets);
 
-                    keylevelsChart.update('none');
+                    scheduleChartRender(keylevelsChart, 'update');
 
                     // 强制重绘以更新价格标签
                     if (keylevelsChart.canvas) {
-                        keylevelsChart.draw();
+                        scheduleChartRender(keylevelsChart, 'draw');
                     }
 
                     console.log('Key Levels数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', keylevelsKlineData[keylevelsKlineData.length - 1].c);
@@ -40510,11 +40746,11 @@
                 }
             }
 
-            volprofileChart.update('none');
+            scheduleChartRender(volprofileChart, 'update');
 
             // 强制重绘以更新价格标签和成交量分布
             if (volprofileChart.canvas) {
-                volprofileChart.draw();
+                scheduleChartRender(volprofileChart, 'draw');
             }
 
             console.log('动态成交量分布数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', volprofileKlineData[volprofileKlineData.length - 1].c);
@@ -40989,13 +41225,70 @@
             const btn = document.getElementById('keylevelsPercentScaleBtn');
             if (btn) btn.classList.toggle('active', keylevelsSettings.percentScaleMode);
             if (keylevelsSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(keylevelsChart, false);
                 applyKeylevelsPercentScale();
             } else {
-                resetChartZoomPreservingX(keylevelsChart, resetKeyLevelsChartZoom);
+                // 退出比例缩放时保留当前X轴，并按最右侧可见K线向前192根恢复Y轴。
+                resetKeyLevelsChartZoom(true);
             }
         }
 
-        function resetKeyLevelsChartZoom() {
+        // 以最右侧可见K线为终点，向前取最多192根；数据按时间升序排列，可使用二分查找。
+        function getKeylevelsRolling192Data(rightEdge) {
+            if (!keylevelsChart?.scales?.x || !Array.isArray(keylevelsKlineData) || keylevelsKlineData.length === 0) return [];
+            const xScale = keylevelsChart.scales.x;
+            const edge = Number(rightEdge ?? xScale.options.max ?? xScale.max);
+            if (!Number.isFinite(edge)) return [];
+
+            let low = 0;
+            let high = keylevelsKlineData.length;
+            while (low < high) {
+                const mid = (low + high) >> 1;
+                const k = keylevelsKlineData[mid];
+                const t = Number(k.t ?? k.time ?? k.timestamp);
+                if (Number.isFinite(t) && t <= edge) low = mid + 1;
+                else high = mid;
+            }
+
+            const lastVisibleIndex = low - 1;
+            if (lastVisibleIndex < 0) return [];
+            return keylevelsKlineData.slice(Math.max(0, lastVisibleIndex - 191), lastVisibleIndex + 1);
+        }
+
+        // 根据滚动192根K线的高低开收计算Y轴，供横向平移和退出比例缩放共用。
+        function applyKeylevelsDynamicYScale(rightEdge, panOffsetRatio = 0, force = false) {
+            if ((!force && !isDynamicKlineYScaleEnabled(keylevelsChart)) || !keylevelsChart?.scales?.y || keylevelsSettings.percentScaleMode) return false;
+            const recentData = getKeylevelsRolling192Data(rightEdge);
+            if (recentData.length === 0) return false;
+
+            let minPrice = Infinity;
+            let maxPrice = -Infinity;
+            recentData.forEach(d => {
+                const l = d.l ?? d.low;
+                const h = d.h ?? d.high;
+                const o = d.o ?? d.open;
+                const c = d.c ?? d.close;
+                [l, h, o, c].forEach(value => {
+                    const price = Number(value);
+                    if (!Number.isFinite(price)) return;
+                    minPrice = Math.min(minPrice, price);
+                    maxPrice = Math.max(maxPrice, price);
+                });
+            });
+            if (minPrice === Infinity || maxPrice === -Infinity) return false;
+
+            const padding = (maxPrice - minPrice) * 0.1;
+            const baseMin = minPrice - padding;
+            const baseMax = maxPrice + padding;
+            const ratio = Number(panOffsetRatio);
+            const manualOffset = Number.isFinite(ratio) ? (baseMax - baseMin) * ratio : 0;
+            const yScale = keylevelsChart.scales.y;
+            yScale.options.min = baseMin + manualOffset;
+            yScale.options.max = baseMax + manualOffset;
+            return true;
+        }
+
+        function resetKeyLevelsChartZoom(preserveXPosition = false) {
             if (keylevelsSettings.percentScaleMode) {
                 keylevelsSettings.percentScaleMode = false;
                 const btn = document.getElementById('keylevelsPercentScaleBtn');
@@ -41008,50 +41301,32 @@
             }
 
             const xScale = keylevelsChart.scales.x;
-            const yScale = keylevelsChart.scales.y;
 
             try {
-                // 只使用最近96个数据点
-                const recentData = keylevelsKlineData.slice(-96);
-
+                // 普通重置的X轴仍使用最新96根；保留X轴时，Y轴以当前最右侧可见K线为终点。
+                const latestData = keylevelsKlineData.slice(-96);
                 let minTimestamp = Infinity;
                 let maxTimestamp = -Infinity;
-                let minPrice = Infinity;
-                let maxPrice = -Infinity;
-
-                recentData.forEach(d => {
-                    const t = d.t || d.time;
-                    if (t !== undefined) {
-                        minTimestamp = Math.min(minTimestamp, t);
-                        maxTimestamp = Math.max(maxTimestamp, t);
-                    }
-                    const l = d.l || d.low;
-                    const h = d.h || d.high;
-                    if (l !== undefined && h !== undefined) {
-                        minPrice = Math.min(minPrice, l);
-                        maxPrice = Math.max(maxPrice, h);
-                    }
-                    const o = d.o || d.open;
-                    const c = d.c || d.close;
-                    if (o !== undefined && c !== undefined) {
-                        minPrice = Math.min(minPrice, o, c);
-                        maxPrice = Math.max(maxPrice, o, c);
-                    }
+                latestData.forEach(d => {
+                    const t = Number(d.t ?? d.time ?? d.timestamp);
+                    if (!Number.isFinite(t)) return;
+                    minTimestamp = Math.min(minTimestamp, t);
+                    maxTimestamp = Math.max(maxTimestamp, t);
                 });
 
                 if (minTimestamp !== Infinity && maxTimestamp !== -Infinity) {
-                    xScale.options.min = minTimestamp;
-                    xScale.options.max = maxTimestamp;
-
-                    if (minPrice !== Infinity && maxPrice !== -Infinity) {
-                        const padding = (maxPrice - minPrice) * 0.1;
-                        yScale.options.min = minPrice - padding;
-                        yScale.options.max = maxPrice + padding;
+                    const rightEdge = preserveXPosition ? xScale.max : maxTimestamp;
+                    if (!preserveXPosition) {
+                        xScale.options.min = minTimestamp;
+                        xScale.options.max = maxTimestamp;
                     }
+                    applyKeylevelsDynamicYScale(rightEdge, 0, true);
 
-                    keylevelsChart.update();
-                    alignLastCandleAfterReset(keylevelsChart);
-                    console.log('Key Levels图表缩放已重置');
+                    keylevelsChart.update(preserveXPosition ? 'none' : undefined);
+                    if (!preserveXPosition) {
+                        alignLastCandleAfterReset(keylevelsChart);
+                    }
+                    console.log(preserveXPosition ? 'Key Levels已按最右侧可见K线动态恢复Y轴' : 'Key Levels图表缩放已重置');
                 } else {
                     console.warn('无法计算Key Levels图表的重置范围');
                 }
@@ -42273,7 +42548,7 @@
             }
             window.keylevelsPriceLabelInterval = setInterval(() => {
                 if (keylevelsChart) {
-                    keylevelsChart.draw();
+                    scheduleChartRender(keylevelsChart, 'draw');
                 }
             }, 1000);
 
@@ -42466,7 +42741,7 @@
                 if (keylevelsMousePrice.raf) return;
                 keylevelsMousePrice.raf = requestAnimationFrame(() => {
                     keylevelsMousePrice.raf = null;
-                    if (keylevelsChart) keylevelsChart.draw();
+                    if (keylevelsChart) scheduleChartRender(keylevelsChart, 'draw');
                 });
             };
 
@@ -42556,7 +42831,12 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                keylevelsChart.update('none');
+                // 只有横向位置改变时才自动适配Y轴，纯纵向拖动仍可手动平移。
+                if (isPureHorizontalKlinePan(keylevelsChart, xScale, startXMin, startXMax, deltaX, deltaY)) {
+                    applyKeylevelsDynamicYScale(xScale.options.max, getKlineYPanOffsetRatio(yScale, startYMin, startYMax));
+                }
+
+                scheduleChartRender(keylevelsChart, 'update');
                 maybeLoadSubchartHistory('keylevels');
                 e.preventDefault();
             };
@@ -42696,7 +42976,11 @@
                 yScale.options.min = startYMin - yValueDelta;
                 yScale.options.max = startYMax - yValueDelta;
 
-                keylevelsChart.update('none');
+                if (isPureHorizontalKlinePan(keylevelsChart, xScale, startXMin, startXMax, deltaX, deltaY)) {
+                    applyKeylevelsDynamicYScale(xScale.options.max, getKlineYPanOffsetRatio(yScale, startYMin, startYMax));
+                }
+
+                scheduleChartRender(keylevelsChart, 'update');
                 maybeLoadSubchartHistory('keylevels');
                 e.preventDefault();
             };
@@ -42907,9 +43191,9 @@
                 }
             }
 
-            fibonacciChart.update('none');
+            scheduleChartRender(fibonacciChart, 'update');
             if (fibonacciChart.canvas) {
-                fibonacciChart.draw();
+                scheduleChartRender(fibonacciChart, 'draw');
             }
 
             console.log('斐波那契数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', fibonacciKlineData[fibonacciKlineData.length - 1].c);
@@ -44354,7 +44638,7 @@
             }
             window.ibautoPriceLabelInterval = setInterval(() => {
                 if (ibautoChart) {
-                    ibautoChart.draw();
+                    scheduleChartRender(ibautoChart, 'draw');
                 }
             }, 1000);
 
@@ -44427,7 +44711,8 @@
                     yScale.options.max = startYMax - yValueDelta;
                 }
 
-                ibautoChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(ibautoChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(ibautoChart, 'update');
                 maybeLoadSubchartHistory('ibauto');
                 e.preventDefault();
             };
@@ -44586,7 +44871,8 @@
                     yScale.options.max = touchStartYMax - yValueDelta;
                 }
 
-                ibautoChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(ibautoChart, xScale, touchStartXMin, touchStartXMax, yScale, touchStartYMin, touchStartYMax, deltaX, deltaY);
+                scheduleChartRender(ibautoChart, 'update');
                 maybeLoadSubchartHistory('ibauto');
                 e.preventDefault();
             };
@@ -44709,6 +44995,12 @@
                 document.getElementById('guppyEmaUpColor').value = guppySettings.emaUpColor;
                 document.getElementById('guppyEmaDownColor').value = guppySettings.emaDownColor;
                 document.getElementById('guppyEmaFillOpacity').value = guppySettings.emaFillOpacity;
+                // RSI 参数
+                document.getElementById('rsiLengthInput').value = guppySettings.rsiLength;
+                document.getElementById('rsiSourceInput').value = guppySettings.rsiSource;
+                document.getElementById('rsiMaEnabledInput').checked = guppySettings.rsiMaEnabled;
+                document.getElementById('rsiMaTypeInput').value = guppySettings.rsiMaType;
+                document.getElementById('rsiMaLengthInput').value = guppySettings.rsiMaLength;
                 overlay.style.display = 'flex';
             } else {
                 overlay.style.display = 'none';
@@ -44827,7 +45119,7 @@
             }
             if (guppyChart) {
                 guppyChart.update('none');
-                guppyChart.draw();
+                scheduleChartRender(guppyChart, 'draw');
             }
         }
 
@@ -44863,273 +45155,6 @@
                     }
                 });
                 chart.update('none');
-            }
-        }
-
-        // Guppy MMA Supertrend查询模式状态
-        let isGuppySupertrendQueryMode = false;
-
-        // 切换Guppy MMA Supertrend查询模式
-        function toggleGuppySupertrendQueryMode() {
-            isGuppySupertrendQueryMode = !isGuppySupertrendQueryMode;
-            const btn = document.getElementById('guppySupertrendQueryBtn');
-            const chartContainer = document.getElementById('guppySubchartSection');
-
-            if (isGuppySupertrendQueryMode) {
-                // 如果其他查询模式处于激活状态，先退出（这里没有其他查询模式）
-
-                // 更新按钮状态
-                if (btn) {
-                    btn.classList.add('query-active');
-                    btn.innerHTML = `
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M18 6L6 18M6 6l12 12"/>
-                        </svg>
-                        退出
-                    `;
-                }
-                if (chartContainer) {
-                    chartContainer.classList.add('query-mode');
-                }
-
-                // 更新图表配置以启用查询点击
-                updateChartForGuppySupertrendQueryMode(true);
-
-                showError('点击图表中的任意K线查看Supertrend分析，点击"退出"退出查询');
-            } else {
-                // 更新按钮状态
-                if (btn) {
-                    btn.classList.remove('query-active');
-                    btn.innerHTML = `
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 3v18h18"/>
-                            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
-                        </svg>
-                        ST查询
-                    `;
-                }
-                if (chartContainer) {
-                    chartContainer.classList.remove('query-mode');
-                }
-                hideError();
-
-                // 恢复图表配置
-                updateChartForGuppySupertrendQueryMode(false);
-
-                // 关闭查询面板
-                closeGuppySupertrendQueryPanel();
-            }
-        }
-
-        // 更新Guppy MMA图表配置以支持/禁用Supertrend查询模式
-        function updateChartForGuppySupertrendQueryMode(enable) {
-            console.log('updateChartForGuppySupertrendQueryMode called, enable:', enable, 'guppyChart:', !!guppyChart);
-            if (!guppyChart) return;
-
-            if (enable) {
-                // 保存原始点击处理函数
-                if (!guppyChart._originalOnClick) {
-                    guppyChart._originalOnClick = guppyChart.options.onClick;
-                }
-
-                // 设置新的点击处理函数
-                guppyChart.options.onClick = function(event, elements) {
-                    console.log('Guppy Chart onClick triggered for Supertrend query');
-                    handleGuppySupertrendQueryChartClick(event, elements);
-                };
-                console.log('Guppy Supertrend Query mode enabled, onClick set');
-            } else {
-                // 恢复原始点击处理函数
-                if (guppyChart._originalOnClick) {
-                    guppyChart.options.onClick = guppyChart._originalOnClick;
-                }
-                console.log('Guppy Supertrend Query mode disabled');
-            }
-
-            guppyChart.update('none');
-        }
-
-        // 处理Guppy MMA图表点击以查询Supertrend
-        function handleGuppySupertrendQueryChartClick(event, elements) {
-            console.log('handleGuppySupertrendQueryChartClick called');
-
-            if (!isGuppySupertrendQueryMode || !guppyChart || !guppyKlineData || guppyKlineData.length < 2) {
-                return;
-            }
-
-            // 获取点击位置
-            let clickX;
-            try {
-                const canvasPosition = Chart.helpers.getRelativePosition(event, guppyChart);
-                clickX = canvasPosition.x;
-            } catch (e) {
-                const rect = guppyChart.canvas.getBoundingClientRect();
-                const nativeEvent = event.native || event;
-                clickX = nativeEvent.clientX - rect.left;
-            }
-
-            if (isNaN(clickX)) {
-                console.warn('Could not determine click position for Guppy Supertrend query');
-                return;
-            }
-
-            const xScale = guppyChart.scales.x;
-
-            if (!xScale) {
-                console.warn('Guppy Chart x scale not available');
-                return;
-            }
-
-            const displayData = guppyKlineData;
-
-            let minPixelDiff = Infinity;
-            let dataIndex = -1;
-
-            for (let i = 0; i < displayData.length; i++) {
-                const klineX = xScale.getPixelForValue(displayData[i].timestamp);
-
-                if (klineX !== null && !isNaN(klineX)) {
-                    const diff = Math.abs(klineX - clickX);
-                    if (diff < minPixelDiff) {
-                        minPixelDiff = diff;
-                        dataIndex = i;
-                    }
-                }
-            }
-
-            console.log('Guppy Supertrend query - displayDataIndex:', dataIndex, 'minPixelDiff:', minPixelDiff);
-
-            // 验证索引是否有效
-            if (dataIndex < 0 || dataIndex >= displayData.length) {
-                console.warn('Could not determine valid data index for Guppy Supertrend query');
-                return;
-            }
-
-            // 获取K线数据
-            const kline = displayData[dataIndex];
-            if (!kline) {
-                console.log('Kline data not found');
-                return;
-            }
-
-            // 显示查询结果弹窗
-            showGuppySupertrendQueryResult(kline);
-        }
-
-        // 显示Guppy Supertrend查询结果
-        function showGuppySupertrendQueryResult(kline) {
-            const overlay = document.getElementById('guppySupertrendQueryModalOverlay');
-            if (!overlay) return;
-
-            // 找到kline在完整数据中的索引
-            const dataIndex = guppyKlineData.findIndex(k => k.timestamp === kline.timestamp);
-            if (dataIndex < 0) return;
-
-            // 获取当前Supertrend参数
-            const supertrendAtrPeriod = guppySupertrendParams.atrPeriod;
-            const supertrendMultiplier = guppySupertrendParams.multiplier;
-
-            // 使用从开始到点击位置的所有数据来计算Supertrend
-            const queryData = guppyKlineData.slice(0, dataIndex + 1);
-
-            // 计算Supertrend
-            const result = calculateSupertrend(queryData, {
-                atrPeriod: supertrendAtrPeriod,
-                multiplier: supertrendMultiplier
-            });
-
-            if (!result) return;
-
-            // 获取点击位置的Supertrend数据
-            const selectedIndex = dataIndex;
-            const trendState = result.trendState[selectedIndex];
-            const atrValue = result.atrValues ? result.atrValues[selectedIndex] : null;
-            const atrPercent = result.atrPercent ? result.atrPercent[selectedIndex] : null;
-            const trendLine = result.trendLine ? result.trendLine[selectedIndex] : null;
-            const upperBand = result.upperBand ? result.upperBand[selectedIndex] : null;
-            const lowerBand = result.lowerBand ? result.lowerBand[selectedIndex] : null;
-
-            // 计算趋势强度
-            let trendStrength = 0;
-            if (atrValue && queryData[selectedIndex]) {
-                const currentPrice = queryData[selectedIndex].close;
-                if (trendState === 1) {
-                    trendStrength = (currentPrice - lowerBand) / atrValue;
-                } else if (trendState === -1) {
-                    trendStrength = (upperBand - currentPrice) / atrValue;
-                }
-            }
-
-            // 判断趋势方向
-            let trendText = '信号不明确';
-            let trendClass = '';
-            if (trendState === 1) {
-                trendText = 'BULL (多头)';
-                trendClass = 'up';
-            } else if (trendState === -1) {
-                trendText = 'BEAR (空头)';
-                trendClass = 'down';
-            }
-
-            // 显示时间
-            const selectedTime = new Date(kline.timestamp);
-            const timeStr = selectedTime.toLocaleString('zh-CN');
-            const timeEl = document.getElementById('queryGuppySupertrendSelectedTime');
-            if (timeEl) timeEl.textContent = timeStr;
-
-            // 显示趋势方向
-            const trendEl = document.getElementById('queryGuppySupertrendTrendResult');
-            if (trendEl) {
-                trendEl.textContent = trendText;
-                trendEl.className = 'trend-query-metric-value ' + trendClass;
-            }
-
-            // 显示趋势强度
-            const strengthEl = document.getElementById('queryGuppySupertrendStrengthResult');
-            if (strengthEl) {
-                strengthEl.textContent = trendStrength ? trendStrength.toFixed(2) : '--';
-            }
-
-            // 显示ATR值（归一化百分比）
-            const atrEl = document.getElementById('queryGuppySupertrendAtrResult');
-            if (atrEl) {
-                atrEl.textContent = atrPercent !== null && atrPercent !== undefined ? atrPercent.toFixed(4) + '%' : '--';
-            }
-
-            // 显示K线价格信息
-            const priceInfo = `
-                <div class="trend-query-kline-header">
-                    <div>项目</div>
-                    <div style="text-align: right;">数值</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">开盘</div>
-                    <div class="trend-query-kline-price">${formatPrice(kline.open)}</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">最高</div>
-                    <div class="trend-query-kline-price">${formatPrice(kline.high)}</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">最低</div>
-                    <div class="trend-query-kline-price">${formatPrice(kline.low)}</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">收盘</div>
-                    <div class="trend-query-kline-price">${formatPrice(kline.close)}</div>
-                </div>
-            `;
-            const priceInfoEl = document.getElementById('queryGuppySupertrendPriceInfo');
-            if (priceInfoEl) priceInfoEl.innerHTML = priceInfo;
-
-            overlay.style.display = 'flex';
-        }
-
-        // 关闭Guppy Supertrend查询面板
-        function closeGuppySupertrendQueryPanel() {
-            const overlay = document.getElementById('guppySupertrendQueryModalOverlay');
-            if (overlay) {
-                overlay.style.display = 'none';
             }
         }
 
@@ -45196,7 +45221,7 @@
                     }
                 });
                 guppyChart.update('none');
-                guppyChart.draw();
+                scheduleChartRender(guppyChart, 'draw');
             }
         }
 
@@ -45265,45 +45290,6 @@
             }
         }
 
-        // RSI设置弹窗控制
-        function toggleRSISettings() {
-            const overlay = document.getElementById('rsiModalOverlay');
-            if (overlay.style.display === 'none' || overlay.style.display === '') {
-                // 同步当前设置到表单
-                document.getElementById('rsiLengthInput').value = guppySettings.rsiLength;
-                document.getElementById('rsiSourceInput').value = guppySettings.rsiSource;
-                document.getElementById('rsiMaEnabledInput').checked = guppySettings.rsiMaEnabled;
-                document.getElementById('rsiMaTypeInput').value = guppySettings.rsiMaType;
-                document.getElementById('rsiMaLengthInput').value = guppySettings.rsiMaLength;
-                overlay.style.display = 'flex';
-            } else {
-                overlay.style.display = 'none';
-            }
-        }
-
-        function closeRSISettings() {
-            document.getElementById('rsiModalOverlay').style.display = 'none';
-        }
-
-        function applyRSISettings() {
-            guppySettings.rsiLength = parseInt(document.getElementById('rsiLengthInput').value) || 14;
-            guppySettings.rsiSource = document.getElementById('rsiSourceInput').value || 'close';
-            guppySettings.rsiMaEnabled = document.getElementById('rsiMaEnabledInput').checked;
-            guppySettings.rsiMaType = document.getElementById('rsiMaTypeInput').value || 'SMA';
-            guppySettings.rsiMaLength = parseInt(document.getElementById('rsiMaLengthInput').value) || 14;
-
-            closeRSISettings();
-
-            // 重新加载数据并更新图表
-            if (guppyKlineData && guppyKlineData.length > 0) {
-                if (guppyChart) {
-                    guppyChart.destroy();
-                    guppyChart = null;
-                }
-                updateGuppyMMAChart(guppyKlineData);
-            }
-        }
-
         function applyGuppySettings() {
             guppySettings.shortEnabled = document.getElementById('guppyShortEnabled').checked;
             guppySettings.longEnabled = document.getElementById('guppyLongEnabled').checked;
@@ -45343,6 +45329,12 @@
             guppySettings.emaUpColor = document.getElementById('guppyEmaUpColor').value || '#00FF2A';
             guppySettings.emaDownColor = document.getElementById('guppyEmaDownColor').value || '#e74c3c';
             guppySettings.emaFillOpacity = parseInt(document.getElementById('guppyEmaFillOpacity').value) || 35;
+            // RSI 参数
+            guppySettings.rsiLength = parseInt(document.getElementById('rsiLengthInput').value) || 14;
+            guppySettings.rsiSource = document.getElementById('rsiSourceInput').value || 'close';
+            guppySettings.rsiMaEnabled = document.getElementById('rsiMaEnabledInput').checked;
+            guppySettings.rsiMaType = document.getElementById('rsiMaTypeInput').value || 'SMA';
+            guppySettings.rsiMaLength = parseInt(document.getElementById('rsiMaLengthInput').value) || 14;
 
             closeGuppySettings();
 
@@ -45373,9 +45365,6 @@
         //   · 统计：过去处于相同距离区间（6档）且尚未确认的候选点最终被确认的比例
         //   · 实心标签回溯标注在摆动K线上；圆点标记摆动真正被确认的那根K线
         // ============================================================
-
-        // Guppy 系列副图使用的 Supertrend 参数（主图已移除 Supertrend，参数独立存放）
-        const guppySupertrendParams = { atrPeriod: 3, multiplier: 0.8 };
 
         // 主图摆动确认进度的显示开关与参数
         let swingCpEnabled = true;
@@ -47275,7 +47264,7 @@
                             <path d="M3 3v18h18"/>
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
                         </svg>
-                        查询
+                        3K查询
                     `;
                 }
                 chartContainer.classList.remove('query-mode');
@@ -47638,7 +47627,7 @@
                             <path d="M3 3v18h18"/>
                             <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
                         </svg>
-                        查询
+                        2K查询
                     `;
                 }
                 chartContainer.classList.remove('query-mode');
@@ -49744,7 +49733,7 @@
                         chart.canvas.id === 'mainChart' &&
                         chart.config.type === 'candlestick' &&
                         chart.canvas.offsetParent !== null) {
-                        chart.draw();
+                        scheduleChartRender(chart, 'draw');
                     }
                 }, 1000);
 
@@ -49870,7 +49859,8 @@
                 yScale.options.min = startYMin - yValueDelta;
                 yScale.options.max = startYMax - yValueDelta;
 
-                chart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(chart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(chart, 'update');
                 maybeLoadSubchartHistory('main');
                 e.preventDefault();
             };
@@ -49932,7 +49922,8 @@
                 yScale.options.min = startYMin - yValueDelta;
                 yScale.options.max = startYMax - yValueDelta;
 
-                chart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(chart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(chart, 'update');
                 maybeLoadSubchartHistory('main');
                 e.preventDefault();
             };
@@ -50358,6 +50349,7 @@
             const btn = document.getElementById('mainPercentScaleBtn');
             if (btn) btn.classList.toggle('active', mainPercentScaleMode);
             if (mainPercentScaleMode) {
+                setDynamicKlineYScaleMode(chart, false);
                 applyMainPercentScale();
             } else {
                 resetChartZoomPreservingX(chart, resetChartZoom);
@@ -50494,13 +50486,20 @@
                         return;
                     }
 
-                    // 让实际K线价格区间占绘图区的70%，上下分别保留15%留白
-                    const yCenterPrice = (minPrice + maxPrice) / 2;
-                    const yHalfRange = ((maxPrice - minPrice) / 2) / (1 - 2 * MAIN_DEFAULT_Y_PADDING_RATIO);
                     xScale.options.min = minTimestamp;
                     xScale.options.max = maxTimestamp;
-                    yScale.options.min = yCenterPrice - yHalfRange;
-                    yScale.options.max = yCenterPrice + yHalfRange;
+                    if (chart.config.type === 'candlestick') {
+                        // 与Key Levels的计算方式一致：按价格区间在上方和下方各增加15%留白。
+                        const yPadding = (maxPrice - minPrice) * MAIN_KLINE_Y_PADDING_RATIO;
+                        yScale.options.min = minPrice - yPadding;
+                        yScale.options.max = maxPrice + yPadding;
+                    } else {
+                        // 其他主图类型保留原有范围扩展逻辑。
+                        const yCenterPrice = (minPrice + maxPrice) / 2;
+                        const yHalfRange = ((maxPrice - minPrice) / 2) * MAIN_Y_RANGE_SCALE;
+                        yScale.options.min = yCenterPrice - yHalfRange;
+                        yScale.options.max = yCenterPrice + yHalfRange;
+                    }
 
                     // 重置Y1轴（SQZ Momentum轴）为建议值，恢复默认缩放，让0值居中
                     if (chart.scales.y1) {
@@ -50568,6 +50567,11 @@
                         applyMainPercentScale();
                     }
                     alignLastCandleAfterReset(chart);
+                    // X轴定位完成后，与横向平移共用同一套“实际可见K线”Y轴规则，避免首次拖动时范围跳变。
+                    if (chart.config.type === 'candlestick') {
+                        applyDynamicKlineYScale(chart, chart.scales.x.options.max);
+                        chart.update('none');
+                    }
                     console.log('Chart zoom reset to full data range');
                 } else {
                     console.warn('No chart data available for reset');
@@ -52971,7 +52975,7 @@
 
                 // 强制重绘以更新价格标签
                 if (guppyChart && guppyChart.canvas) {
-                    guppyChart.draw();
+                    scheduleChartRender(guppyChart, 'draw');
                 }
 
                 console.log('Guppy MMA数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', guppyKlineData[guppyKlineData.length - 1].close);
@@ -53117,6 +53121,7 @@
                 document.getElementById('guppywidthSlowLen13').value = guppywidthSettings.slowPeriods[12];
                 document.getElementById('guppywidthSlowLen14').value = guppywidthSettings.slowPeriods[13];
                 document.getElementById('guppywidthSlowLen15').value = guppywidthSettings.slowPeriods[14];
+                document.getElementById('guppywidthNormType').value = guppywidthSettings.normType;
                 document.getElementById('guppywidthLookback').value = guppywidthSettings.lookback;
                 document.getElementById('guppywidthAtrLen').value = guppywidthSettings.atrLen;
                 document.getElementById('guppywidthEmaPeriod1').value = guppywidthSettings.emaPeriod1;
@@ -53197,7 +53202,7 @@
             }
             if (guppywidthChart) {
                 guppywidthChart.update('none');
-                guppywidthChart.draw();
+                scheduleChartRender(guppywidthChart, 'draw');
             }
         }
 
@@ -53296,7 +53301,7 @@
                     if (ds) ds.hidden = !guppywidthSettings.bollEnabled;
                 });
                 guppywidthChart.update('none');
-                guppywidthChart.draw();
+                scheduleChartRender(guppywidthChart, 'draw');
             }
         }
 
@@ -53333,271 +53338,6 @@
                     }
                 });
                 guppywidthChart.update('none');
-            }
-        }
-
-        // CM Super Guppy Width Supertrend查询模式状态
-        let isGuppywidthSupertrendQueryMode = false;
-
-        // 切换CM Super Guppy Width Supertrend查询模式
-        function toggleGuppywidthSupertrendQueryMode() {
-            isGuppywidthSupertrendQueryMode = !isGuppywidthSupertrendQueryMode;
-            const btn = document.getElementById('guppywidthSupertrendQueryBtn');
-            const chartContainer = document.getElementById('guppywidthSubchartSection');
-
-            if (isGuppywidthSupertrendQueryMode) {
-                // 更新按钮状态
-                if (btn) {
-                    btn.classList.add('query-active');
-                    btn.innerHTML = `
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M18 6L6 18M6 6l12 12"/>
-                        </svg>
-                        退出
-                    `;
-                }
-                if (chartContainer) {
-                    chartContainer.classList.add('query-mode');
-                }
-
-                // 更新图表配置以启用查询点击
-                updateChartForGuppywidthSupertrendQueryMode(true);
-
-                showError('点击图表中的任意K线查看Supertrend分析，点击"退出"退出查询');
-            } else {
-                // 更新按钮状态
-                if (btn) {
-                    btn.classList.remove('query-active');
-                    btn.innerHTML = `
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M3 3v18h18"/>
-                            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
-                        </svg>
-                        ST查询
-                    `;
-                }
-                if (chartContainer) {
-                    chartContainer.classList.remove('query-mode');
-                }
-                hideError();
-
-                // 恢复图表配置
-                updateChartForGuppywidthSupertrendQueryMode(false);
-
-                // 关闭查询面板
-                closeGuppywidthSupertrendQueryPanel();
-            }
-        }
-
-        // 更新CM Super Guppy Width图表配置以支持/禁用Supertrend查询模式
-        function updateChartForGuppywidthSupertrendQueryMode(enable) {
-            console.log('updateChartForGuppywidthSupertrendQueryMode called, enable:', enable, 'guppywidthChart:', !!guppywidthChart);
-            if (!guppywidthChart) return;
-
-            if (enable) {
-                // 保存原始点击处理函数
-                if (!guppywidthChart._originalOnClick) {
-                    guppywidthChart._originalOnClick = guppywidthChart.options.onClick;
-                }
-
-                // 设置新的点击处理函数
-                guppywidthChart.options.onClick = function(event, elements) {
-                    console.log('Guppywidth Chart onClick triggered for Supertrend query');
-                    handleGuppywidthSupertrendQueryChartClick(event, elements);
-                };
-                console.log('Guppywidth Supertrend Query mode enabled, onClick set');
-            } else {
-                // 恢复原始点击处理函数
-                if (guppywidthChart._originalOnClick) {
-                    guppywidthChart.options.onClick = guppywidthChart._originalOnClick;
-                }
-                console.log('Guppywidth Supertrend Query mode disabled');
-            }
-
-            guppywidthChart.update('none');
-        }
-
-        // 处理CM Super Guppy Width图表点击以查询Supertrend
-        function handleGuppywidthSupertrendQueryChartClick(event, elements) {
-            console.log('handleGuppywidthSupertrendQueryChartClick called');
-
-            if (!isGuppywidthSupertrendQueryMode || !guppywidthChart || !guppywidthKlineData || guppywidthKlineData.length < 2) {
-                return;
-            }
-
-            // 获取点击位置
-            let clickX;
-            try {
-                const canvasPosition = Chart.helpers.getRelativePosition(event, guppywidthChart);
-                clickX = canvasPosition.x;
-            } catch (e) {
-                const rect = guppywidthChart.canvas.getBoundingClientRect();
-                const nativeEvent = event.native || event;
-                clickX = nativeEvent.clientX - rect.left;
-            }
-
-            if (isNaN(clickX)) {
-                console.warn('Could not determine click position for Guppywidth Supertrend query');
-                return;
-            }
-
-            const xScale = guppywidthChart.scales.x;
-
-            if (!xScale) {
-                console.warn('Guppywidth Chart x scale not available');
-                return;
-            }
-
-            const displayData = guppywidthKlineData;
-
-            let minPixelDiff = Infinity;
-            let dataIndex = -1;
-
-            for (let i = 0; i < displayData.length; i++) {
-                const klineX = xScale.getPixelForValue(displayData[i].timestamp);
-
-                if (klineX !== null && !isNaN(klineX)) {
-                    const diff = Math.abs(klineX - clickX);
-                    if (diff < minPixelDiff) {
-                        minPixelDiff = diff;
-                        dataIndex = i;
-                    }
-                }
-            }
-
-            console.log('Guppywidth Supertrend query - displayDataIndex:', dataIndex, 'minPixelDiff:', minPixelDiff);
-
-            // 验证索引是否有效
-            if (dataIndex < 0 || dataIndex >= displayData.length) {
-                console.warn('Could not determine valid data index for Guppywidth Supertrend query');
-                return;
-            }
-
-            // 获取K线数据
-            const kline = displayData[dataIndex];
-            if (!kline) {
-                console.log('Kline data not found');
-                return;
-            }
-
-            // 显示查询结果弹窗
-            showGuppywidthSupertrendQueryResult(kline);
-        }
-
-        // 显示CM Super Guppy Width Supertrend查询结果
-        function showGuppywidthSupertrendQueryResult(kline) {
-            const overlay = document.getElementById('guppywidthSupertrendQueryModalOverlay');
-            if (!overlay) return;
-
-            // 找到kline在完整数据中的索引
-            const dataIndex = guppywidthKlineData.findIndex(k => k.timestamp === kline.timestamp);
-            if (dataIndex < 0) return;
-
-            // 获取当前Supertrend参数
-            const supertrendAtrPeriod = guppySupertrendParams.atrPeriod;
-            const supertrendMultiplier = guppySupertrendParams.multiplier;
-
-            // 使用从开始到点击位置的所有数据来计算Supertrend
-            const queryData = guppywidthKlineData.slice(0, dataIndex + 1);
-
-            // 计算Supertrend
-            const result = calculateSupertrend(queryData, {
-                atrPeriod: supertrendAtrPeriod,
-                multiplier: supertrendMultiplier
-            });
-
-            if (!result) return;
-
-            // 获取点击位置的Supertrend数据
-            const selectedIndex = dataIndex;
-            const trendState = result.trendState[selectedIndex];
-            const atrValue = result.atrValues ? result.atrValues[selectedIndex] : null;
-            const atrPercent = result.atrPercent ? result.atrPercent[selectedIndex] : null;
-            const trendLine = result.trendLine ? result.trendLine[selectedIndex] : null;
-            const upperBand = result.upperBand ? result.upperBand[selectedIndex] : null;
-            const lowerBand = result.lowerBand ? result.lowerBand[selectedIndex] : null;
-
-            // 计算趋势强度
-            let trendStrength = 0;
-            if (atrValue && queryData[selectedIndex]) {
-                const currentPrice = queryData[selectedIndex].close;
-                if (trendState === 1) {
-                    trendStrength = (currentPrice - lowerBand) / atrValue;
-                } else if (trendState === -1) {
-                    trendStrength = (upperBand - currentPrice) / atrValue;
-                }
-            }
-
-            // 判断趋势方向
-            let trendText = '信号不明确';
-            let trendClass = '';
-            if (trendState === 1) {
-                trendText = 'BULL (多头)';
-                trendClass = 'up';
-            } else if (trendState === -1) {
-                trendText = 'BEAR (空头)';
-                trendClass = 'down';
-            }
-
-            // 显示时间
-            const selectedTime = new Date(kline.timestamp);
-            const timeStr = selectedTime.toLocaleString('zh-CN');
-            const timeEl = document.getElementById('queryGuppywidthSupertrendSelectedTime');
-            if (timeEl) timeEl.textContent = timeStr;
-
-            // 显示趋势方向
-            const trendEl = document.getElementById('queryGuppywidthSupertrendTrendResult');
-            if (trendEl) {
-                trendEl.textContent = trendText;
-                trendEl.className = 'trend-query-metric-value ' + trendClass;
-            }
-
-            // 显示趋势强度
-            const strengthEl = document.getElementById('queryGuppywidthSupertrendStrengthResult');
-            if (strengthEl) {
-                strengthEl.textContent = trendStrength ? trendStrength.toFixed(2) : '--';
-            }
-
-            // 显示ATR值（归一化百分比）
-            const atrEl = document.getElementById('queryGuppywidthSupertrendAtrResult');
-            if (atrEl) {
-                atrEl.textContent = atrPercent !== null && atrPercent !== undefined ? atrPercent.toFixed(4) + '%' : '--';
-            }
-
-            // 显示K线价格信息
-            const priceInfo = `
-                <div class="trend-query-kline-header">
-                    <div>项目</div>
-                    <div style="text-align: right;">数值</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">开盘</div>
-                    <div class="trend-query-kline-price">${formatPrice(kline.open)}</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">最高</div>
-                    <div class="trend-query-kline-price">${formatPrice(kline.high)}</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">最低</div>
-                    <div class="trend-query-kline-price">${formatPrice(kline.low)}</div>
-                </div>
-                <div class="trend-query-kline-row">
-                    <div class="trend-query-kline-label">收盘</div>
-                    <div class="trend-query-kline-price">${formatPrice(kline.close)}</div>
-                </div>
-            `;
-            const priceInfoEl = document.getElementById('queryGuppywidthSupertrendPriceInfo');
-            if (priceInfoEl) priceInfoEl.innerHTML = priceInfo;
-
-            overlay.style.display = 'flex';
-        }
-
-        // 关闭CM Super Guppy Width Supertrend查询面板
-        function closeGuppywidthSupertrendQueryPanel() {
-            const overlay = document.getElementById('guppywidthSupertrendQueryModalOverlay');
-            if (overlay) {
-                overlay.style.display = 'none';
             }
         }
 
@@ -53652,6 +53392,7 @@
                 parseInt(document.getElementById('guppywidthSlowLen14').value) || 63,
                 parseInt(document.getElementById('guppywidthSlowLen15').value) || 66
             ];
+            guppywidthSettings.normType = document.getElementById('guppywidthNormType').value || '相对价格';
             guppywidthSettings.lookback = parseInt(document.getElementById('guppywidthLookback').value) || 100;
             guppywidthSettings.atrLen = parseInt(document.getElementById('guppywidthAtrLen').value) || 14;
             guppywidthSettings.emaPeriod1 = parseInt(document.getElementById('guppywidthEmaPeriod1').value) || 9;
@@ -53723,14 +53464,6 @@
         // 当CM Super Guppy Width K线周期改变时
         function onGuppywidthIntervalChange() {
             loadGuppywidthKlineData();
-        }
-
-        // 当归一化类型改变时
-        function onGuppywidthNormTypeChange() {
-            guppywidthSettings.normType = document.getElementById('guppywidthNormType').value;
-            if (guppywidthKlineData && guppywidthKlineData.length > 0) {
-                updateGuppywidthChart(guppywidthKlineData);
-            }
         }
 
         // 计算CM Super Guppy Width指标
@@ -53973,7 +53706,7 @@
 
                 // 强制重绘以更新价格标签
                 if (guppywidthChart && guppywidthChart.canvas) {
-                    guppywidthChart.draw();
+                    scheduleChartRender(guppywidthChart, 'draw');
                 }
 
                 console.log('CM Super Guppy Width数据已刷新:', new Date().toLocaleTimeString(), '当前价格:', guppywidthKlineData[guppywidthKlineData.length - 1].close);
@@ -55419,7 +55152,7 @@
                 }
                 window.guppyPriceLabelInterval = setInterval(() => {
                     if (guppyChart) {
-                        guppyChart.draw();
+                        scheduleChartRender(guppyChart, 'draw');
                     }
                 }, 1000);
             } else {
@@ -55674,12 +55407,12 @@
                     }
                     window.guppyPriceLabelInterval = setInterval(() => {
                         if (guppyChart) {
-                            guppyChart.draw();
+                            scheduleChartRender(guppyChart, 'draw');
                         }
                     }, 1000);
                 } else {
                     guppyChart.data.datasets = allDatasets;
-                    guppyChart.update('none');
+                    scheduleChartRender(guppyChart, 'update');
                 }
             }
         }
@@ -56669,7 +56402,7 @@
                 }
                 window.guppywidthPriceLabelInterval = setInterval(() => {
                     if (guppywidthChart) {
-                        guppywidthChart.draw();
+                        scheduleChartRender(guppywidthChart, 'draw');
                     }
                 }, 1000);
             } else {
@@ -56891,12 +56624,12 @@
                     }
                     window.guppywidthPriceLabelInterval = setInterval(() => {
                         if (guppywidthChart) {
-                            guppywidthChart.draw();
+                            scheduleChartRender(guppywidthChart, 'draw');
                         }
                     }, 1000);
                 } else {
                     guppywidthChart.data.datasets = allDatasets;
-                    guppywidthChart.update('none');
+                    scheduleChartRender(guppywidthChart, 'update');
                 }
             }
         }
@@ -56935,6 +56668,7 @@
             const btn = document.getElementById('guppywidthPercentScaleBtn');
             if (btn) btn.classList.toggle('active', guppywidthSettings.percentScaleMode);
             if (guppywidthSettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(guppywidthChart, false);
                 applyGuppywidthPercentScale();
             } else {
                 resetChartZoomPreservingX(guppywidthChart, resetGuppywidthChartZoom);
@@ -57090,7 +56824,8 @@
                     // 分离度Y轴(y2)保持不变
                 }
 
-                guppywidthChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(guppywidthChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(guppywidthChart, 'update');
                 maybeLoadSubchartHistory('guppywidth');
                 e.preventDefault();
             };
@@ -57241,7 +56976,8 @@
                 yScale.options.min = startYMin - yValueDelta;
                 yScale.options.max = startYMax - yValueDelta;
 
-                guppywidthChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(guppywidthChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(guppywidthChart, 'update');
                 maybeLoadSubchartHistory('guppywidth');
                 e.preventDefault();
             };
@@ -57433,6 +57169,7 @@
             const btn = document.getElementById('guppyPercentScaleBtn');
             if (btn) btn.classList.toggle('active', guppySettings.percentScaleMode);
             if (guppySettings.percentScaleMode) {
+                setDynamicKlineYScaleMode(guppyChart, false);
                 applyGuppyPercentScale();
             } else {
                 resetChartZoomPreservingX(guppyChart, resetGuppyChartZoom);
@@ -57624,7 +57361,8 @@
                     }
                 }
 
-                guppyChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(guppyChart, xScale, startXMin, startXMax, yScale, startYMin, startYMax, deltaX, deltaY);
+                scheduleChartRender(guppyChart, 'update');
                 maybeLoadSubchartHistory('guppy');
                 e.preventDefault();
             };
@@ -57824,7 +57562,8 @@
                     }
                 }
 
-                guppyChart.update('none');
+                applyDynamicKlineYScaleOnHorizontalPan(guppyChart, xScale, touchStartXMin, touchStartXMax, yScale, touchStartYMin, touchStartYMax, deltaX, deltaY);
+                scheduleChartRender(guppyChart, 'update');
                 maybeLoadSubchartHistory('guppy');
                 e.preventDefault();
             };
@@ -58176,7 +57915,7 @@
                 }
             }
 
-            chart.update('none'); // 使用'none'模式避免动画
+            scheduleChartRender(chart, 'update'); // 使用'none'模式避免动画
         }
 
         // 刷新K线数据（用于定时刷新，不显示loading）
@@ -60985,7 +60724,7 @@
                                 // 只处理可见图表，跳过隐藏标签页里的图表节省性能
                                 if (c && c.canvas && c.canvas.offsetParent !== null) {
                                     rtGrowLastCandle(c, p);
-                                    c.draw();
+                                    scheduleChartRender(c, 'draw');
                                 }
                             } catch (e) {}
                         }
