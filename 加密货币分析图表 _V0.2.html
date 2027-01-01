@@ -17686,6 +17686,13 @@
         // ========== 趋势线大师副表设置和控制 ==========
         let meridianChart = null;
         let meridianKlineData = [];
+        // 指标计算专用历史（可包含后台补载的更早K线）；meridianKlineData 只保留实际绘制用的数据
+        let meridianIndicatorKlineData = [];
+        let meridianIndicatorDataKey = '';
+        let meridianBgHistoryState = { dataKey: '', exhausted: false };
+        let meridianBgBatchToken = 0;
+        const MERIDIAN_BG_SAMPLE_DELAY = 1200;
+        const MERIDIAN_BG_BATCH_GAP = 120;
         let meridianLoading = false;
         let meridianTrendState = null;
         let meridianPanelAutoCorner = '右上';
@@ -17965,6 +17972,13 @@
 
         // 初始加载开始时调用：作废进行中的历史请求并复位
         function resetSubchartHistory(chartId) {
+            if (chartId === 'meridian') {
+                meridianBgBatchToken++;
+                if (meridianSampleAutoLoadTimer) {
+                    clearTimeout(meridianSampleAutoLoadTimer);
+                    meridianSampleAutoLoadTimer = null;
+                }
+            }
             const state = getSubchartHistoryState(chartId);
             state.loaded = false;
             state.exhausted = false;
@@ -18183,13 +18197,45 @@
             intervalSelectId: 'meridianInterval',
             getChart: () => meridianChart,
             getData: () => meridianKlineData,
-            setData: data => { meridianKlineData = data; },
+            setData: data => {
+                const key = getMeridianBreakSampleContext().dataKey;
+                meridianKlineData = data;
+                if (meridianIndicatorDataKey !== key || !meridianIndicatorKlineData.length) {
+                    meridianIndicatorKlineData = (data || []).slice();
+                    meridianIndicatorDataKey = key;
+                    meridianBgHistoryState = { dataKey: key, exhausted: false };
+                } else {
+                    meridianIndicatorKlineData = mergeKlinesByTime(meridianIndicatorKlineData, data || []);
+                }
+            },
             mapKlines: mapKlinesWithAliases,
             applyData: () => applyMeridianKlineData(),
         });
 
-        // 破位成立率至少需要5次已完成观察；样本不足时自动向前补历史K线。
-        // 只在趋势线和统计面板开启时运行，并以当前币种_周期作为本次任务的有效数据键。
+        // 取指标计算用完整历史（后台补载的历史只进这份数组，不直接塞进图表数据集）
+        function getMeridianIndicatorKlineData() {
+            return (meridianIndicatorKlineData && meridianIndicatorKlineData.length)
+                ? meridianIndicatorKlineData
+                : (meridianKlineData || []);
+        }
+
+        // 按时间戳二分查找某根K线在指标完整历史中的下标（用于蜡烛着色数组与显示切片对齐）
+        function findMeridianSourceIndex(time) {
+            const src = getMeridianIndicatorKlineData();
+            const target = Number(time);
+            let low = 0, high = src.length - 1;
+            while (low <= high) {
+                const mid = (low + high) >> 1;
+                const t = Number(getKlineTime(src[mid]));
+                if (t < target) low = mid + 1;
+                else if (t > target) high = mid - 1;
+                else return mid;
+            }
+            return -1;
+        }
+
+        // 破位成立率至少需要5次已完成观察；首屏先出图，后台错峰补指标样本。
+        // 补样本过程只更新趋势线状态与面板轻量重绘，不重建K线/均线/MACD数据集，也不改变当前视野。
         function getMeridianBreakSampleContext() {
             const symbol = resolveSubchartSymbol();
             const interval = document.getElementById('meridianInterval')?.value || '15m';
@@ -18200,11 +18246,11 @@
             return Boolean(meridianChart?.canvas?._meridianPanActive);
         }
 
-        function scheduleMeridianBreakSampleCheck(delay = 0) {
+        function scheduleMeridianBreakSampleCheck(delay = MERIDIAN_BG_SAMPLE_DELAY) {
             // 平移期间不启动破位样本补载，松开后由平移结束处理器重新调度。
             if (isMeridianPanActive()) return;
             if (meridianSampleAutoLoadRunning) {
-                // 历史追加会触发再次计算；合并为当前任务结束后的最后一次检查。
+                // 合并为当前后台批次任务结束后的最后一次检查
                 meridianSampleAutoLoadQueued = true;
                 return;
             }
@@ -18215,13 +18261,47 @@
             }, delay);
         }
 
+        // 后台指标历史单批拉取：直接并入指标计算数组，保留显示层 dataset 和用户当前 X/Y 视野不变
+        async function loadMeridianIndicatorHistoryBatch(context, limit) {
+            const sourceData = getMeridianIndicatorKlineData();
+            if (!sourceData.length || meridianBgHistoryState.dataKey !== context.dataKey || meridianBgHistoryState.exhausted) {
+                return { ok: false };
+            }
+            const earliestTime = getKlineTime(sourceData[0]);
+            const token = meridianBgBatchToken;
+            const raw = await fetchKlines(context.symbol, context.interval, limit, earliestTime - 1);
+
+            // 拉取期间切换了币种、周期或重新加载了首屏：丢弃本次后台结果
+            if (token !== meridianBgBatchToken || !isCurrentSubchartSymbol(context.symbol)) return { ok: false, stopped: true };
+            const currentInterval = document.getElementById('meridianInterval')?.value || '15m';
+            const historyState = getSubchartHistoryState('meridian');
+            if (currentInterval !== context.interval || historyState.dataKey !== context.dataKey) {
+                return { ok: false, stopped: true };
+            }
+
+            const older = mapKlinesWithAliases(raw || []);
+            const newEarliest = older.length ? getKlineTime(older[0]) : earliestTime;
+            if (!older.length || newEarliest >= earliestTime) {
+                meridianBgHistoryState.exhausted = true;
+                return { ok: false };
+            }
+            if (older.length < limit) meridianBgHistoryState.exhausted = true;
+
+            meridianIndicatorKlineData = mergeKlinesByTime(sourceData, older);
+            calculateMeridianTrendlines();
+            // 只重绘自定义趋势线和统计面板，不触发 chart.update / 数据集重建 / 视野重算
+            if (meridianChart) scheduleChartRender(meridianChart, 'draw');
+            return { ok: true };
+        }
+
         async function ensureMeridianBreakSample() {
             if (meridianSampleAutoLoadRunning || isMeridianPanActive()) return;
             meridianSampleAutoLoadRunning = true;
             try {
                 while (meridianSettings.trendlineEnabled && meridianSettings.showPanel && !isMeridianPanActive()) {
+                    if (document.hidden) break;
                     const trendState = meridianTrendState;
-                    const data = meridianKlineData || [];
+                    const data = getMeridianIndicatorKlineData();
                     if (!trendState || !data.length) break;
                     if (trendState.book.heldAll >= MERIDIAN_MIN_BREAK_SAMPLE) break;
                     if (data.length >= MERIDIAN_MAX_AUTO_KLINES) {
@@ -18230,55 +18310,41 @@
                     }
 
                     const historyState = getSubchartHistoryState('meridian');
-                    if (historyState.exhausted) break;
-                    // 初次加载或手动补历史仍在进行时，由它们完成后的更新重新调度。
+                    // 首屏加载或用户手动向左补历史正在进行时先让路，完成后由其更新流程重新调度
                     if (meridianLoading || historyState.loading) break;
-
                     const context = getMeridianBreakSampleContext();
                     if (historyState.dataKey !== context.dataKey) break;
+                    if (meridianBgHistoryState.dataKey !== context.dataKey) {
+                        meridianBgHistoryState = { dataKey: context.dataKey, exhausted: false };
+                    }
+                    if (meridianBgHistoryState.exhausted) break;
+
+                    const token = meridianBgBatchToken;
+                    const limit = Math.min(
+                        historyState.chunk || HISTORY_KLINE_CHUNK,
+                        MERIDIAN_MAX_AUTO_KLINES - data.length
+                    );
                     const previousCount = data.length;
                     const previousEarliest = getKlineTime(data[0]);
-                    const previousChunk = historyState.chunk;
-                    const chartAtStart = meridianChart;
-                    const viewAtStart = chartAtStart?.scales?.x && chartAtStart?.scales?.y ? {
-                        xMin: chartAtStart.scales.x.min,
-                        xMax: chartAtStart.scales.x.max,
-                        yMin: chartAtStart.scales.y.min,
-                        yMax: chartAtStart.scales.y.max
-                    } : null;
-                    // 最后一轮只请求到上限所需的数量，自动补载不会超过5000根。
-                    historyState.chunk = Math.min(
-                        previousChunk,
-                        MERIDIAN_MAX_AUTO_KLINES - previousCount
-                    );
+                    let result;
                     try {
-                        await loadSubchartHistory('meridian');
-                    } finally {
-                        if (historyState.dataKey === context.dataKey) {
-                            historyState.chunk = previousChunk;
-                        }
+                        result = await loadMeridianIndicatorHistoryBatch(context, limit);
+                    } catch (error) {
+                        console.warn('[meridian] 后台补充破位样本失败:', error);
+                        break;
                     }
+                    if (token !== meridianBgBatchToken || !result.ok) break;
 
-                    const currentContext = getMeridianBreakSampleContext();
-                    if (currentContext.dataKey !== context.dataKey || historyState.dataKey !== context.dataKey) break;
-                    // 历史数据只参与计算，不改变用户正在观察的X/Y可视区间。
-                    // 如果等待请求期间用户开始平移，绝不能用请求前的旧视口覆盖当前拖动位置。
-                    if (viewAtStart && meridianChart === chartAtStart && !isMeridianPanActive()) {
-                        chartAtStart.options.scales.x.min = viewAtStart.xMin;
-                        chartAtStart.options.scales.x.max = viewAtStart.xMax;
-                        chartAtStart.options.scales.y.min = viewAtStart.yMin;
-                        chartAtStart.options.scales.y.max = viewAtStart.yMax;
-                        scheduleChartRender(chartAtStart, 'update');
-                    }
-                    if (!meridianTrendState || meridianTrendState.book.heldAll >= MERIDIAN_MIN_BREAK_SAMPLE) break;
-                    if (historyState.exhausted || (meridianKlineData || []).length >= MERIDIAN_MAX_AUTO_KLINES) break;
-
-                    const currentData = meridianKlineData || [];
-                    // 请求失败或没有新增数据时停止，避免定时刷新形成无限请求。
+                    const currentData = getMeridianIndicatorKlineData();
                     if (currentData.length <= previousCount || getKlineTime(currentData[0]) >= previousEarliest) break;
+
+                    // 批次之间主动让出主线程，避免与首屏绘制、其它副图初始化和用户操作抢资源
+                    await new Promise(resolve => setTimeout(resolve, MERIDIAN_BG_BATCH_GAP));
                 }
             } finally {
                 meridianSampleAutoLoadRunning = false;
+                updateMeridianTrendHelp();
+                if (meridianChart) scheduleChartRender(meridianChart, 'draw');
                 if (meridianSampleAutoLoadQueued) {
                     meridianSampleAutoLoadQueued = false;
                     scheduleMeridianBreakSampleCheck();
@@ -18367,31 +18433,22 @@
                     if (!data || data.length === 0) {
                         throw new Error('无数据');
                     }
-                    meridianKlineData = data.map(k => ({
-                        t: k.timestamp,
-                        time: k.timestamp,
-                        o: k.open,
-                        open: k.open,
-                        h: k.high,
-                        high: k.high,
-                        l: k.low,
-                        low: k.low,
-                        c: k.close,
-                        close: k.close,
-                        v: k.volume,
-                        volume: k.volume,
-                        closeTime: k.closeTime
-                    }));
+                    const mapped = mapKlinesWithAliases(data);
+                    meridianKlineData = mapped;
+                    meridianIndicatorKlineData = mapped.slice();
+                    meridianIndicatorDataKey = `${symbol}_${interval}`;
+                    meridianBgHistoryState = { dataKey: meridianIndicatorDataKey, exhausted: false };
                     markSubchartHistoryLoaded('meridian', symbol, interval);
 
-                    // 初始化或更新图表
+                    // 先按普通数量渲染显示层图形
                     if (meridianChart) {
-                        updateMeridianChart();
+                        applyMeridianKlineData();
                     } else {
                         initMeridianChart();
                     }
                     markSubchartSymbol(meridianChart, symbol);
                     if (resetZoom) resetMeridianChartZoom();
+                    scheduleMeridianBreakSampleCheck(MERIDIAN_BG_SAMPLE_DELAY);
                 })
                 .catch(error => {
                     console.error('加载趋势线大师数据失败:', error);
@@ -18429,7 +18486,7 @@
         // 趋势线大师：按已收盘K线顺序运行，图形一旦生成便固定锚点。
         // 下降侧将最高价和收盘价取负，从而与上升侧共用同一套状态机。
         function calculateMeridianTrendlines() {
-            const data = meridianKlineData || [];
+            const data = getMeridianIndicatorKlineData();
             const n = data.length;
             const cfg = {
                 swingL: Math.max(4, Math.min(30, Math.round(meridianSettings.swingIn || 10))),
@@ -19129,9 +19186,10 @@
 
             // 趋势线大师画布插件：历史图形保持不动，生效线仅向未来延伸。
             function meridianTimeForBar(index) {
-                const count = meridianKlineData.length;
+                const sourceData = getMeridianIndicatorKlineData();
+                const count = sourceData.length;
                 if (!count) return 0;
-                const timeAt = i => meridianKlineData[i].t || meridianKlineData[i].time;
+                const timeAt = i => sourceData[i].t || sourceData[i].time;
                 const step = count > 1 ? timeAt(count - 1) - timeAt(count - 2) : 60000;
                 if (index < 0) return timeAt(0) + index * step;
                 if (index >= count) return timeAt(count - 1) + (index - count + 1) * step;
@@ -19187,10 +19245,11 @@
 
             function drawMeridianTrendPanel(chart, meetInfo) {
                 const state = meridianTrendState;
-                if (!state || !meridianSettings.showPanel || !meridianKlineData.length) return;
+                const sourceData = getMeridianIndicatorKlineData();
+                if (!state || !meridianSettings.showPanel || !sourceData.length) return;
                 const { ctx, chartArea } = chart;
                 const i = state.last;
-                const lastBar = meridianKlineData[i];
+                const lastBar = sourceData[i] || sourceData[sourceData.length - 1];
                 const closeNow = lastBar.c ?? lastBar.close;
                 const lowNow = lastBar.l ?? lastBar.low;
                 const highNow = lastBar.h ?? lastBar.high;
@@ -19225,9 +19284,9 @@
                     rows.push({ label: '两线交汇', value: `${meetInfo.meetN}根K线后（${formatMeridianMeetPrice(meetInfo.meetY)}）`, color: meridianSettings.cMeetIn });
                 }
                 const recOk = state.book.heldAll >= 5;
-                rows.push({ label: '破位成立率', value: recOk ? `${state.book.heldYes} / ${state.book.heldAll}` : '图表数据尚不足', color: panelNeutralColor });
+                rows.push({ label: '破位成立率', value: recOk ? `${state.book.heldYes} / ${state.book.heldAll}` : (meridianSampleAutoLoadRunning ? '后台补样本中…' : '图表数据尚不足'), color: panelNeutralColor });
 
-                const recent = meridianKlineData.slice(-100);
+                const recent = sourceData.slice(-100);
                 const hi100 = Math.max(...recent.map(k => k.h ?? k.high));
                 const lo100 = Math.min(...recent.map(k => k.l ?? k.low));
                 const span = hi100 - lo100;
@@ -19309,6 +19368,8 @@
                     const i = state.last;
                     const av = state.atr[i];
                     if (!av) return;
+                    const sourceData = getMeridianIndicatorKlineData();
+                    const currentBar = sourceData[i];
                     const meetInfo = getMeridianTrendMeet(state);
                     const xFor = b => xAxis.getPixelForValue(meridianTimeForBar(b));
                     const yFor = p => yAxis.getPixelForValue(p);
@@ -19327,7 +19388,7 @@
                                 const xEnd = isMeetLine(t, near) ? meetInfo.meetX : i + state.cfg.aheadBars;
                                 const x0 = Math.max(t.a, i - 4000);
                                 const yNow = state.priceAt(t, i);
-                                const dist = Math.abs((meridianKlineData[i].c ?? meridianKlineData[i].close) - yNow) / av;
+                                const dist = currentBar ? Math.abs((currentBar.c ?? currentBar.close) - yNow) / av : 0;
                                 const nearStrength = Math.min(1, Math.max(0.3, 1 - (dist - 1.5) / 5));
                                 const c = t.dir > 0 ? meridianSettings.cUpIn : meridianSettings.cDnIn;
                                 for (let q = 1; q <= state.cfg.glowLayers; q++) {
@@ -19367,6 +19428,8 @@
                     const i = state.last;
                     const av = state.atr[i];
                     if (!av) return;
+                    const sourceData = getMeridianIndicatorKlineData();
+                    const currentBar = sourceData[i];
                     const meetInfo = getMeridianTrendMeet(state);
                     const xFor = b => xAxis.getPixelForValue(meridianTimeForBar(b));
                     const yFor = p => yAxis.getPixelForValue(p);
@@ -19384,8 +19447,9 @@
                         const points = chart.data.datasets[dsIndex]?.data || [];
                         const visibleRange = getMeridianVisibleIndexRange(chart, points);
                         for (let q = visibleRange.start; q <= visibleRange.end; q++) {
-                            const shade = state.candleShades[q];
                             const raw = points[q];
+                            const srcIdx = raw ? findMeridianSourceIndex(raw.x) : -1;
+                            const shade = srcIdx >= 0 ? state.candleShades[srcIdx] : null;
                             const el = meta?.data?.[q];
                             if (!shade || !raw || !el || !Number.isFinite(el.x)) continue;
                             if (el.x < chartArea.left - 10 || el.x > chartArea.right + 10) continue;
@@ -20580,8 +20644,8 @@
             if (macdBtn) macdBtn.classList.toggle('active', meridianSettings.macdEnabled);
             initMeridianTrendHelp();
             updateMeridianTrendHelp();
-            // 等初始缩放完成后再取样，避免补载保存到尚未稳定的视图范围。
-            scheduleMeridianBreakSampleCheck(150);
+            // 先完成首屏缩放与绘制，后台破位样本延后补载
+            scheduleMeridianBreakSampleCheck(MERIDIAN_BG_SAMPLE_DELAY);
         }
 
         // 初始化趋势线大师图表的自定义平移功能
@@ -20813,130 +20877,7 @@
 
         // 更新趋势线大师图表
         function updateMeridianChart() {
-            if (!meridianChart) return;
-
-            calculateMeridianTrendlines();
-
-            const haData = [];
-            let prevClose = null;
-            let prevOpen = null;
-            for (let i = 0; i < meridianKlineData.length; i++) {
-                const k = meridianKlineData[i];
-                const open = k.o || k.open;
-                const high = k.h || k.high;
-                const low = k.l || k.low;
-                const close = k.c || k.close;
-                let haOpen, haHigh, haLow, haClose;
-                if (i === 0) {
-                    haClose = (open + high + low + close) / 4;
-                    haOpen = (open + close) / 2;
-                } else {
-                    haClose = (open + high + low + close) / 4;
-                    haOpen = (prevOpen + prevClose) / 2;
-                }
-                haHigh = Math.max(high, haOpen, haClose);
-                haLow = Math.min(low, haOpen, haClose);
-                haData.push({ o: haOpen, h: haHigh, l: haLow, c: haClose });
-                prevOpen = haOpen;
-                prevClose = haClose;
-            }
-
-            // K线数据（使用Heikin-Ashi风格渲染）
-            const candlestickData = meridianKlineData.map((k, i) => {
-                const open = k.o || k.open;
-                const close = k.c || k.close;
-                const origUp = close >= open;
-                const haUp = haData[i].c >= haData[i].o;
-                const swap = haUp !== origUp;
-                return {
-                    x: k.t || k.time,
-                    o: swap ? close : open,
-                    h: k.h || k.high,
-                    l: k.l || k.low,
-                    c: swap ? open : close,
-                    origO: open,
-                    origH: k.h || k.high,
-                    origL: k.l || k.low,
-                    origC: close,
-                    haO: haData[i].o,
-                    haC: haData[i].c
-                };
-            });
-
-            const candlestickDataset = meridianChart.data.datasets.find(d => d.label === 'K线');
-            if (candlestickDataset) {
-                candlestickDataset.data = candlestickData;
-                candlestickDataset.hidden = !meridianSettings.candlestickEnabled;
-            }
-
-            if (meridianChart.scales.y) {
-                meridianChart.scales.y.display = meridianSettings.candlestickEnabled;
-            }
-
-            // 更新SMA20/EMA50数据
-            const refreshSmaInput = meridianKlineData.map(k => ({
-                timestamp: k.t || k.time,
-                close: k.c || k.close
-            }));
-            const refreshSma20 = calculateSMA(refreshSmaInput, meridianSettings.smaLength || 20);
-            const refreshEma50 = calculateEMA(refreshSmaInput, meridianSettings.ema50Length || 50);
-
-            let refreshLastSma20 = null;
-            let refreshLastEma50 = null;
-            for (let i = refreshSma20.length - 1; i >= 0; i--) {
-                if (refreshLastSma20 === null && refreshSma20[i].y !== null) refreshLastSma20 = refreshSma20[i].y;
-                if (refreshLastEma50 === null && refreshEma50[i].y !== null) refreshLastEma50 = refreshEma50[i].y;
-                if (refreshLastSma20 !== null && refreshLastEma50 !== null) break;
-            }
-            const __smaUpColor = meridianSettings.smaUpColor || '#0000FF';
-            const __smaDownColor = meridianSettings.smaDownColor || '#FFA500';
-            const refreshSmaUptrend = refreshLastSma20 !== null && refreshLastEma50 !== null && refreshLastSma20 > refreshLastEma50;
-            const refreshSmaTrendColor = refreshSmaUptrend ? __smaUpColor : __smaDownColor;
-
-            const refreshSmaTrendColors = [];
-            for (let i = 0; i < refreshSma20.length; i++) {
-                const s = refreshSma20[i].y;
-                const e = refreshEma50[i].y;
-                refreshSmaTrendColors.push(s !== null && e !== null && s > e ? __smaUpColor : __smaDownColor);
-            }
-
-            const sma20Ds = meridianChart.data.datasets.find(ds => ds.label === 'SMA20');
-            const ema50Ds = meridianChart.data.datasets.find(ds => ds.label === 'EMA50');
-            if (sma20Ds) {
-                sma20Ds.data = refreshSma20;
-                sma20Ds.borderColor = refreshSmaTrendColor;
-                sma20Ds._trendColors = refreshSmaTrendColors;
-            }
-            if (ema50Ds) {
-                ema50Ds.data = refreshEma50;
-                ema50Ds.borderColor = refreshSmaTrendColor;
-                ema50Ds._trendColors = refreshSmaTrendColors;
-            }
-
-            const meridianRefreshBbBands = calculateBB(meridianKlineData, meridianSettings.bbPeriod || 30, meridianSettings.bbDeviation || 2.0);
-            const meridianRefreshBbTimestamps = meridianKlineData.map(k => k.t || k.time);
-            const meridianBbUpperDs = meridianChart.data.datasets.find(ds => ds.label === '布林上轨');
-            const meridianBbBasisDs = meridianChart.data.datasets.find(ds => ds.label === '布林中轨');
-            const meridianBbLowerDs = meridianChart.data.datasets.find(ds => ds.label === '布林下轨');
-            if (meridianBbUpperDs) {
-                meridianBbUpperDs.data = meridianRefreshBbBands.upper.map((v, i) => ({ x: meridianRefreshBbTimestamps[i], y: v }));
-                meridianBbUpperDs.borderColor = meridianSettings.bbUpperColor || '#FF00A2';
-                meridianBbUpperDs.hidden = !meridianSettings.bbEnabled;
-            }
-            if (meridianBbBasisDs) {
-                meridianBbBasisDs.data = meridianRefreshBbBands.basis.map((v, i) => ({ x: meridianRefreshBbTimestamps[i], y: v }));
-                meridianBbBasisDs.borderColor = meridianSettings.bbBasisColor || '#869F09';
-                meridianBbBasisDs.hidden = !meridianSettings.bbEnabled;
-            }
-            if (meridianBbLowerDs) {
-                meridianBbLowerDs.data = meridianRefreshBbBands.lower.map((v, i) => ({ x: meridianRefreshBbTimestamps[i], y: v }));
-                meridianBbLowerDs.borderColor = meridianSettings.bbLowerColor || '#035C6D';
-                meridianBbLowerDs.backgroundColor = `rgba(0, 120, 255, ${(meridianSettings.bbFillOpacity || 6) / 100})`;
-                meridianBbLowerDs.hidden = !meridianSettings.bbEnabled;
-            }
-
-            meridianChart.update();
-            scheduleMeridianBreakSampleCheck();
+            applyMeridianKlineData();
         }
 
         // 重置趋势线大师图表缩放
@@ -21293,8 +21234,16 @@
             });
         }
 
-        // 用当前 meridianKlineData 重新计算并原地更新图表（定时刷新与加载更早K线共用）
+        // 用当前显示数据重算并原地更新图表数据集；指标趋势线状态使用完整指标历史
         function applyMeridianKlineData() {
+            const context = getMeridianBreakSampleContext();
+            if (meridianIndicatorDataKey !== context.dataKey) {
+                meridianIndicatorDataKey = context.dataKey;
+                meridianIndicatorKlineData = (meridianKlineData || []).slice();
+                meridianBgHistoryState = { dataKey: context.dataKey, exhausted: false };
+            } else if (meridianKlineData && meridianKlineData.length) {
+                meridianIndicatorKlineData = mergeKlinesByTime(meridianIndicatorKlineData, meridianKlineData);
+            }
             calculateMeridianTrendlines();
 
             // 更新K线数据
@@ -21346,6 +21295,8 @@
                 });
 
                 meridianChart.data.datasets[0].data = candlestickData;
+                meridianChart.data.datasets[0].hidden = !meridianSettings.candlestickEnabled;
+                if (meridianChart.scales.y) meridianChart.scales.y.display = meridianSettings.candlestickEnabled;
 
                 // 更新EMA9/EMA21数据
                 const refreshMaInput = meridianKlineData.map(k => ({
@@ -21380,11 +21331,13 @@
                     ema9Ds.data = refreshEma9;
                     ema9Ds.borderColor = refreshEmaTrendColor;
                     ema9Ds._trendColors = refreshEmaTrendColors;
+                    ema9Ds.hidden = !meridianSettings.emaEnabled;
                 }
                 if (ema21Ds) {
                     ema21Ds.data = refreshEma21;
                     ema21Ds.borderColor = refreshEmaTrendColor;
                     ema21Ds._trendColors = refreshEmaTrendColors;
+                    ema21Ds.hidden = !meridianSettings.emaEnabled;
                 }
 
                 // 更新SMA20/EMA50数据
@@ -21416,11 +21369,13 @@
                     refreshSma20Ds.data = refreshSma20;
                     refreshSma20Ds.borderColor = refreshSmaTrendColor;
                     refreshSma20Ds._trendColors = refreshSmaTrendColors;
+                    refreshSma20Ds.hidden = !meridianSettings.smaEnabled;
                 }
                 if (refreshEma50Ds) {
                     refreshEma50Ds.data = refreshEma50;
                     refreshEma50Ds.borderColor = refreshSmaTrendColor;
                     refreshEma50Ds._trendColors = refreshSmaTrendColors;
+                    refreshEma50Ds.hidden = !meridianSettings.smaEnabled;
                 }
 
                 // 更新MACD数据
@@ -21457,11 +21412,36 @@
                     macdDs.data = refreshMacdLine;
                     macdDs.borderColor = refreshMacdTrendColor;
                     macdDs._trendColors = refreshMacdTrendColors;
+                    macdDs.hidden = !meridianSettings.macdEnabled;
                 }
                 if (signalDs) {
                     signalDs.data = refreshMacdSignal;
                     signalDs.borderColor = refreshMacdTrendColor;
                     signalDs._trendColors = refreshMacdTrendColors;
+                    signalDs.hidden = !meridianSettings.macdEnabled;
+                }
+
+                // 同步布林带数据集（原先在旧的 updateMeridianChart 中单独处理，切换币种时容易漏更）
+                const applyBbBands = calculateBB(meridianKlineData, meridianSettings.bbPeriod || 30, meridianSettings.bbDeviation || 2.0);
+                const applyBbTimestamps = meridianKlineData.map(k => k.t || k.time);
+                const applyBbUpper = meridianChart.data.datasets.find(ds => ds.label === '布林上轨');
+                const applyBbBasis = meridianChart.data.datasets.find(ds => ds.label === '布林中轨');
+                const applyBbLower = meridianChart.data.datasets.find(ds => ds.label === '布林下轨');
+                if (applyBbUpper) {
+                    applyBbUpper.data = applyBbBands.upper.map((v, i) => ({ x: applyBbTimestamps[i], y: v }));
+                    applyBbUpper.borderColor = meridianSettings.bbUpperColor || '#FF00A2';
+                    applyBbUpper.hidden = !meridianSettings.bbEnabled;
+                }
+                if (applyBbBasis) {
+                    applyBbBasis.data = applyBbBands.basis.map((v, i) => ({ x: applyBbTimestamps[i], y: v }));
+                    applyBbBasis.borderColor = meridianSettings.bbBasisColor || '#869F09';
+                    applyBbBasis.hidden = !meridianSettings.bbEnabled;
+                }
+                if (applyBbLower) {
+                    applyBbLower.data = applyBbBands.lower.map((v, i) => ({ x: applyBbTimestamps[i], y: v }));
+                    applyBbLower.borderColor = meridianSettings.bbLowerColor || '#035C6D';
+                    applyBbLower.backgroundColor = `rgba(0, 120, 255, ${(meridianSettings.bbFillOpacity || 6) / 100})`;
+                    applyBbLower.hidden = !meridianSettings.bbEnabled;
                 }
 
                 scheduleChartRender(meridianChart, 'update');
@@ -53343,7 +53323,7 @@ let klineDataRequestId = 0;
 
                 setTimeout(() => {
                     loadMeridianData(null, true, symbol);
-                }, 6100);
+                }, 800);
 
                 // 重新加载平均K线图副表数据，确保切换币种后正确显示
                 setTimeout(() => {
